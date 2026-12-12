@@ -4,7 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
-const pages = ['index.html', 'jogar.html', 'local.html', 'online.html', 'baralho.html', 'regras.html'];
+const pages = [
+  'index.html',
+  'jogar.html',
+  'local.html',
+  'online.html',
+  'baralho.html',
+  'regras.html',
+];
 
 // Publicar somente arquivos do cliente. Banco, scripts, testes e Edge Functions não fazem parte do site.
 await rm(output, { recursive: true, force: true });
@@ -28,4 +35,4 @@ async function count(directory) {
   }
   return total;
 }
-console.log('Build estático concluído: ' + await count(output) + ' arquivos em dist/.');
+console.log('Build estático concluído: ' + (await count(output)) + ' arquivos em dist/.');
