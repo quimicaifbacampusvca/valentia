@@ -1,6 +1,6 @@
 // Reproduz exclusivamente eventos confirmados. O mesmo evento tem coordenadas
 // locais a cada observador, sem trocar índices de dono ou executar jogadas.
-export function createMotionPlayer(root,{onEvent=()=>{},onIdle=()=>{}}={}){
+export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onIdle=()=>{}}={}){
  let seen=0,queue=[],running=false,disposed=false,layer=null,generation=0;
  const point=endpoint=>{
   let el;
@@ -20,18 +20,19 @@ export function createMotionPlayer(root,{onEvent=()=>{},onIdle=()=>{}}={}){
    while(queue.length&&!disposed&&run===generation){
     // Não tapar uma decisão com outro modal. Ao fechar, a fila retoma.
     if(!root.querySelector('.mt-table')||root.querySelector('dialog[open]:not(.ve-dialog)'))break;
-    const {event,state,anchors}=queue.shift();
+    const {event,state,anchors}=queue[0];
+    if(!beforeEvent(event,state))break;
+    queue.shift();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!layer){layer=document.createElement('div');layer.className='mt-motion-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer);}
-    const banner=document.createElement('div');banner.className='mt-motion-label';banner.textContent=event.legs.map(leg=>label(leg.from,state)+' → '+label(leg.to,state)).join(' / ');layer.append(banner);
+    const banner=document.createElement('div');banner.className='mt-motion-label';banner.textContent=event.kind==='reorder'?'Ordem reorganizada · '+state.players[event.legs[0].from.owner].name:event.kind==='swap'?'Troca de cartas · '+state.players[event.legs[0].from.owner].name:label(event.legs[0].from,state)+' → '+label(event.legs[0].to,state);layer.append(banner);
     root.dataset.motionPlaying=String(event.seq);root.dataset.motionKind=event.kind;
-    const duration=reduced?60:480;
+    const duration=reduced?60:760;
     const flights=event.legs.map(leg=>{
      const a=anchors?.get(JSON.stringify(leg.from))??point(leg.from),b=point(leg.to);
      if(!a||!b)return Promise.resolve();
-     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.src=leg.back?leg.backUrl:leg.frontUrl;layer.append(image);
+     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.src=event.kind==='return'?leg.backUrl:leg.frontUrl;layer.append(image);
      const frames=[{transform:'translate('+a.x+'px,'+a.y+'px) translate(-50%,-50%) scale(.8)',opacity:.95},{transform:'translate('+((a.x+b.x)/2)+'px,'+((a.y+b.y)/2-22)+'px) translate(-50%,-50%) scale(1.08)',opacity:1},{transform:'translate('+b.x+'px,'+b.y+'px) translate(-50%,-50%) scale(.72)',opacity:.9}];
-     if(!reduced&&leg.back&&event.kind!=='return')setTimeout(()=>{if(image.isConnected)image.src=leg.frontUrl;},duration*.55);
      const anim=image.animate(frames,{duration,easing:'ease-in-out',fill:'forwards'});
      return Promise.race([anim.finished.catch(()=>{}),new Promise(r=>setTimeout(r,duration+150))]).finally(()=>image.remove());
     });

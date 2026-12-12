@@ -8,6 +8,7 @@ const out='perspective-captures',base='http://127.0.0.1:8000/';
 await fs.mkdir(out,{recursive:true});
 const browser=await firefox.launch({headless:true});
 const trace=[],fixture=process.env.VALENTIA_GUIDED_FIXTURE==='1';
+const inspectPause=ms=>new Promise(r=>setTimeout(r,ms));
 const totals=p=>Object.values(p.zones).flat().length+Object.values(p.wins).flatMap(w=>w?.cards??[]).length;
 const owned=(p,uid)=>Object.values(p.zones).flat().concat(Object.values(p.wins).flatMap(w=>w?.cards??[])).some(c=>c.uid===uid);
 try{
@@ -71,22 +72,22 @@ try{
      await sync(actor);const selector=await chooseRecipient(pages[actor],owner);
      if(guided&&phase==='hidden'){const src=await pages[actor].locator('#mt-pile-dialog img').getAttribute('src');assert.ok(src&&src!==state.state.hint.backUrl,'Frente privada não pode ser verso');if(fixture)assert.equal(src,room.state.deck.at(-1).frontUrl);}
      assert.equal(await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').getAttribute('aria-pressed'),'true');
-     await pages[actor].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-consulta.png'});
+     await pages[actor].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-consulta.png'});await inspectPause(650);
      await action(actor,'arena-give',selector);decisions[actor]++;
      const delivered=state.state.pending?.card??expectedCard??Object.values(state.state.players[owner].zones).flat().concat(Object.values(state.state.players[owner].wins).flatMap(w=>w?.cards??[])).find(c=>!oldIds.has(c.uid));
      if(state.state.pending)assert.equal(state.state.pending.target,owner,'Destinatário deve ser o assento selecionado');
      if(guided)for(let i=0;i<2;i++){
       await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor({timeout:20000});
       const event=state.state.motions.filter(e=>e.kind==='give').at(-1);assert.equal(await modal.locator('img').getAttribute('src'),event.legs[0].frontUrl);assert.match(await modal.textContent(),new RegExp(state.state.players[owner].name));
-      await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});await settlePresentation(pages[i]);
+      assert.equal(await pages[i].locator('#mesa').getAttribute('data-motion-playing'),null,'Modal antes do voo');assert.ok(Number(await modal.getAttribute('data-review-seq'))>Number(await pages[i].locator('#mesa').getAttribute('data-motion-played')),'Evento ainda não reproduzido');await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});await inspectPause(700);await settlePresentation(pages[i]);
      }
      if(state.state.phase==='recipient'){
       for(let i=0;i<2;i++){
-       await sync(i);const pending=pages[i].locator('.mt-pending img');await pending.waitFor();
+       await sync(i);if(i!==owner)await pages[i].locator('[data-action=pile][data-pile=pending]').click();const pending=pages[i].locator('#mt-pile-dialog[open] img');await pending.waitFor();
        assert.ok(await pending.evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
        assert.equal(await pending.getAttribute('src'),state.state.pending.card.frontUrl);
        assert.equal((await pages[i].locator('[data-action=place]').count())>0,i===owner&&state.state.options.length>0);
-       await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-pendente-'+i+'.png'});
+       await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-pendente-'+i+'.png'});await inspectPause(400);if(i!==owner)await pages[i].locator('[data-action=close-pile]').click();
       }
       if(state.state.options.length)await action(owner,'arena-place','[data-action=place][data-type="'+state.state.options[0]+'"]');
       else await action(owner,'arena-return','[data-action=return]');
@@ -106,7 +107,7 @@ try{
       await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-entregue-'+i+'.png',fullPage:true});
      }
     }
-    await action(actor,'arena-reveal','[data-action=reveal]');if(guided)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),state.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
+    await action(actor,'arena-reveal','[data-action=reveal]');if(guided)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),state.state.open.frontUrl);assert.equal(await pages[i].locator('#mesa').getAttribute('data-presentation-turn'),String(turn));assert.equal(await pages[i].locator('#mesa').getAttribute('data-presentation-step'),'3');await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
     await views('apos-turno'+turn);
    }
     assert.deepEqual(decisions,[4,4]);assert.deepEqual(deliveries,[4,4]);assert.deepEqual(completed,[2,2]);assert.equal(state.state.turn,5);assert.equal(state.state.active,0);trace.push({tag,kind:'resumo',decisions,deliveries,completed,nextRound:3,counts:state.state.players.map(totals)});
