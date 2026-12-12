@@ -131,9 +131,9 @@ Aprovação da representação química para o jogo (não equivale a homologaç�
 | BF3 | Aprovada | B central, três simples |
 | ClF3 | Descartada | — |
 | SF4 | Descartada | — |
-| BrF3 | Pendente | Sem decisão explícita |
+| BrF3 | Descartada | — |
 
-As sete descartadas não podem gerar conquistas. As quatro aprovadas ainda exigem encaixe das variantes, testes positivos/negativos e paridade local/online antes de habilitar no motor. Fr (087-01): autorização do mantenedor para adicionar iônica e metálica, copiando exclusivamente o identificador da carta Cs 055-01; não alterar outros pixels da frente ou da camada. A atualização visual e a sincronização dos catálogos devem ocorrer juntas.
+As oito descartadas não podem gerar conquistas. As quatro aprovadas ainda exigem encaixe das variantes, testes positivos/negativos e paridade local/online antes de habilitar no motor. Fr (087-01): autorização do mantenedor para adicionar iônica e metálica, copiando exclusivamente o identificador da carta Cs 055-01; não alterar outros pixels da frente ou da camada. A atualização visual e a sincronização dos catálogos devem ocorrer juntas.
 
 ## Referências
 - https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding
