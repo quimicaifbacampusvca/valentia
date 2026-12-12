@@ -19,8 +19,8 @@ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844],['comp
   await r.fulfill({json:fixture??{error:'Fixture indisponível'}});
  });
  const capture=async(label)=>{
-  await page.evaluate(async()=>{await document.fonts.ready;for(const i of document.images){i.loading='eager';}await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
-  const result=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,broken:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.getAttribute('src'))}));
+  await page.evaluate(async()=>{await document.fonts.ready;const images=[...document.images].filter(i=>!i.closest('dialog:not([open])'));for(const i of images){i.loading='eager';}await Promise.all(images.map(i=>i.decode().catch(()=>{})));});
+  const result=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,broken:[...document.images].filter(i=>!i.closest('dialog:not([open])')).filter(i=>!i.getAttribute('src')||!i.complete||i.naturalWidth===0).map(i=>i.getAttribute('src')||i.id||'(imagem sem src)')}));
   await page.screenshot({path:out+'/'+name+'-'+label+'.png',fullPage:true});
   findings.push({viewport:name,screen:label,...result,errors:[...errors]});errors=[];
  };
