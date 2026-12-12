@@ -24,17 +24,30 @@ test('arena online: distribuição, dono fora do turno, sigilo e autorização',
 test('servidor restringe realocação aos destinatários e fecha janela antes de revelar',()=>{
  const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'},{uid:'c',name:'Caio'}],state:null};
  change(room,'a','start',{protocol:'arena-v2'},[],[]);
- const s=room.state;const idx=s.deck.findIndex(c=>c.id==='012-01');const [c]=s.deck.splice(idx,1);s.deck.push(c);
- const d=s.deck.splice(s.deck.findIndex(c=>c.id==='012-01'),1)[0];s.players[2].zones.ionica.push(d);
- const open=s.deck.splice(s.deck.findIndex(c=>c.id==='001-02'),1)[0];s.deck.push(s.open);s.open=open;
- change(room,'a','arena-give',{target:1},[],[]);change(room,'b','arena-place',{type:'ionica'},[],[]);
+ const s=room.state;
+ // Devolver a carta aberta inicial antes de preparar as duas compras.
+ // A fechada precisa ficar no topo por último, pois give usa deck.pop().
+ s.deck.push(s.open);s.open=null;
+ const extract=id=>{const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,'Carta da fixture ausente: '+id);return s.deck.splice(i,1)[0];};
+ const c=extract('012-01'),d=extract('012-01'),open=extract('001-02');
+ assert.notEqual(c.uid,d.uid);
+ s.players[2].zones.ionica.push(d);s.open=open;s.deck.push(c);
+ assert.equal(s.deck.at(-1).uid,c.uid);assert.equal(s.open.uid,open.uid);
+ const all=()=>[...s.deck,s.open,s.pending?.card,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])].filter(Boolean);
+ const initialIds=all().map(x=>x.uid).sort();
+ assert.equal(initialIds.length,300);assert.equal(new Set(initialIds).size,300);
+ change(room,'a','arena-give',{target:1},[],[]);
+ assert.equal(s.pending.card.uid,c.uid);assert.equal(s.pending.target,1);
+ change(room,'b','arena-place',{type:'ionica'},[],[]);
+ assert.equal(s.players[1].zones.ionica[0].uid,c.uid);
  assert.equal(project(room,'b').state.closedRecipient,1);
- assert.throws(()=>change(room,'c','arena-move',{from:'ionica',uid:d.uid,to:'metalica'},[],[]));
+ assert.throws(()=>change(room,'c','arena-move',{from:'ionica',uid:d.uid,to:'metalica'},[],[]),/Realocação disponível apenas/);
  change(room,'b','arena-move',{from:'ionica',uid:c.uid,to:'metalica'},[],[]);
- change(room,'a','arena-give',{target:2},[],[]);assert.equal(s.phase,'recipient');
+ change(room,'a','arena-give',{target:2},[],[]);assert.equal(s.phase,'recipient');assert.equal(s.pending.card.uid,open.uid);assert.equal(s.pending.target,2);
  change(room,'c','arena-move',{from:'ionica',uid:d.uid,to:'metalica'},[],[]);
  change(room,'c','arena-place',{type:'covalente'},[],[]);assert.equal(s.phase,'reveal');
- assert.throws(()=>change(room,'b','arena-move',{from:'metalica',uid:c.uid,to:'ionica'},[],[]));
- assert.throws(()=>change(room,'c','arena-move',{from:'metalica',uid:d.uid,to:'ionica'},[],[]));
+ assert.throws(()=>change(room,'b','arena-move',{from:'metalica',uid:c.uid,to:'ionica'},[],[]),/Realocação disponível apenas/);
+ assert.throws(()=>change(room,'c','arena-move',{from:'metalica',uid:d.uid,to:'ionica'},[],[]),/Realocação disponível apenas/);
  change(room,'a','arena-reveal',{},[],[]);assert.equal(s.turn,2);assert.equal(s.active,1);assert.equal(s.phase,'hidden');assert.equal(s.closedRecipient,null);
+ assert.deepEqual(all().map(x=>x.uid).sort(),initialIds,'Nenhuma carta criada, perdida ou duplicada durante a rodada');
 });
