@@ -237,7 +237,8 @@ entry();
 if (configured) {
   const code = sessionStorage.getItem('valentia.room');
   if (code && !new URLSearchParams(location.search).has('modo') && !roomCodeFrom(location.hash) && !roomCodeFrom(location.search)) act('read', {}, code);
-  timer = setInterval(poll, 2000);
+  // Ações autoritativas chegam por revisão; consulta curta quando a página está visível.
+  timer = setInterval(poll, 500);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
   window.addEventListener('focus',poll);
 }

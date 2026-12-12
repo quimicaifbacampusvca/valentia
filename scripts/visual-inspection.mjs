@@ -194,26 +194,36 @@ for (const [name, width, height] of [
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
     await assertHorizontal(page,0,'covalente',5);
     await capture('18-mesa-conquista-horizontal');
-    await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
+    await page.locator('.mt-marker[data-marker-owner="0"] .mt-player').click();
     await page.locator('.mt-player-detail[open]').waitFor();
     assert.equal(await page.locator('.mt-public-cards img').count(),5);
     await capture('18a-mesa-cartas-adversario');
     await page.locator('[data-action=close]').click();
     await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
     assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
-    assert.equal(await page.locator('#mt-detail .mt-detail-card:disabled').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card[data-action="zoom-card"]:enabled').count(),5);
+    assert.equal(await page.locator('#mt-detail [data-action="slot"], #mt-detail [data-card]').count(),0,'Conquista permite consulta, não edição');
     assert.equal(await page.locator('.mt-bond').count(),4);
     await capture('19-mesa-CH4-superior');
+    await page.locator('#mt-detail .mt-detail-card').first().click();
+    await page.locator('.mt-card-zoom[open] img').waitFor();
+    assert.ok(await page.locator('.mt-card-zoom img').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&getComputedStyle(img).transform==='none';}));
+    await capture('19a-carta-conquistada-ampliada');
+    await page.locator('[data-action=zoom-back]').click();
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
     await page.locator('[data-action=close]').click();
     const stableWin=await assertHorizontal(page,0,'covalente',5);
     assert.equal(await stableWin.evaluate(el=>el.classList.contains('mt-new-win')),false,'Consulta não reanima conquista');
-    for(const count of [2,3,5,6]){
+    for(const count of [2,3,4,5,6]){
       await go('mesa-teste.html');
       await page.locator('#mt-count').selectOption(String(count));
       await page.locator('[data-action=start]').click();
       await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       assert.equal(await page.locator('.mt-seat').count(),count);
+      assert.equal(await page.locator('.mt-marker .mt-player').count(),count);
+      assert.equal(await page.locator('.mt-table .mt-player,.mt-table .mt-player-stats,.mt-table .mt-count,.mt-table .mt-pile small,.mt-table .mt-group small').count(),0,'Mesa exclusivamente de cartas');
+      assert.ok(await page.locator('.mt-board-shell').evaluate(el=>{const t=el.querySelector('.mt-table').getBoundingClientRect();return [...el.querySelectorAll('.mt-marker .mt-player')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=t.top+1||r.top>=t.bottom-1||r.right<=t.left+1||r.left>=t.right-1;});}),'Marcadores fora da mesa');
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
       assert.ok(width<=800&&height>width?ratio>=.69&&ratio<=.75:ratio>=1.2&&ratio<=2.0,'Proporção da mesa: '+ratio);
       assert.ok(await page.locator('.mt-surface').evaluate(el=>getComputedStyle(el).borderTopLeftRadius==='50%'),'Mesa oval');
@@ -244,7 +254,7 @@ for (const [name, width, height] of [
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
     await capture('21-mesa-seis-preenchida');
-    await page.locator('.mt-seat[data-seat="5"] .mt-player').click();
+    await page.locator('.mt-marker[data-marker-owner="5"] .mt-player').click();
     assert.equal(await page.locator('.mt-public-cards img').count(),3);
     await capture('22-mesa-seis-consulta');
     await page.locator('[data-action=close]').click();

@@ -7,3 +7,10 @@ Base: 5a55b15. Não mesclar antes da inspeção.
 - Capturas: 9 resoluções, 2–6, mesa preenchida e consulta, modais. Conferir sobreposição, área de toque, legibilidade, animações e ausência de overflow. Ainda falta inspeção humana e online com 3–6 clientes reais.
 - 150 sorteios independentes, limite 300 jogadas, conservação de cartas/ordem de turno, registro de vitória, retornos e duplicidade. Política heurística sem realocação; não representa duração humana ou equilíbrio definitivo.
 - Pendências separadas: Fr e testes afetados; validação de catálogo químico, dueto/octeto, saturação e excesso eletrônico; não habilitar sem regras homologadas. Pinça/zoom da mesa ainda não implementados; ampliação por consulta nesta etapa.
+
+## Revisão da mesa exclusivamente de cartas
+- Marcadores, nomes, indicadores e legendas fora da superfície; a própria carta é o controle de consulta.
+- A entrega e a revelação são automáticas por evento confirmado, sem modal de confirmação pública. A frente aparece e voa para a bancada; apenas jogador ativo e destinatário decidem.
+- Transporte nesta etapa: consulta de revisão a cada 500 ms com página visível. Não é Realtime push nem sincronismo absoluto; medir atrasos. Histórico preserva ordem e deduplicação.
+- Teste da conquista verifica ampliação, ausência de edição e retorno à formação. Instalar FFmpeg antes da conversão.
+- O PR não altera a Edge Function, catálogo ou motor químico. O zoom gestual continua pendente.

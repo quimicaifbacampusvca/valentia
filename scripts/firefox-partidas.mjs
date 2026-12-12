@@ -215,6 +215,6 @@ try{
   ['online-servidor-teste',online]
  ];
  for(const [name,fn] of cases){try{await fn();console.log('PASS '+name);}catch(e){failures.push({name,error:String(e.stack??e)});console.error('FAIL '+name,e);}}
-}finally{await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify({browser:'Firefox',live:process.env.VALENTIA_LIVE==='1',failures,errors},null,2));}
+}finally{await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify({browser:process.env.VALENTIA_BROWSER??'firefox',live:process.env.VALENTIA_LIVE==='1',failures,errors},null,2));}
 assert.deepEqual(errors,[]);
 assert.deepEqual(failures,[]);

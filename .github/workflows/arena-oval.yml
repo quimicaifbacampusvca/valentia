@@ -8,7 +8,7 @@ permissions:
 jobs:
   partida:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +28,8 @@ jobs:
       - name: MP4 da partida e vídeo dedicado do modal em tempo real
         if: always()
         run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          ffmpeg -version
           for d in firefox-captures chromium-captures; do
             [ -d "$d" ] || continue
             for f in "$d"/*.webm; do

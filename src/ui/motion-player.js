@@ -7,7 +7,7 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
   if(endpoint.kind==='group'){
    const g=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] .mt-group[data-type="'+endpoint.type+'"]');
    el=g?.querySelector('[data-card-index="'+endpoint.index+'"]')??g;
-  }else if(endpoint.kind==='recipient')el=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] .mt-player');
+  }else if(endpoint.kind==='recipient')el=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] .mt-delivery-anchor');
   else el=root.querySelector('[data-action="pile"][data-pile="'+endpoint.kind+'"]');
   const r=el?.getBoundingClientRect();
   return r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;
@@ -25,19 +25,24 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
     queue.shift();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!layer){layer=document.createElement('div');layer.className='mt-motion-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer);}
-    const banner=document.createElement('div');banner.className='mt-motion-label';banner.textContent=event.kind==='reorder'?'Ordem reorganizada · '+state.players[event.legs[0].from.owner].name:event.kind==='swap'?'Troca de cartas · '+state.players[event.legs[0].from.owner].name:label(event.legs[0].from,state)+' → '+label(event.legs[0].to,state);layer.append(banner);
+    const message=event.kind==='reorder'?'Ordem reorganizada · '+state.players[event.legs[0].from.owner].name:event.kind==='swap'?'Troca de cartas · '+state.players[event.legs[0].from.owner].name:label(event.legs[0].from,state)+' → '+label(event.legs[0].to,state);
+    const status=root.querySelector('.mt-event-status');if(status)status.textContent=message;
+    const publicFlight=['give','reveal'].includes(event.kind);
     root.dataset.motionPlaying=String(event.seq);root.dataset.motionKind=event.kind;
-    const duration=reduced?60:760;
+    const duration=reduced?60:publicFlight?1850:760;
     const flights=event.legs.map(leg=>{
      const a=anchors?.get(JSON.stringify(leg.from))??point(leg.from),b=point(leg.to);
      if(!a||!b)return Promise.resolve();
-     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.src=event.kind==='return'?leg.backUrl:leg.frontUrl;layer.append(image);
-     const frames=[{transform:'translate('+a.x+'px,'+a.y+'px) translate(-50%,-50%) scale(.8)',opacity:.95},{transform:'translate('+((a.x+b.x)/2)+'px,'+((a.y+b.y)/2-22)+'px) translate(-50%,-50%) scale(1.08)',opacity:1},{transform:'translate('+b.x+'px,'+b.y+'px) translate(-50%,-50%) scale(.72)',opacity:.9}];
+     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.dataset.eventSeq=String(event.seq);image.dataset.eventKind=event.kind;image.dataset.owner=String(leg.to.owner??'');image.src=event.kind==='return'?leg.backUrl:leg.frontUrl;layer.append(image);
+     const pos=(p,scale)=>'translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scale('+scale+')';
+     const table=root.querySelector('.mt-center')?.getBoundingClientRect(),center=table?{x:table.left+table.width/2,y:table.top+table.height/2}:{x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+     const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2-16};
+     const frames=publicFlight&&!reduced?[{transform:pos(a,.8),offset:0},{transform:pos(center,1.65),offset:.18},{transform:pos(center,1.65),offset:.56},{transform:pos(b,.72),offset:1}]:[{transform:pos(a,.8),opacity:.95},{transform:pos(mid,1.08),opacity:1},{transform:pos(b,.72),opacity:.9}];
      const anim=image.animate(frames,{duration,easing:'ease-in-out',fill:'forwards'});
      return Promise.race([anim.finished.catch(()=>{}),new Promise(r=>setTimeout(r,duration+150))]).finally(()=>image.remove());
     });
     await Promise.all([new Promise(r=>setTimeout(r,duration)),...flights]);
-    banner.remove();if(run!==generation||disposed)break;root.dataset.motionPlayed=String(event.seq);delete root.dataset.motionPlaying;onEvent(event,state);
+    if(status)status.textContent='';if(run!==generation||disposed)break;root.dataset.motionPlayed=String(event.seq);delete root.dataset.motionPlaying;onEvent(event,state);
    }
   }finally{running=false;if(layer&&!layer.childElementCount){layer.remove();layer=null;}if(queue.length&&!disposed&&run!==generation)void play();else if(!queue.length&&!disposed)onIdle();}
  }

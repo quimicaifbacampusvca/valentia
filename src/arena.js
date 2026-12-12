@@ -11,34 +11,35 @@ let catalog,state=initial,selected=null,inspected=null,target=null,destination=n
 let knownWins=null,newWins=new Set(),victoryTimer=null,pileView=null,submitting=false,review=null,firstPromptTurn=0,reviewedSeq=initial?.motionSeq??0,pendingPromptUid=null;
 const winKey=(owner,type,cards)=>owner+':'+type+':'+cards.map(c=>c.uid).sort().join(',');
 const guided=()=>!online||state?.presentationVersion===1;
-const motion=createMotionPlayer(root,{beforeEvent(event){
- if(!guided()||!['give','reveal'].includes(event.kind)||event.seq<=reviewedSeq)return true;
- review=event;pileView=null;inspected=null;selected=null;destination=null;geometry=false;render();return false;
-},onEvent(){syncPresentation();},onIdle(){
+const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncPresentation();},onIdle(){
  if(disposed||!state)return;
  if(state.phase==='finished'&&!review&&!root.querySelector('.ve-dialog')&&!victoryTimer){render();return;}
  if(state.phase==='handoff'&&!online&&!review&&root.querySelector('.mt-table')){render();return;}
  if(review||pileView||inspected)return;
  if(state.phase==='recipient'&&(!online||state.pending.target===mySeat)&&pendingPromptUid!==state.pending.card.uid){pendingPromptUid=state.pending.card.uid;pileView='pending';render();return;}
- if(!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn)return;
+ if(!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn||(online&&state.active!==mySeat))return;
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
 let previousAnchors=null;
 const canEdit=owner=>canMove(state,owner)&&(!online||owner===mySeat);
-function update(next){if(disposed)return;previousAnchors=motion.capture(state);const changed=state?.phase!==next.phase||state?.turn!==next.turn;state=next;if(changed){pileView=null;target=null;pendingPromptUid=null;if(inspected&&!inspected.locked&&state.phase==='recipient'&&state.pending?.target===mySeat){inspected=null;geometry=false;destination=null;}}if(selected&&(!canEdit(selected.owner)||!state.players[selected.owner]?.zones[selected.type].some(c=>c.uid===selected.uid)))selected=null;render();}
+function update(next){if(disposed)return;previousAnchors=motion.capture(state);const changed=state?.phase!==next.phase||state?.turn!==next.turn;const publicEvent=(next.motions??[]).some(e=>e.seq>(state?.motionSeq??0)&&['give','reveal'].includes(e.kind));const newMotion=(next.motionSeq??0)>(state?.motionSeq??0);state=next;if(publicEvent||(newMotion&&root.querySelector('dialog[open]'))){pileView=null;inspected=null;selected=null;destination=null;geometry=false;zoomUid=null;}if(changed){pileView=null;target=null;pendingPromptUid=null;if(inspected&&!inspected.locked&&state.phase==='recipient'&&state.pending?.target===mySeat){inspected=null;geometry=false;destination=null;}}if(selected&&(!canEdit(selected.owner)||!state.players[selected.owner]?.zones[selected.type].some(c=>c.uid===selected.uid)))selected=null;render();}
 
 const img=(c,back=false)=>c?'<img '+(!back&&c.uid?'data-motion-card="'+esc(c.uid)+'" ':'')+'src="'+esc(back?c.backUrl:c.frontUrl)+'" alt="'+esc(back?'Verso da carta':c.nome)+'">':'<span class="mt-empty">—</span>';
 const scores=p=>TYPES.filter(t=>p.wins[t]).length;
 function stack(cards,owner,type,locked=false){
   if(!cards.length) return locked?'':'<span class="mt-empty-group" aria-label="'+LABELS[type]+' sem cartas">·</span>';
-  return '<button class="mt-stack '+(locked?'mt-won'+(newWins.has(winKey(owner,type,cards))?' mt-new-win':''):'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span><span class="mt-count">'+(locked?'1 ponto':cards.length)+'</span></button>';
+  return '<button class="mt-stack '+(locked?'mt-won'+(newWins.has(winKey(owner,type,cards))?' mt-new-win':''):'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span> </button>';
 }
 function seat(p,i,position){
   const a=ovalSeat(state.players.length,position),m=ovalSeat(state.players.length,position,true);
   const coords='--oval-x:'+a.x+'%;--oval-y:'+a.y+'%;--oval-angle:'+a.angle+'deg;--portrait-x:'+m.x+'%;--portrait-y:'+m.y+'%;--portrait-angle:'+m.angle+'deg';
-  const active=i===presentation().active;
-  const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
-  return '<section class="mt-seat mt-'+position+(active?' mt-active':'')+'" style="'+coords+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t)+(p.zones[t].length?'<small>'+LABELS[t]+'</small>':'')+'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div></div><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></section>';
+  return '<section class="mt-seat mt-'+position+'" style="'+coords+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t) +'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div><div class="mt-delivery-anchor">'+(state.pending?.target===i?'<span class="mt-table-pending">'+img(state.pending.card)+'</span>':'')+'</div></div></section>';
+}
+function playerMarker(p,i,position){
+ const active=i===presentation().active;
+ const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
+ const pos=position==='left'&&state.players.length===3?'top-left':position==='right'&&state.players.length===3?'top-right':position;
+ return '<div class="mt-marker mt-marker-'+pos+(active?' mt-active':'')+'" data-marker-owner="'+i+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'"><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></div>';
 }
 let localNames=[];
 function setup(){motion.reset();pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
@@ -114,7 +115,7 @@ function pileCard(kind){
 const pileLabels={hidden:'Fechada',open:'Aberta',discard:'Descarte',pending:'Carta em distribuição'};
 function pile(kind){
  const c=pileCard(kind),label=pileLabels[kind],count=kind==='discard'?' '+(online?state.discardCount:state.discard.length):'';
- return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="Consultar '+label.toLowerCase()+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden')+'</button><small>'+label+count+'</small></div>';
+ return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="Consultar '+label.toLowerCase()+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden')+'</button></div>';
 }
 function allocationPanel(){
  const p=state.players[state.pending.target],opts=online?state.options:destinations(state);
@@ -125,7 +126,7 @@ function pileDialog(){
  const mayGive=(!online||state.active===mySeat)&&state.phase===pileView&&!!pileCard(pileView);
  const privatePreview=pileView==='hidden'&&mayGive&&(online?state.privateCard:pileCard('hidden'));
  const c=privatePreview||pileCard(pileView),back=pileView==='hidden'&&!privatePreview;
- const waiting=guided()&&online&&pileView==='hidden'&&state.phase==='hidden'&&state.active!==mySeat;
+ const waiting=false;
  const mayPlace=pileView==='pending'&&state.phase==='recipient'&&(!online||state.pending.target===mySeat);
  const owner=target;
  const players=viewerSeats(state.players.length,online?mySeat:state.active).map(({owner:i})=>{
@@ -133,12 +134,6 @@ function pileDialog(){
  }).join('');
  const options=mayPlace?(online?state.options:destinations(state)):[];
  return '<dialog class="mt-detail mt-pile-dialog '+(mayGive||mayPlace?'mt-distribution-dialog':'')+'" id="mt-pile-dialog" aria-label="'+pileLabels[pileView]+'"><div class="mt-detail-head"><h2>'+(mayGive?(pileView==='hidden'?'1 · Carta do monte':'2 · Carta da mesa'):pileLabels[pileView])+'</h2>'+(waiting?'':'<button data-action="close-pile" aria-label="Fechar carta">×</button>')+'</div><div class="mt-distribution-layout"><div class="mt-pile-enlarged">'+img(c,back)+'</div>'+(mayGive?'<div class="mt-recipient-panel"><h3>Destinatário</h3><div class="mt-recipient-grid">'+players+'</div><button class="primary" data-action="give-pile" '+(owner===null?'disabled':'')+'>'+(owner===null?'Escolha um jogador':owner===(online?mySeat:state.active)?'Receber carta':'Entregar a '+esc(state.players[owner].name))+'</button></div>':mayPlace?allocationPanel():pileView==='pending'?'<div class="mt-recipient-panel"><h3>Destinatário: '+esc(state.players[state.pending.target].name)+'</h3><p>Aguardando alocação.</p></div>':waiting?'<div class="mt-recipient-panel"><h3>'+esc(state.players[state.active].name)+'</h3><p>Escolhendo o destinatário. A frente será exibida após a confirmação.</p></div>':'')+'</div></dialog>';
-}
-function reviewDialog(){
- if(!review)return '';
- const leg=review.legs[0],isReveal=review.kind==='reveal',owner=leg.to.owner;
- const title=isReveal?'3 · Próxima carta da mesa':leg.from.kind==='hidden'?'1 · Carta do monte':'2 · Carta da mesa';
- return '<dialog class="mt-detail mt-review-dialog" id="mt-review-dialog" data-review-seq="'+review.seq+'" aria-label="'+title+'"><div class="mt-detail-head"><h2>'+title+'</h2></div><div class="mt-review-layout"><div class="mt-pile-enlarged"><img src="'+esc(leg.frontUrl)+'" alt="'+esc(leg.name)+'"></div><div class="mt-review-copy"><h3>'+esc(leg.name)+'</h3><strong>'+(isReveal?'Será aberta na mesa':'Destinatário: '+esc(state.players[owner].name))+'</strong><p>'+(isReveal?'Após a apresentação, passa a vez.':'Acompanhe a transferência até a bancada.')+'</p><button class="primary" data-action="ack-review" disabled>'+(isReveal?'Revelar na mesa':'Acompanhar entrega')+'</button></div></div></dialog>';
 }
 function stepNumber(){return state.phase==='hidden'||(state.phase==='recipient'&&state.pending?.next==='open')?1:state.phase==='open'||state.phase==='recipient'?2:3;}
 function presentation(){
@@ -155,12 +150,13 @@ function syncPresentation(){
  if(counter)counter.textContent='Rodada '+Math.ceil(v.turn/state.players.length)+' · Jogada '+v.turn+' · '+v.step+'/3';
  if(owner)owner.textContent=online&&v.active===mySeat?'Sua jogada':'Jogada de '+state.players[v.active].name;
  root.dataset.presentationTurn=String(v.turn);root.dataset.presentationStep=String(v.step);
- for(const seat of root.querySelectorAll('.mt-seat')){const active=Number(seat.dataset.seat)===v.active;seat.classList.toggle('mt-active',active);const b=seat.querySelector('.mt-player');if(active)b?.setAttribute('aria-current','true');else b?.removeAttribute('aria-current');}
+ for(const seat of root.querySelectorAll('.mt-seat'))seat.classList.toggle('mt-active',Number(seat.dataset.seat)===v.active);
+ for(const marker of root.querySelectorAll('.mt-marker')){const active=Number(marker.dataset.markerOwner)===v.active;marker.classList.toggle('mt-active',active);const b=marker.querySelector('.mt-player');if(active)b?.setAttribute('aria-current','true');else b?.removeAttribute('aria-current');}
 }
 function render(){
   if(!state)return setup();
   root.dataset.motionLatest=String(state.motionSeq??0);
-  if(state.phase==='handoff'&&!online&&!review&&!motion.busy()&&reviewedSeq>=(state.motionSeq??0)){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
+  if(state.phase==='handoff'&&!online&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
   if(selected&&!canEdit(selected.owner)){selected=null;destination=null;}
   clearTimeout(victoryTimer);victoryTimer=null;
   const currentWins=new Set(state.players.flatMap((p,i)=>TYPES.flatMap(t=>p.wins[t]?[winKey(i,t,p.wins[t].cards)]:[])));
@@ -168,11 +164,12 @@ function render(){
   knownWins=currentWins;
   if(state.phase==='finished'){inspected=null;selected=null;destination=null;geometry=false;}
   
-  const seats=viewerSeats(state.players.length,online?mySeat:0).map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
-  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog()+reviewDialog();
+  const places=viewerSeats(state.players.length,online?mySeat:0);
+  const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
+  const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
+  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Ordem dos montes">Fechada · Aberta · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
   syncPresentation();
-  const pd=root.querySelector('#mt-pile-dialog');if(pd){pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault();if(guided()&&online&&pileView==='hidden'&&state.phase==='hidden'&&state.active!==mySeat)return;pileView=null;render();});}
-  const rd=root.querySelector('#mt-review-dialog');if(rd){rd.showModal();rd.addEventListener('cancel',e=>e.preventDefault());const pic=rd.querySelector('img'),btn=rd.querySelector('[data-action=ack-review]');pic.decode().then(()=>{if(btn.isConnected)btn.disabled=false;}).catch(()=>{if(btn.isConnected){btn.textContent='Continuar (imagem indisponível)';btn.disabled=false;}});}
+  const pd=root.querySelector('#mt-pile-dialog');if(pd){pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault(); pileView=null;render();});}
   if(state.phase==='finished'&&!review&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){
     const show=()=>{victoryTimer=null;if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
     if(newWins.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)victoryTimer=setTimeout(show,680);
@@ -184,13 +181,11 @@ function render(){
 }
 root.addEventListener('change',e=>{if(e.target.id==='mt-count')fillNames(root,localNames);});
 const handleClick=async e=>{
-  const b=e.target.closest('button');if(!b){const seat=e.target.closest('.mt-seat');if(seat){inspected={owner:Number(seat.dataset.seat)};selected=null;render();}return;}
+  const b=e.target.closest('button');if(!b){const seat=e.target.closest('.mt-seat');if(seat&&!motion.busy()){inspected={owner:Number(seat.dataset.seat)};selected=null;render();}return;}
   try{
     
     const a=b.dataset.action;
-    if(a==='ack-review'){if(!review)return;reviewedSeq=review.seq;review=null;render();return;}
-    if(review)return;
-    if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','slot','begin','target'].includes(a))return;
+    if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','slot','begin','target','inspect','inspect-player','geometry','zoom-card','zoom-selected','toggle-dock','pile'].includes(a))return;
     if(a==='open-distribution'){if(!['hidden','open'].includes(state.phase)||(online&&state.active!==mySeat))return;target=null;pileView=state.phase;inspected=null;selected=null;render();return;}
     if(a==='choose-recipient'){target=Number(b.dataset.owner);render();return;}
     if(a==='pile'){if(motion.busy())return;if(['hidden','open'].includes(b.dataset.pile)&&state.phase===b.dataset.pile&&(!online||state.active===mySeat))target=null;pileView=b.dataset.pile;inspected=null;selected=null;destination=null;geometry=false;render();return;}
@@ -204,7 +199,7 @@ const handleClick=async e=>{
     }
     if(a==='toggle-dock'){dockExpanded=!dockExpanded;render();return;}
     if(a==='zoom-card'){zoomUid=b.dataset.uid;render();return;}
-    if(a==='zoom-selected'){if(selected){zoomUid=selected.uid;render();}return;}
+    if(a==='zoom-selected'){if(selected){inspected.type=selected.type;zoomUid=selected.uid;render();}return;}
     if(a==='zoom-back'){zoomUid=null;render();return;}
     zoomUid=null;
     if(a==='inspect-player'){inspected={owner:Number(b.dataset.owner)};selected=null;render();return;}
