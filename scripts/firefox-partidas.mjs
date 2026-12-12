@@ -1,0 +1,170 @@
+import {firefox} from 'playwright';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {loadCatalog} from '../src/catalog-library.js';
+import {makeDeck} from '../src/domain/mesa-teste.js';
+import {change,project} from '../supabase/functions/valentia-room/room-model.js';
+import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
+
+const base='http://127.0.0.1:8000/',out='firefox-captures';
+await fs.mkdir(out,{recursive:true});
+const browser=await firefox.launch({headless:true});
+const failures=[];
+const errors=[];
+function rngFor(cards,ids,key){
+ const a=[...cards],rng=[];
+ for(let i=a.length-1;i>0;i--){
+  const id=ids[a.length-1-i],j=id?a.findIndex((c,k)=>k<=i&&key(c)===id):i;
+  assert.ok(j>=0,'Carta não localizada: '+id);
+  rng.push((j+.25)/(i+1));[a[i],a[j]]=[a[j],a[i]];
+ }
+ return rng;
+}
+async function open(name,viewport){
+ const context=await browser.newContext({viewport,recordVideo:{dir:out+'/raw',size:viewport},reducedMotion:'no-preference'});
+ const page=await context.newPage();
+ page.on('pageerror',e=>errors.push(name+': '+e.message));
+ return {name,context,page,video:page.video()};
+}
+async function close(rec){
+ await rec.context.close();
+ await rec.video.saveAs(out+'/'+rec.name+'.webm');
+}
+const pause=(page,ms=350)=>page.waitForTimeout(ms);
+async function victory(rec,count,expected){
+ const page=rec.page,dialog=page.locator('.ve-dialog[open]');
+ await dialog.waitFor();
+ assert.match(await dialog.locator('h1').textContent(),expected);
+ assert.equal(await dialog.locator('[data-victory-type]').count(),3);
+ assert.equal(await dialog.locator('[data-victory-card]').count(),count);
+ assert.equal(await dialog.locator('.ve-ionica .ve-moving').count(),1);
+ assert.equal(await dialog.locator('.ve-covalente .ve-moving').count(),2);
+ assert.ok(await dialog.locator('.ve-metalica .ve-moving').count()>0);
+ await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});
+ await pause(page,3200);
+ await page.screenshot({path:out+'/'+rec.name+'-vitoria.png'});
+ await dialog.locator('[data-ve=replay]').click();
+ await pause(page,2800);
+ await dialog.locator('[data-ve=close]').click();
+ await dialog.waitFor({state:'hidden'});
+ await page.locator('.ve-reopen').click();
+ await dialog.waitFor();
+ await pause(page,1700);
+}
+async function local(viewport,name){
+ const rec=await open(name,viewport),page=rec.page;
+ try{
+  const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
+  const plan=[
+   ['003-01@1',0,'metalica'],['012-01@1',0,'metalica'],
+   ['020-01@1',0,'metalica'],['013-01@1',0,'metalica'],
+   ['019-01@1',0,'metalica'],['011-02@1',0,'ionica'],
+   ['017-01@1',0,'ionica'],['001-02@1',0,'covalente'],
+   ['005-01@1',1,'covalente'],['001-02@2',0,'covalente']
+  ];
+  const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1][0],x[0]]:[]);
+  const rng=rngFor(makeDeck(cat,2,()=>.999999),sequence,c=>c.uid);
+  await page.goto(base+'mesa-teste.html');
+  await page.locator('#mt-count').selectOption('2');
+  await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
+  await page.locator('[data-action=start]').click();
+  for(let i=0;i<plan.length;i+=2){
+   await page.locator('[data-action=begin]').click();
+   for(const [,owner,type] of plan.slice(i,i+2)){
+    await page.locator('#mt-target').selectOption(String(owner));
+    await page.locator('[data-action=give]').click();
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+    await pause(page);
+   }
+   if(i+2<plan.length){
+    await page.locator('[data-action=reveal]').click();
+    await pause(page,220);
+   }
+  }
+  await victory(rec,9,/Jogador 1 venceu/);
+ }finally{await close(rec);}
+}
+async function online(){
+ const a=await open('online-servidor-teste-anfitriao',{width:1000,height:700});
+ const b=await open('online-servidor-teste-convidado',{width:1000,height:700});
+ let room=null;
+ const ids=['011-01','011-02','011-03','017-01','001-01','001-02'];
+ const rng=rngFor(deck,[deck.find(c=>!ids.includes(c.id)).id,...ids],c=>c.id);
+ async function routes(rec,uid){
+  await rec.page.route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));
+  await rec.page.route('**/functions/v1/valentia-room',async r=>{
+   const {action,payload,revision}=r.request().postDataJSON();
+   try{
+    if(action==='create'){room={code:'FF12345678',revision:0,members:[{uid,name:payload.name}],state:null};}
+    else if(action!=='read'){
+     if(action!=='join'&&revision!==room.revision)return r.fulfill({status:409,json:{error:'Revisão desatualizada'}});
+     const original=Math.random;let i=0;
+     if(action==='start')Math.random=()=>rng[i++]??.999999;
+     try{if(change(room,uid,action,payload,deck,recipes))room.revision++;}finally{Math.random=original;}
+    }
+    await r.fulfill({json:project(room,uid)});
+   }catch(e){await r.fulfill({status:400,json:{error:e.message}});}
+  });
+ }
+ try{
+  await routes(a,'test-a');await routes(b,'test-b');
+  await a.page.goto(base+'online.html');await a.page.locator('#name').fill('Anfitrião');await a.page.locator('#entry-submit').click();
+  await a.page.locator('#begin').waitFor();
+  await b.page.goto(base+'online.html#sala=FF12345678');await b.page.locator('#name').fill('Convidado');await b.page.locator('#entry-submit').click();
+  await b.page.getByText('Aguardando o anfitrião.').waitFor();
+  await a.page.locator('#begin').waitFor();await a.page.locator('#begin').click();
+  for(let i=0;i<ids.length;i++){
+   const rec=i%2===0?a:b,page=rec.page;
+   await page.bringToFront();
+   await page.locator('#hidden').waitFor({timeout:15000});
+   await page.locator('#target').selectOption('0');
+   await page.locator('#hidden').click();
+   await page.locator('#end').waitFor();
+   if(i===2||i===4){
+    const pair=i===2?ids.slice(0,2):ids.slice(2,4);
+    for(const id of pair)await page.locator('[data-card="'+id+'"]').click();
+    await page.locator('#claim').click();await pause(page,650);
+   }
+   await page.locator('#end').click();await pause(page,450);
+  }
+  await a.page.bringToFront();
+  await a.page.locator('#hidden').waitFor({timeout:15000});await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();
+  for(const id of ids.slice(4))await a.page.locator('[data-card="'+id+'"]').click();
+  await a.page.locator('#claim').click();
+  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
+  await Promise.all([victory(a,6,/Anfitrião venceu/),victory(b,6,/Anfitrião venceu/)]);
+  assert.equal(room.state.winner,0);
+ }finally{await Promise.all([close(a),close(b)]);}
+}
+// Live smoke separado: navegador real, sem interceptação HTTP, não força vitória.
+async function live(){
+ const a=await open('online-supabase-real-anfitriao',{width:1000,height:700});
+ const b=await open('online-supabase-real-convidado',{width:1000,height:700});
+ try{
+  await a.page.goto(base+'online.html');await a.page.locator('#name').fill('CI Firefox A');await a.page.locator('#entry-submit').click();
+  await a.page.locator('#begin').waitFor({timeout:25000});
+  const title=await a.page.locator('#app h2').first().textContent(),code=title.replace('Sala ','').trim();
+  assert.match(code,/^[A-Z0-9]{10}$/);
+  await b.page.goto(base+'online.html#sala='+code);await b.page.locator('#name').fill('CI Firefox B');await b.page.locator('#entry-submit').click();
+  await b.page.getByText('Aguardando o anfitrião.').waitFor({timeout:25000});
+  await a.page.bringToFront();await a.page.locator('#begin').click();await a.page.locator('#hidden').waitFor();
+  await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();await a.page.locator('#end').waitFor();
+  await pause(a.page,800);await a.page.locator('#end').click();
+  await b.page.bringToFront();await b.page.locator('#open').waitFor({timeout:20000});
+  await b.page.locator('#target').selectOption('0');await b.page.locator('#open').click();await b.page.locator('#end').waitFor();
+  await pause(b.page,1100);await b.page.locator('#end').click();
+  await a.page.bringToFront();await a.page.locator('#hidden').waitFor({timeout:20000});
+  await pause(a.page,1000);
+  await a.page.screenshot({path:out+'/online-supabase-real.png'});
+ }finally{await Promise.all([close(a),close(b)]);}
+}
+try{
+ const cases=process.env.VALENTIA_LIVE==='1'?[['supabase-real',live]]:[
+  ['mesa-local-desktop',()=>local({width:1200,height:800},'mesa-local-desktop')],
+  ['mesa-local-mobile',()=>local({width:390,height:844},'mesa-local-mobile')],
+  ['online-servidor-teste',online]
+ ];
+ for(const [name,fn] of cases){try{await fn();console.log('PASS '+name);}catch(e){failures.push({name,error:String(e.stack??e)});console.error('FAIL '+name,e);}}
+}finally{await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify({browser:'Firefox',live:process.env.VALENTIA_LIVE==='1',failures,errors},null,2));}
+assert.deepEqual(errors,[]);
+assert.deepEqual(failures,[]);
