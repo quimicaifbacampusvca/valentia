@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [real, deterministico]
+        mode: [real, deterministico, modais]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -24,7 +24,7 @@ jobs:
       - run: |
           python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          if [ '${{ matrix.mode }}' = real ]; then node scripts/online-perspective.mjs; else node scripts/firefox-partidas.mjs; fi
+          case '${{ matrix.mode }}' in real) node scripts/online-perspective.mjs;; modais) VALENTIA_GUIDED_FIXTURE=1 node scripts/online-perspective.mjs;; *) node scripts/firefox-partidas.mjs;; esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:

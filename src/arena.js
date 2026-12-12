@@ -14,7 +14,9 @@ const motion=createMotionPlayer(root,{onEvent(event){
  if(!guided()||!['give','reveal'].includes(event.kind))return;
  review=event;pileView=null;inspected=null;selected=null;destination=null;geometry=false;render();
 },onIdle(){
- if(disposed||!state||review||pileView||inspected||!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn)return;
+ if(disposed||!state)return;
+ if(state.phase==='finished'&&!review&&!root.querySelector('.ve-dialog')&&!victoryTimer){render();return;}
+ if(review||pileView||inspected||!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn)return;
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
 let previousAnchors=null;
@@ -130,9 +132,10 @@ function reviewDialog(){
 function stepNumber(){return state.phase==='hidden'||(state.phase==='recipient'&&state.pending?.next==='open')?1:state.phase==='open'||state.phase==='recipient'?2:3;}
 function render(){
   if(!state)return setup();
+  root.dataset.motionLatest=String(state.motionSeq??0);
   if(state.phase==='handoff'&&!online&&!review&&!motion.busy()&&reviewedSeq>=(state.motionSeq??0)){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
   if(selected&&!canEdit(selected.owner)){selected=null;destination=null;}
-  clearTimeout(victoryTimer);
+  clearTimeout(victoryTimer);victoryTimer=null;
   const currentWins=new Set(state.players.flatMap((p,i)=>TYPES.flatMap(t=>p.wins[t]?[winKey(i,t,p.wins[t].cards)]:[])));
   newWins=new Set(knownWins===null?[]:[...currentWins].filter(k=>!knownWins.has(k)));
   knownWins=currentWins;
@@ -141,9 +144,9 @@ function render(){
   const seats=viewerSeats(state.players.length,online?mySeat:0).map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog()+reviewDialog();
   const pd=root.querySelector('#mt-pile-dialog');if(pd){pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault();if(guided()&&online&&pileView==='hidden'&&state.phase==='hidden'&&state.active!==mySeat)return;pileView=null;render();});}
-  const rd=root.querySelector('#mt-review-dialog');if(rd){rd.showModal();rd.addEventListener('cancel',e=>e.preventDefault());const pic=rd.querySelector('img'),btn=rd.querySelector('[data-action=ack-review]');pic.decode().catch(()=>{}).then(()=>{if(btn.isConnected)btn.disabled=false;});}
+  const rd=root.querySelector('#mt-review-dialog');if(rd){rd.showModal();rd.addEventListener('cancel',e=>e.preventDefault());const pic=rd.querySelector('img'),btn=rd.querySelector('[data-action=ack-review]');pic.decode().then(()=>{if(btn.isConnected)btn.disabled=false;}).catch(()=>{if(btn.isConnected){btn.textContent='Continuar (imagem indisponível)';btn.disabled=false;}});}
   if(state.phase==='finished'&&!review&&!motion.busy()){
-    const show=()=>{if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
+    const show=()=>{victoryTimer=null;if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
     if(newWins.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)victoryTimer=setTimeout(show,680);
     else show();
   }
@@ -157,10 +160,12 @@ const handleClick=async e=>{
   try{
     
     const a=b.dataset.action;
-    if(a==='ack-review'){reviewedSeq=review.seq;review=null;render();return;}
+    if(a==='ack-review'){if(!review)return;reviewedSeq=review.seq;review=null;render();return;}
+    if(review)return;
+    if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','slot','begin','target'].includes(a))return;
     if(a==='open-distribution'){if(!['hidden','open'].includes(state.phase)||(online&&state.active!==mySeat))return;target=null;pileView=state.phase;inspected=null;selected=null;render();return;}
     if(a==='choose-recipient'){target=Number(b.dataset.owner);render();return;}
-    if(a==='pile'){if(['hidden','open'].includes(b.dataset.pile)&&state.phase===b.dataset.pile&&(!online||state.active===mySeat))target=null;pileView=b.dataset.pile;inspected=null;selected=null;destination=null;geometry=false;render();return;}
+    if(a==='pile'){if(motion.busy())return;if(['hidden','open'].includes(b.dataset.pile)&&state.phase===b.dataset.pile&&(!online||state.active===mySeat))target=null;pileView=b.dataset.pile;inspected=null;selected=null;destination=null;geometry=false;render();return;}
     if(a==='close-pile'){pileView=null;render();return;}
     if(a==='give-pile'){
       if(submitting||target===null||!['hidden','open'].includes(state.phase)||pileView!==state.phase||(online&&state.active!==mySeat))return;

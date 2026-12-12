@@ -1,3 +1,4 @@
+import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
 import {firefox} from 'playwright';
 import fs from 'node:fs/promises';
@@ -75,10 +76,9 @@ async function local(viewport,name){
   for(let i=0;i<plan.length;i+=2){
    await page.locator('[data-action=begin]').click();
    for(const [,owner,type] of plan.slice(i,i+2)){
-    await page.locator('#mt-target').selectOption(String(owner));
-    await page.locator('[data-action=give]').click();
+    await page.locator(await chooseRecipient(page,owner)).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
-    await pause(page);
+    await settlePresentation(page);await pause(page);
     if(i===2){
       const count=await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count();
       if(count===3)await organize(page);
@@ -86,12 +86,12 @@ async function local(viewport,name){
     }
    }
    if(i+2<plan.length){
-    await page.locator('[data-action=reveal]').click();
+    await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     await pause(page,220);
    }
   }
   for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(page,0,type,count);
-  await victory(rec,9,/Jogador 1 venceu/);
+  await settlePresentation(page);await victory(rec,9,/Jogador 1 venceu/);
  }finally{await close(rec);}
 }
 async function organize(page){
@@ -144,7 +144,7 @@ async function online(){
  async function sync(rec){
   await rec.page.bringToFront();
   const revision=room.revision,phase=room.state?.phase??'lobby';
-  await rec.page.locator('#app[data-room-revision="'+revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:20000});
+  await rec.page.locator('#app[data-room-revision="'+revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:20000});await settlePresentation(rec.page);
  }
  async function clickAction(rec,action,selector){
   await sync(rec);
@@ -171,8 +171,7 @@ async function online(){
    const actor=i%4===0?a:b;
    for(const [uid,owner,type] of plan.slice(i,i+2)){
     await sync(actor);
-    await actor.page.locator('#mt-target').selectOption(String(owner));
-    await clickAction(actor,'arena-give','[data-action=give]');
+    await clickAction(actor,'arena-give',await chooseRecipient(actor.page,owner));
     if(room.state.phase==='recipient'){
      const receiver=owner===0?a:b;
      await clickAction(receiver,'arena-place','[data-action=place][data-type="'+type+'"]');
@@ -194,55 +193,15 @@ async function online(){
      await clickAction(actor,'arena-reveal','[data-action=reveal]');await sync(actor===a?b:a);
    }
   }
-  await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
+  await sync(a);await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
   for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(a.page,0,type,count);
   await victory(a,9,/Anfitrião venceu/);
-  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(b.page,0,type,count);await victory(b,9,/Anfitrião venceu/);
+  await sync(b);await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(b.page,0,type,count);await victory(b,9,/Anfitrião venceu/);
   assert.equal(room.state.winner,0);
  }finally{await fs.writeFile(out+'/online-trace.json',JSON.stringify(trace,null,2));await Promise.all([close(a),close(b)]);}
 }
-// Live smoke separado: navegador real, sem interceptação HTTP, não força vitória.
-async function live(){
- const a=await open('online-supabase-real-anfitriao',{width:1000,height:700});
- const b=await open('online-supabase-real-convidado',{width:1000,height:700});
- try{
-  await a.page.goto(base+'online.html');await a.page.locator('#name').fill('CI Firefox A');await a.page.locator('#entry-submit').click();
-  await a.page.locator('#begin').waitFor({timeout:25000});
-  const title=await a.page.locator('#app h2').first().textContent(),code=title.replace('Sala ','').trim();
-  assert.match(code,/^[A-Z0-9]{10}$/);
-  await b.page.goto(base+'online.html#sala='+code);await b.page.locator('#name').fill('CI Firefox B');await b.page.locator('#entry-submit').click();
-  await b.page.getByText('Aguardando o anfitrião.').waitFor({timeout:25000});
-  await a.page.bringToFront();await a.page.locator('#begin').click();
-  await a.page.locator('.mt-table,#hidden').first().waitFor({timeout:25000});
-  if(await a.page.locator('.mt-table').count()){
-    for(const actor of [a,b]){
-      await actor.page.bringToFront();
-      for(let i=0;i<2;i++){
-        await actor.page.locator('[data-action=give]').waitFor({timeout:20000});
-        await actor.page.locator('#mt-target').selectOption(actor===a?'0':'1');
-        await actor.page.locator('[data-action=give]').click();
-        await actor.page.locator('[data-action=place], [data-action=give], [data-action=reveal]').first().waitFor({timeout:20000});
-        await pause(actor.page,1000);
-        if(await actor.page.locator('[data-action=place]').count())await actor.page.locator('[data-action=place]').first().click();
-        await pause(actor.page,900);
-      }
-      await actor.page.locator('[data-action=reveal]').click({timeout:20000});
-    }
-    await a.page.bringToFront();await a.page.locator('[data-action=give]').waitFor({timeout:20000});
-    await a.page.screenshot({path:out+'/online-supabase-real.png'});
-    console.log('Supabase real: arena-v2');return;
-  }
-  console.log('Supabase real: protocolo legado ainda implantado, não confirma paridade v2');
-  await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();await a.page.locator('#end').waitFor();
-  await pause(a.page,800);await a.page.locator('#end').click();
-  await b.page.bringToFront();await b.page.locator('#open').waitFor({timeout:20000});
-  await b.page.locator('#target').selectOption('0');await b.page.locator('#open').click();await b.page.locator('#end').waitFor();
-  await pause(b.page,1100);await b.page.locator('#end').click();
-  await a.page.bringToFront();await a.page.locator('#hidden').waitFor({timeout:20000});
-  await pause(a.page,1000);
-  await a.page.screenshot({path:out+'/online-supabase-real.png'});
- }finally{await Promise.all([close(a),close(b)]);}
-}
+async function live(){throw Error('Use scripts/online-perspective.mjs para homologar Supabase real.');}
+
 try{
  const cases=process.env.VALENTIA_LIVE==='1'?[['supabase-real',live]]:[
   ['mesa-local-desktop',()=>local({width:1200,height:800},'mesa-local-desktop')],

@@ -1,20 +1,24 @@
+import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
+import {change,project} from '../supabase/functions/valentia-room/room-model.js';
+import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 import {firefox} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 const out='perspective-captures',base='http://127.0.0.1:8000/';
 await fs.mkdir(out,{recursive:true});
 const browser=await firefox.launch({headless:true});
-const trace=[];
+const trace=[],fixture=process.env.VALENTIA_GUIDED_FIXTURE==='1';
 try{
  for(const guestDesktop of [true,false]){
   const tag=guestDesktop?'convidado-desktop':'anfitriao-desktop';
   const contexts=await Promise.all([0,1].map(i=>browser.newContext({viewport:(i===1)===guestDesktop?{width:1440,height:900}:{width:390,height:844}})));
   const pages=await Promise.all(contexts.map(c=>c.newPage()));
-  let state=null;
-  async function sync(i){
+  let state=null,room=null;
+  if(fixture)for(let i=0;i<2;i++){const uid='perspectiva-'+i;await pages[i].route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));await pages[i].route('**/functions/v1/valentia-room',async r=>{const {action,payload,revision}=r.request().postDataJSON();try{if(action==='create')room={code:'AB12345678',revision:0,members:[{uid,name:payload.name}],state:null};else if(action!=='read'){if(action!=='join'&&revision!==room.revision)return r.fulfill({status:409,json:{error:'Revisão desatualizada'}});if(change(room,uid,action,payload,deck,recipes))room.revision++;}await r.fulfill({json:project(room,uid)});}catch(e){await r.fulfill({status:400,json:{error:e.message}});}});}
+  async function sync(i,{settle=true}={}){
    await pages[i].bringToFront();
    const phase=state.state?.phase??'lobby';
-   await pages[i].locator('#app[data-room-revision="'+state.revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:30000});
+   await pages[i].locator('#app[data-room-revision="'+state.revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:30000});if(settle)await settlePresentation(pages[i]);
   }
   async function action(i,name,selector,initial=false){
    if(!initial)await sync(i);
@@ -22,7 +26,7 @@ try{
    const [res]=await Promise.all([p.waitForResponse(r=>r.url().includes('/functions/v1/valentia-room')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===name,{timeout:30000}),p.locator(selector).click()]);
    const body=await res.json();trace.push({tag,i,name,http:res.status(),revision:body.revision,phase:body.state?.phase,turn:body.state?.turn,error:body.error});
    assert.equal(res.status(),200,JSON.stringify(body.error));assert.equal(body.revision,rev===undefined?0:rev+1);
-   state=body;await sync(i);
+   state=body;await sync(i,{settle:false});
   }
   async function views(label){
    for(let i=0;i<2;i++){
@@ -45,13 +49,27 @@ try{
     for(const [phase,next,owner] of [['hidden','open',actor],['open','reveal',1-actor]]){
      assert.equal(state.state.phase,phase);
      const spectator=1-actor;await sync(spectator);
-     await pages[spectator].locator('[data-action=pile][data-pile="'+phase+'"]').click();
-     assert.equal(await pages[spectator].locator('[data-action=give-pile]').count(),0);
-     await pages[spectator].locator('[data-action=close-pile]').click();
-     await sync(actor);await pages[actor].locator('[data-action=pile][data-pile="'+phase+'"]').click();
-     await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').click();assert.equal(await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').getAttribute('aria-pressed'),'true');
+     if(fixture&&phase==='hidden'){
+      const modal=pages[spectator].locator('#mt-pile-dialog[open]');await modal.waitFor();
+      assert.equal(await modal.locator('img').getAttribute('src'),room.state.deck.at(-1).backUrl);
+      assert.equal(await modal.locator('[data-action=close-pile]').count(),0);
+      assert.equal(await modal.locator('[data-action=give-pile]').count(),0);
+      await pages[spectator].screenshot({path:out+'/'+tag+'-turno'+turn+'-verso-obrigatorio.png'});
+     }else{
+      await pages[spectator].locator('[data-action=pile][data-pile="'+phase+'"]').click();
+      assert.equal(await pages[spectator].locator('[data-action=give-pile]').count(),0);
+      await pages[spectator].locator('[data-action=close-pile]').click();
+     }
+     await sync(actor);const selector=await chooseRecipient(pages[actor],owner);
+     if(fixture&&phase==='hidden')assert.equal(await pages[actor].locator('#mt-pile-dialog img').getAttribute('src'),room.state.deck.at(-1).frontUrl);
+     assert.equal(await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').getAttribute('aria-pressed'),'true');
      await pages[actor].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-consulta.png'});
-     await action(actor,'arena-give','[data-action=give-pile]');
+     await action(actor,'arena-give',selector);
+     if(fixture)for(let i=0;i<2;i++){
+      await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor({timeout:20000});
+      const event=room.state.motions.filter(e=>e.kind==='give').at(-1);assert.equal(await modal.locator('img').getAttribute('src'),event.legs[0].frontUrl);assert.match(await modal.textContent(),new RegExp(room.state.players[owner].name));
+      await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});await settlePresentation(pages[i]);
+     }
      if(state.state.phase==='recipient'){
       for(let i=0;i<2;i++){
        await sync(i);const pending=pages[i].locator('.mt-pending img');await pending.waitFor();
@@ -65,7 +83,7 @@ try{
      }
      assert.equal(state.state.phase,next);
     }
-    await action(actor,'arena-reveal','[data-action=reveal]');assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);
+    await action(actor,'arena-reveal','[data-action=reveal]');if(fixture)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),room.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);
     await views('apos-turno'+turn);
    }
   }finally{await Promise.all(contexts.map(c=>c.close()));}
