@@ -1,3 +1,4 @@
+import {mountArena} from './arena.js';
 import {mountVictory} from './ui/victory-view.js';
 import { rpc, configured } from './online-client.js';
 import { arrangeMatch, arrangePreparation } from './workspace.js';
@@ -10,6 +11,7 @@ let room = null,
   selection = new Set(),
   notice = '',
   timer;
+let arena=null;
 const labels = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
 function card(c, back = false, selectable = false) {
   if (!c) return '<p>Sem carta</p>';
@@ -78,6 +80,7 @@ function status() {
   if (e) e.textContent = notice;
 }
 function entry() {
+  arena?.dispose();arena=null;document.body.classList.remove('mesa-body');
   const invitation = roomCodeFrom(location.hash) || roomCodeFrom(location.search);
   let mode = invitation ? 'join' : 'create';
   root.innerHTML =
@@ -135,10 +138,10 @@ async function act(action, payload = {}, code = room?.code) {
     sessionStorage.setItem('valentia.room', room.code);
     selection.clear();
     notice = '';
-    render();
+    render();return true;
   } catch (e) {
     notice = e.message;
-    status();
+    status();return false;
   } finally {
     busy = false;
   }
@@ -167,6 +170,14 @@ function render() {
   const s = room.state,
     mine = s?.active === room.seat,
     playing = s && s.phase !== 'finished';
+  if(s?.protocol==='arena-v2'){
+    if(arena){arena.update(s);return;}
+    root.innerHTML='<div class="row"><strong>Sala '+esc(room.code)+'</strong><button id="exit">Sair</button><span id="notice" role="status"></span></div><div id="mesa"></div>';
+    document.body.classList.add('mesa-body');
+    root.querySelector('#exit').onclick=()=>{if(busy)return;room=null;sessionStorage.removeItem('valentia.room');entry();};
+    arena=mountArena(root.querySelector('#mesa'),{online:true,seat:room.seat,initial:s,send:act});
+    return;
+  }
   root.innerHTML = renderOnlineMatch(room, selection, notice, card, labels);
   if (s && playing) arrangeMatch(root, { online: true });
   if(s?.phase==='finished')mountVictory(root,s,c=>card(c),{mode:'online'});
@@ -199,7 +210,7 @@ function render() {
     sessionStorage.removeItem('valentia.room');
     entry();
   });
-  on('begin', () => act('start'));
+  on('begin', () => act('start', {protocol:'arena-v2'}));
   for (const source of ['open', 'hidden'])
     on(source, () =>
       act('draw', { source, target: Number(document.querySelector('#target').value) }),

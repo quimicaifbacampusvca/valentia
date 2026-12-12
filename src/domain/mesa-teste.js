@@ -102,17 +102,21 @@ export function reveal(s,random=Math.random){
   s.open=take(s,random);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
   s.message='Passe o dispositivo ao próximo jogador.';
 }
-export function move(s,owner,from,uid,to,swapUid=null){
-  if(s.phase==='finished'||s.phase==='handoff'||owner!==s.active||!TYPES.includes(from)||!TYPES.includes(to)||from===to)throw Error('Movimento inválido.');
-  const p=s.players[owner],a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
+export function move(s,owner,from,uid,to,swapUid=null,position=null){
+  if(s.phase==='finished'||s.phase==='handoff'||!TYPES.includes(from)||!TYPES.includes(to))throw Error('Movimento inválido.');
+  const p=s.players[owner];if(!p)throw Error('Jogador inválido.');const a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
+  if(from===to){
+    if(!Number.isInteger(position)||position<0||position>=a.length)throw Error('Posição indisponível.');
+    [a[i],a[position]]=[a[position],a[i]];s.message='Ordem reorganizada.';return;
+  }
   if(swapUid!==null){
     const j=b.findIndex(x=>x.uid===swapUid),d=b[j];
     if(!d||!d.abordagens.includes(from))throw Error('Troca incompatível.');
     a[i]=d;b[j]=c;
   }else{
     if(b.length>=MAX)throw Error('Sem espaço.');
-    a.splice(i,1);b.push(c);
+    a.splice(i,1);b.splice(Number.isInteger(position)?Math.max(0,Math.min(position,b.length)):b.length,0,c);
   }
   s.message='Movimentação realizada.';evaluate(s,p,from);evaluate(s,p,to);finishIfWon(s);
 }

@@ -102,19 +102,19 @@ for (const [name, width, height] of [
     await page.locator('.play-portals').waitFor();
     await capture('02b-jogar');
     await page.locator('.play-portal[href="local.html"]').click();
-    await page.locator('#count').waitFor();
-    await page.locator('#count').selectOption('4');
+    await page.locator('#mt-count').waitFor();
+    await page.locator('#mt-count').selectOption('4');
     await capture('03-preparacao-local');
-    await page.locator('#start').click();
-    await page.locator('#target').waitFor();
-    await page.locator('.match-workspace').waitFor();
+    await page.locator('[data-action=start]').click();
+    await page.locator('[data-action=begin]').click();
+    await page.locator('.mt-table').waitFor();
     await capture('04-arena-local');
     if (width <= 800) {
-      await page.locator('.match-player-drawer summary').click();
-      await capture('04b-jogadores');
+      await page.locator('.mt-player').first().click();
+      await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
-    await page.locator('#hidden').click();
-    await page.locator('#end').waitFor();
+    await page.locator('[data-action=give]').click();
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click();
     await capture('05-turno-local');
     await go('online.html');
     await page.locator('#create-mode').waitFor();
@@ -159,7 +159,8 @@ for (const [name, width, height] of [
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
     await capture('16-mesa-distribuicao');
     await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
-    await page.locator('#mt-detail[open]').waitFor();
+    await page.locator('.mt-organizer').waitFor();
+    const side=await page.locator('.mt-organizer').boundingBox(),board=await page.locator('.mt-board-area').boundingBox();assert.ok(width>800?side.x>=board.x+board.width-2:side.y>=board.y+board.height-2);
     await capture('17-mesa-consulta-superior');
     await page.locator('[data-action=close]').click();
     assert.equal(await page.locator('#mt-detail').count(),0);
@@ -187,6 +188,7 @@ for (const [name, width, height] of [
     await page.locator('[data-action=begin]').click();
     await distribute(0,'covalente');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-stack:not(.mt-won)').click();
+    await page.locator('[data-action=geometry]').click();
     await page.locator('.mt-suggested').waitFor();
     assert.equal(await page.locator('.mt-bond').count(),1);
     await capture('17a-mesa-montagem-parcial');
@@ -286,6 +288,13 @@ for (const [name, width, height] of [
     assert.equal(new Set(geometry.map(c=>c.uid)).size,5);
     await capture('23-mesa-leque-cinco-cartas');
     await fan.click();
+    await page.locator('.mt-organizer').waitFor();
+    assert.equal(await page.locator('.mt-slot img').count(),5);
+    await page.locator('.mt-slot').first().click();
+    await page.locator('.mt-slot').nth(1).click();
+    assert.equal(await fan.locator('.mt-fan-card').first().getAttribute('data-card-uid'),geometry[1].uid);
+    await capture('24a-mesa-doca-reorganizada');
+    await page.locator('[data-action=geometry]').click();
     await page.locator('#mt-detail[open]').waitFor();
     assert.equal(await page.locator('.mt-detail-card').count(),5);
     await capture('24-mesa-leque-consulta-integral');

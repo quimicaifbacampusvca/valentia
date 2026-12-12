@@ -192,3 +192,24 @@
  .mt-left .mt-mat,.mt-right .mt-mat {width:98%;}
  .mt-dock-cards img {width:min(31%,72px);}
 }
+
+/* Doca integrada ao espaço de jogo; mesma composição nos dois modos. */
+.mt-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.mt-workspace-open{grid-template-columns:minmax(0,1fr) minmax(270px,340px)}
+.mt-board-area{min-width:0}
+.mt-workspace-open .mt-table{width:100%}
+.mt-organizer{min-width:0;border:1px solid #c9ab8d;border-radius:13px;padding:12px;background:#fff7e8;display:grid;gap:10px;box-shadow:0 4px 16px #6f4a3622}
+.mt-organizer h2{font-family:Georgia,serif}
+.mt-dock-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mt-dock-tabs button{font-size:.72rem;padding:7px 3px;min-width:0;overflow-wrap:anywhere}
+.mt-dock-tabs button[aria-pressed=true]{background:#663950;color:#fff8e9}
+.mt-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mt-slot{min-width:0;display:grid;gap:4px;align-content:start;padding:3px;border:1px dashed #ac8d72;border-radius:6px;background:#f3e2cc;aspect-ratio:9/18}
+.mt-slot img{width:100%;aspect-ratio:9/16;object-fit:contain}
+.mt-slot small{font-size:.65rem}
+.mt-slot span{align-self:center;font-size:1.3rem;color:#98735f}
+.mt-slot:disabled{opacity:1;cursor:default}
+.mt-slot[aria-pressed=true]{outline:2px solid #663950;background:#fff8e8}
+.mt-dock-tools{display:flex;flex-wrap:wrap;gap:5px}
+.mt-dock-tools button{font-size:.8rem}
+@media(max-width:800px){.mt-workspace-open{grid-template-columns:minmax(0,1fr)}.mt-organizer{margin:0 4px;padding:8px;gap:6px}.mt-workspace-open .mt-table{width:min(100%,680px)}.mt-slot{max-height:130px}.mt-slot img{max-height:105px}}
