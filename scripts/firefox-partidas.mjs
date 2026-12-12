@@ -201,48 +201,81 @@ async function online(){
   assert.equal(room.state.winner,0);
  }finally{await fs.writeFile(out+'/online-trace.json',JSON.stringify(trace,null,2));await Promise.all([close(a),close(b)]);}
 }
-// Live smoke separado: navegador real, sem interceptação HTTP, não força vitória.
+// Homologação real: sem interceptar HTTP, sem forçar baralho ou vitória.
+// Só avança depois da confirmação HTTP e da renderização da revisão esperada.
 async function live(){
- const a=await open('online-supabase-real-anfitriao',{width:1000,height:700});
- const b=await open('online-supabase-real-convidado',{width:1000,height:700});
+ const a=await open('online-supabase-real-anfitriao',{width:1200,height:800});
+ const b=await open('online-supabase-real-convidado',{width:390,height:844});
+ const clients=[a,b],trace=[];
+ let snapshot=null;
+ async function sync(rec,view=snapshot){
+   assert.ok(view,'Estado autoritativo ausente');
+   await rec.page.bringToFront();
+   const phase=view.state?.phase??'lobby';
+   await rec.page.locator('#app[data-room-revision="'+view.revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:30000});
+ }
+ async function action(rec,name,selector,{initial=false}={}){
+   if(!initial)await sync(rec);
+   const before=snapshot?.revision;
+   const [res]=await Promise.all([
+     rec.page.waitForResponse(r=>r.url().includes('/functions/v1/valentia-room')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===name,{timeout:30000}),
+     rec.page.locator(selector).click({timeout:30000})
+   ]);
+   const body=await res.json();
+   trace.push({client:rec.name,action:name,http:res.status(),previousRevision:before,revision:body.revision,phase:body.state?.phase,turn:body.state?.turn,active:body.state?.active,pendingTarget:body.state?.pending?.target,options:body.state?.options,error:body.error});
+   assert.equal(res.status(),200,name+' HTTP '+res.status()+': '+(body.error??''));
+   assert.equal(body.revision,before===undefined?0:before+1,name+' deve avançar exatamente uma revisão');
+   snapshot=body;await sync(rec,body);
+   console.log(name+' confirmado: revisão '+body.revision+' · fase '+(body.state?.phase??'lobby')+' · turno '+(body.state?.turn??'-'));
+   return body;
+ }
  try{
-  await a.page.goto(base+'online.html');await a.page.locator('#name').fill('CI Firefox A');await a.page.locator('#entry-submit').click();
-  await a.page.locator('#begin').waitFor({timeout:25000});
-  const title=await a.page.locator('#app h2').first().textContent(),code=title.replace('Sala ','').trim();
-  assert.match(code,/^[A-Z0-9]{10}$/);
-  await b.page.goto(base+'online.html#sala='+code);await b.page.locator('#name').fill('CI Firefox B');await b.page.locator('#entry-submit').click();
-  await b.page.getByText('Aguardando o anfitrião.').waitFor({timeout:25000});
-  await a.page.bringToFront();await a.page.locator('#begin').click();
-  await a.page.locator('.mt-table,#hidden').first().waitFor({timeout:25000});
-  if(await a.page.locator('.mt-table').count()){
-    for(const actor of [a,b]){
-      await actor.page.bringToFront();
-      for(let i=0;i<2;i++){
-        await actor.page.locator('[data-action=give]').waitFor({timeout:20000});
-        await actor.page.locator('#mt-target').selectOption(actor===a?'0':'1');
-        await actor.page.locator('[data-action=give]').click();
-        await actor.page.locator('[data-action=place], [data-action=give], [data-action=reveal]').first().waitFor({timeout:20000});
-        await pause(actor.page,1000);
-        if(await actor.page.locator('[data-action=place]').count())await actor.page.locator('[data-action=place]').first().click();
-        await pause(actor.page,900);
-      }
-      await actor.page.locator('[data-action=reveal]').click({timeout:20000});
-    }
-    await a.page.bringToFront();await a.page.locator('[data-action=give]').waitFor({timeout:20000});
-    await a.page.screenshot({path:out+'/online-supabase-real.png'});
-    console.log('Supabase real: arena-v2');return;
-  }
-  console.log('Supabase real: protocolo legado ainda implantado, não confirma paridade v2');
-  await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();await a.page.locator('#end').waitFor();
-  await pause(a.page,800);await a.page.locator('#end').click();
-  await b.page.bringToFront();await b.page.locator('#open').waitFor({timeout:20000});
-  await b.page.locator('#target').selectOption('0');await b.page.locator('#open').click();await b.page.locator('#end').waitFor();
-  await pause(b.page,1100);await b.page.locator('#end').click();
-  await a.page.bringToFront();await a.page.locator('#hidden').waitFor({timeout:20000});
-  await pause(a.page,1000);
-  await a.page.screenshot({path:out+'/online-supabase-real.png'});
- }finally{await Promise.all([close(a),close(b)]);}
+   await a.page.goto(base+'online.html');await a.page.locator('#name').fill('CI Firefox A');
+   const created=await action(a,'create','#entry-submit',{initial:true});
+   assert.match(created.code,/^[A-F0-9]{10}$/);
+   await b.page.goto(base+'online.html#sala='+created.code);await b.page.locator('#name').fill('CI Firefox B');
+   const joined=await action(b,'join','#entry-submit',{initial:true});assert.equal(joined.members.length,2);
+   const started=await action(a,'start','#begin');
+   assert.equal(started.state.protocol,'arena-v2','Servidor real precisa estar no novo protocolo; legado não é aprovação');
+   assert.equal(started.state.phase,'hidden');assert.equal(started.state.active,0);
+   for(let turn=1;turn<=2;turn++){
+     const seat=snapshot.state.active,actor=clients[seat];
+     assert.equal(snapshot.state.turn,turn);
+     for(const [phase,next,owner] of [['hidden','open',seat],['open','reveal',1-seat]]){
+       assert.equal(snapshot.state.phase,phase);
+       await sync(actor);await actor.page.locator('#mt-target').selectOption(String(owner));
+       const given=await action(actor,'arena-give','[data-action=give]');
+       if(given.state.phase==='recipient'){
+         assert.equal(given.state.pending.target,owner);
+         assert.equal(given.state.pending.next,next);
+         const receiver=clients[owner];await sync(receiver);
+         const opts=given.state.options;
+         if(opts.length)await action(receiver,'arena-place','[data-action=place][data-type="'+opts[0]+'"]');
+         else await action(receiver,'arena-return','[data-action=return]');
+       }
+       assert.equal(snapshot.state.phase,next,'Alocação deve terminar antes de distribuir novamente');
+       for(const rec of clients)await sync(rec);
+       if(next==='reveal'){
+         for(const rec of clients)assert.equal(await rec.page.locator('.mt-seat[data-reallocation="true"]').count(),0,'Realocação fechada');
+       }
+     }
+     const revealed=await action(actor,'arena-reveal','[data-action=reveal]');
+     assert.equal(revealed.state.phase,'hidden');assert.equal(revealed.state.turn,turn+1);assert.equal(revealed.state.active,1-seat);
+     for(const rec of clients)await sync(rec);
+   }
+   assert.equal(snapshot.state.active,0);assert.equal(snapshot.state.turn,3);
+   await a.page.bringToFront();await a.page.screenshot({path:out+'/online-supabase-real.png'});
+   await b.page.bringToFront();await b.page.screenshot({path:out+'/online-supabase-real-convidado.png'});
+   console.log('Supabase real: arena-v2 · dois turnos completos confirmados em ambos os clientes');
+ }finally{
+   await fs.writeFile(out+'/supabase-real-trace.json',JSON.stringify(trace,null,2));
+   for(const rec of clients){
+     try{await rec.page.screenshot({path:out+'/'+rec.name+'-estado-final.png'});}catch{}
+   }
+   await Promise.all([close(a),close(b)]);
+ }
 }
+
 try{
  const cases=process.env.VALENTIA_LIVE==='1'?[['supabase-real',live]]:[
   ['mesa-local-desktop',()=>local({width:1200,height:800},'mesa-local-desktop')],

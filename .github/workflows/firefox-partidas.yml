@@ -1,7 +1,7 @@
 name: Partidas vídeo Firefox 2x
 on:
   push:
-    branches: [feat/mesa-jogabilidade]
+    branches: [feat/mesa-jogabilidade, fix/homologacao-online]
   workflow_dispatch:
 permissions:
   contents: read
