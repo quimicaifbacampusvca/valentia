@@ -14,12 +14,23 @@ const templates = {
   'Rede metálica': [[-1,0,0],[0,0,0],[1,0,0],[-1,1,0],[0,1,0]],
 };
 
+// Ligações ilustrativas apenas para receitas completas. A rede metálica tem
+// uma malha difusa, não ligações localizadas; as iônicas indicam vizinhança.
+const links = {
+  'NaCl': [[0,1,1]], 'MgO': [[0,1,1]], 'K₂O': [[0,1,1],[1,2,1]],
+  'H₂': [[0,1,1]], 'O₂': [[0,1,2]], 'N₂': [[0,1,3]],
+  'H₂O': [[0,1,1],[1,2,1]], 'CH₄': [[0,1,1],[0,2,1],[0,3,1],[0,4,1]],
+  'H₂O₂': [[0,1,1],[1,2,1],[2,3,1]],
+  'Rede metálica': [[0,1,1],[1,2,1],[0,3,1],[1,4,1],[3,4,1],[1,3,1],[2,4,1]],
+};
+export const seatAngles={bottom:0,left:90,right:-90,top:180,'top-left':180,'top-right':180};
+
 export function groupLayout(type, cards) {
   const formed = match(type, cards);
   const positions = formed && templates[formed.label];
-  if (positions) return {label:formed.label, formed:true, items:formed.cards.map((card,i)=>({card,x:positions[i][0],y:positions[i][1],angle:positions[i][2]}))};
+  if (positions) return {label:formed.label, formed:true, edges:links[formed.label], items:formed.cards.map((card,i)=>({card,x:positions[i][0],y:positions[i][1],angle:positions[i][2]}))};
   // Sem receita completa não se desenham ligações presumidas.
-  return {label:'Em construção',formed:false,items:cards.map((card,i)=>({card,x:i%3-1,y:Math.floor(i/3),angle:0}))};
+  return {label:'Em construção',formed:false,edges:[],items:cards.map((card,i)=>({card,x:i%3-1,y:Math.floor(i/3),angle:0}))};
 }
 
 export function seatPositions(count) {

@@ -6,3 +6,6 @@ Limitações explícitas: baralho de teste 100×jogadores (97 variantes autoriza
 
 ## Revisão visual 2
 Mesa fixa em perspectiva por CSS, jogadores ao redor, cartas públicas em leques parcialmente sobrepostos, conquistas horizontais recuadas na direção do proprietário. Seleção de destinatário na mesa ou no controle equivalente. Consulta superior modal acessível por teclado para grupos próprios e adversários; movimentação só de cartas próprias não bloqueadas. Encaixes predefinidos para as nove receitas experimentais, sem simular geometria real nem homologar novos compostos; formações incompletas ficam separadas para consulta. Capturas determinísticas de CH4 conquistado, consulta superior e salas de 2–6. Sem alterar motor químico, baralho ou online.
+
+## Revisão visual 3
+Revestimento a partir dos fundos WebP de 1A, 3A e 5A, sem gerar arte nem modificar as cartas. Assentos fixos por ordem da sala, inclusive no local: destaque muda, posição não. As cartas são orientadas para seu proprietário, com rotação de 90 graus adicionais nas conquistas. Consulta pública por jogador e categoria em modal, com escolha de destinatário separada. Linhas difusas apenas para receitas reconhecidas; malha metálica ilustrativa e proporção fixa da mesa no mobile, controles fora da superfície. Mantém motor e publicação inalterados.

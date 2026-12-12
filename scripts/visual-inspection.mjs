@@ -191,10 +191,19 @@ for (const [name, width, height] of [
     await page.locator('[data-action=begin]').click();
     await distribute(2,'ionica');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
+    assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
+    assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
+    assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
     await capture('18-mesa-conquista-horizontal');
+    await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
+    await page.locator('.mt-player-detail[open]').waitFor();
+    assert.equal(await page.locator('.mt-public-cards img').count(),5);
+    await capture('18a-mesa-cartas-adversario');
+    await page.locator('[data-action=close]').click();
     await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
     assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
     assert.equal(await page.locator('#mt-detail .mt-detail-card:disabled').count(),5);
+    assert.equal(await page.locator('.mt-bond').count(),4);
     await capture('19-mesa-CH4-superior');
     await page.locator('[data-action=close]').click();
     for(const count of [2,3,5,6]){
@@ -203,6 +212,8 @@ for (const [name, width, height] of [
       await page.locator('[data-action=start]').click();
       await page.locator('[data-action=begin]').click();
       assert.equal(await page.locator('.mt-seat').count(),count);
+      const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
+      assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
       await capture('20-mesa-'+count+'-jogadores');
     }
   } catch (e) {
