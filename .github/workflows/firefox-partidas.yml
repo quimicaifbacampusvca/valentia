@@ -1,7 +1,7 @@
 name: Partidas vídeo Firefox 2x
 on:
   push:
-    branches: [feat/mesa-jogabilidade]
+    branches: [feat/mesa-jogabilidade, fix/homologacao-online]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
       matrix:
         mode: [deterministico, supabase-real]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           mkdir -p firefox-captures
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          for f in firefox-captures/*.webm; do
+          for f in firefox-captures/*.webm perspective-captures/*.webm; do
             [ -f "$f" ] || continue
             ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "setpts=0.5*PTS,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" -an -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "${f%.webm}-2x.mp4"
           done

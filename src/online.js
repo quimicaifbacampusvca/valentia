@@ -1,10 +1,11 @@
 import {mountArena} from './arena.js';
 import {mountVictory} from './ui/victory-view.js';
 import { rpc, configured } from './online-client.js';
-import { arrangeMatch, arrangePreparation } from './workspace.js';
+import { arrangeMatch } from './workspace.js';
 import { roomCodeFrom, invitationUrl } from './room-invite.js';
 const root = document.querySelector('#app');
 import { escapeHtml as esc } from './ui/escape-html.js';
+import {renderEntry,renderLobby,preview,joinContext} from './ui/preparation-view.js';
 import { renderOnlineMatch } from './ui/online-match-view.js';
 let room = null,
   busy = false,
@@ -82,10 +83,8 @@ function status() {
 function entry() {
   arena?.dispose();arena=null;document.body.classList.remove('mesa-body');delete root.dataset.roomRevision;delete root.dataset.roomPhase;delete root.dataset.roomTurn;delete root.dataset.roomActive;
   const invitation = roomCodeFrom(location.hash) || roomCodeFrom(location.search);
-  let mode = invitation ? 'join' : 'create';
-  root.innerHTML =
-    '<section class="panel"><h2>Partida online</h2><div class="row" role="group" aria-label="Acesso à sala"><button id="create-mode" type="button">Criar sala</button><button id="join-mode" type="button">Entrar por convite</button></div><form id="entry-form"><p><label for="name">Apelido</label><br><input id="name" minlength="2" maxlength="32" autocomplete="nickname" required></p><p id="code-field"><label for="code">Código ou link de convite</label><br><input id="code" autocomplete="off"></p><button id="entry-submit" class="primary" type="submit"></button></form><p id="notice" role="status"></p></section>';
-  arrangePreparation(root);
+  let mode = invitation || new URLSearchParams(location.search).get('modo')==='entrar' ? 'join' : 'create';
+  root.innerHTML=renderEntry();
   const code = document.querySelector('#code');
   code.value = invitation;
   function update() {
@@ -93,17 +92,22 @@ function entry() {
     document.querySelector('#join-mode').setAttribute('aria-pressed', String(mode === 'join'));
     document.querySelector('#code-field').hidden = mode !== 'join';
     code.required = mode === 'join';
+    document.querySelector('#vp-entry-title').textContent=mode==='create'?'Criar partida':'Entrar na partida';
+    const context=root.querySelector('#vp-context');context.innerHTML=mode==='create'?preview():joinContext();
+    root.querySelector('.vp-entry').dataset.mode=mode;
     document.querySelector('#entry-submit').textContent =
       mode === 'create' ? 'Criar sala' : 'Entrar na sala';
   }
-  document.querySelector('#create-mode').onclick = () => {
-    mode = 'create';
+  function switchMode(next){
+    mode=next;
+    const url=new URL(location.href);
+    url.hash='';
+    url.searchParams.set('modo',mode==='join'?'entrar':'criar');
+    history.replaceState(null,'',url);
     update();
-  };
-  document.querySelector('#join-mode').onclick = () => {
-    mode = 'join';
-    update();
-  };
+  }
+  document.querySelector('#create-mode').onclick=()=>switchMode('create');
+  document.querySelector('#join-mode').onclick=()=>switchMode('join');
   document.querySelector('#entry-form').onsubmit = (e) => {
     e.preventDefault();
     const name = document.querySelector('#name').value.trim();
@@ -143,6 +147,8 @@ async function act(action, payload = {}, code = room?.code) {
     }
     const next=await rpc(action,code,payload,expected);
     room=next;sessionStorage.setItem('valentia.room',room.code);
+    // Links de entrada não devem impedir retomada após o ingresso bem-sucedido.
+    if(action==='create'||action==='join'){const url=new URL(location.href);url.searchParams.delete('modo');url.searchParams.delete('sala');url.hash='';history.replaceState(null,'',url);}
     selection.clear();notice='';render();return true;
   }catch(e){
     if(e.status===409&&room?.code){
@@ -178,7 +184,7 @@ function render() {
     arena=mountArena(root.querySelector('#mesa'),{online:true,seat:room.seat,initial:s,send:act});
     return;
   }
-  root.innerHTML = renderOnlineMatch(room, selection, notice, card, labels);
+  root.innerHTML = s ? renderOnlineMatch(room, selection, notice, card, labels) : renderLobby(room,notice);
   if (s && playing) arrangeMatch(root, { online: true });
   if(s?.phase==='finished')mountVictory(root,s,c=>card(c),{mode:'online'});
   const on = (id, fn) => {
@@ -230,7 +236,7 @@ function render() {
 entry();
 if (configured) {
   const code = sessionStorage.getItem('valentia.room');
-  if (code && !roomCodeFrom(location.hash) && !roomCodeFrom(location.search)) act('read', {}, code);
+  if (code && !new URLSearchParams(location.search).has('modo') && !roomCodeFrom(location.hash) && !roomCodeFrom(location.search)) act('read', {}, code);
   timer = setInterval(poll, 2000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
   window.addEventListener('focus',poll);
