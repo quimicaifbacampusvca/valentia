@@ -1,4 +1,6 @@
 import { chromium } from 'playwright';
+import {change,project} from '../supabase/functions/valentia-room/room-model.js';
+import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const browser = await chromium.launch({ headless: true });
@@ -22,43 +24,9 @@ for (const [name, width, height] of [
   );
   await page.route('**/functions/v1/valentia-room', async (r) => {
     const b = r.request().postDataJSON();
-    if (b.action === 'create')
-      fixture = {
-        code: 'AB12345678',
-        revision: 0,
-        seat: 0,
-        host: true,
-        members: [b.payload.name, 'Jogador 2'],
-        state: null,
-      };
-    if (b.action === 'start')
-      fixture = {
-        ...fixture,
-        revision: 1,
-        state: {
-          active: 0,
-          phase: 'draw',
-          winner: null,
-          remaining: 98,
-          open: {
-            id: '011-01',
-            z: 11,
-            symbol: 'Na',
-            name: 'Sódio',
-            family: '1A',
-            color: '#D58C83',
-            valence: 1,
-          },
-          hint: { family: '6A', color: '#B29AC9', valence: 6 },
-          players: fixture.members.map((name) => ({
-            name,
-            hand: [],
-            scores: { metalica: 0, ionica: 0, covalente: 0 },
-            sets: [],
-          })),
-        },
-      };
-    await r.fulfill({ json: fixture ?? { error: 'Fixture indisponível' } });
+    if(b.action==='create')fixture={code:'AB12345678',revision:0,members:[{uid:'visual',name:b.payload.name},{uid:'other',name:'Jogador 2'}],state:null};
+    else if(b.action!=='read'){if(change(fixture,'visual',b.action,b.payload,deck,recipes))fixture.revision++;}
+    await r.fulfill({json:project(fixture,'visual')});
   });
   const capture = async (label) => {
     await page.evaluate(async () => {
@@ -132,8 +100,7 @@ for (const [name, width, height] of [
     await page.locator('#begin').waitFor();
     await capture('09-lobby-fixture');
     await page.locator('#begin').click();
-    await page.locator('#target').waitFor();
-    await page.locator('.match-workspace').waitFor();
+    await page.locator('.mt-table').waitFor();
     await capture('10-arena-online-fixture');
     await go('baralho.html');
     await page.locator('.library-item').first().waitFor();

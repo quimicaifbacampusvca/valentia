@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
 import {makeDeck} from '../src/domain/mesa-teste.js';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
+import {arenaCatalog} from '../supabase/functions/valentia-room/arena-catalog.js';
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 
 const base='http://127.0.0.1:8000/',out='firefox-captures';
@@ -30,7 +31,7 @@ async function close(rec){
  await rec.context.close();
  await rec.video.saveAs(out+'/'+rec.name+'.webm');
 }
-const pause=(page,ms=350)=>page.waitForTimeout(ms);
+const pause=(page,ms=650)=>page.waitForTimeout(ms);
 async function victory(rec,count,expected){
  const page=rec.page,dialog=page.locator('.ve-dialog[open]');
  await dialog.waitFor();
@@ -44,7 +45,9 @@ async function victory(rec,count,expected){
  await pause(page,3200);
  await page.screenshot({path:out+'/'+rec.name+'-vitoria.png'});
  await dialog.locator('[data-ve=replay]').click();
- await pause(page,2800);
+ const frames=out+'/'+rec.name+'-vitoria-frames';await fs.mkdir(frames,{recursive:true});
+ // Screenshot da página captura o dialog mesmo quando o gravador nativo omite a camada superior.
+ for(let i=0;i<24;i++){await page.screenshot({path:frames+'/'+String(i).padStart(3,'0')+'.png'});await pause(page,125);}
  await dialog.locator('[data-ve=close]').click();
  await dialog.waitFor({state:'hidden'});
  await page.locator('.ve-reopen').click();
@@ -64,7 +67,7 @@ async function local(viewport,name){
   ];
   const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1][0],x[0]]:[]);
   const rng=rngFor(makeDeck(cat,2,()=>.999999),sequence,c=>c.uid);
-  await page.goto(base+'mesa-teste.html');
+  await page.goto(base+'local.html');
   await page.locator('#mt-count').selectOption('2');
   await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
   await page.locator('[data-action=start]').click();
@@ -77,6 +80,7 @@ async function local(viewport,name){
     await pause(page);
     if(i===2&&await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count()===4){
       await page.screenshot({path:out+'/'+name+'-leque-quatro.png'});
+      await organize(page);
     }
    }
    if(i+2<plan.length){
@@ -87,12 +91,33 @@ async function local(viewport,name){
   await victory(rec,9,/Jogador 1 venceu/);
  }finally{await close(rec);}
 }
+async function organize(page){
+ const stack=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-stack');
+ await stack.click();await page.locator('.mt-organizer').waitFor();
+ await page.locator('.mt-slot').nth(1).click();
+ await page.locator('[data-action=dock-type][data-type=ionica]').click();
+ await page.locator('.mt-slot').first().click();
+ await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan-card').waitFor();
+ await pause(page,850);
+ await page.locator('.mt-slot').first().click();
+ await page.locator('[data-action=dock-type][data-type=metalica]').click();
+ await page.locator('.mt-slot').nth(3).click();
+ await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();
+ await pause(page,850);await page.locator('[data-action=close]').click();
+}
 async function online(){
- const a=await open('online-servidor-teste-anfitriao',{width:1000,height:700});
- const b=await open('online-servidor-teste-convidado',{width:1000,height:700});
+ const a=await open('online-servidor-teste-anfitriao',{width:1200,height:800});
+ const b=await open('online-servidor-teste-convidado',{width:390,height:844});
  let room=null;
- const ids=['011-01','011-02','011-03','017-01','001-01','001-02'];
- const rng=rngFor(deck,[deck.find(c=>!ids.includes(c.id)).id,...ids],c=>c.id);
+ const plan=[
+  ['003-01@1',0,'metalica'],['012-01@1',0,'metalica'],
+  ['020-01@1',0,'metalica'],['013-01@1',0,'metalica'],
+  ['019-01@1',0,'metalica'],['011-02@1',0,'ionica'],
+  ['017-01@1',0,'ionica'],['001-02@1',0,'covalente'],
+  ['005-01@1',1,'covalente'],['001-02@2',0,'covalente']
+ ];
+ const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1][0],x[0]]:[]);
+ const rng=rngFor(makeDeck(arenaCatalog,2,()=>.999999),sequence,c=>c.uid);
  async function routes(rec,uid){
   await rec.page.route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));
   await rec.page.route('**/functions/v1/valentia-room',async r=>{
@@ -109,33 +134,34 @@ async function online(){
    }catch(e){await r.fulfill({status:400,json:{error:e.message}});}
   });
  }
+ async function until(fn){for(let i=0;i<80;i++){if(fn())return;await pause(a.page,100);}throw Error('Estado do servidor não avançou: '+room?.state?.phase);}
  try{
   await routes(a,'test-a');await routes(b,'test-b');
   await a.page.goto(base+'online.html');await a.page.locator('#name').fill('Anfitrião');await a.page.locator('#entry-submit').click();
   await a.page.locator('#begin').waitFor();
   await b.page.goto(base+'online.html#sala=FF12345678');await b.page.locator('#name').fill('Convidado');await b.page.locator('#entry-submit').click();
   await b.page.getByText('Aguardando o anfitrião.').waitFor();
-  await a.page.locator('#begin').waitFor();await a.page.locator('#begin').click();
-  for(let i=0;i<ids.length;i++){
-   const rec=i%2===0?a:b,page=rec.page;
-   await page.bringToFront();
-   await page.locator('#hidden').waitFor({timeout:15000});
-   await page.locator('#target').selectOption('0');
-   await page.locator('#hidden').click();
-   await page.locator('#end').waitFor();
-   if(i===2||i===4){
-    const pair=i===2?ids.slice(0,2):ids.slice(2,4);
-    for(const id of pair)await page.locator('[data-card="'+id+'"]').click();
-    await page.locator('#claim').click();await pause(page,650);
+  await a.page.bringToFront();await a.page.locator('#begin').click();
+  await a.page.locator('.mt-table').waitFor();
+  for(let i=0;i<plan.length;i+=2){
+   const actor=i%4===0?a:b;
+   for(const [uid,owner,type] of plan.slice(i,i+2)){
+    await actor.page.bringToFront();await actor.page.locator('[data-action=give]').waitFor({timeout:15000});
+    await actor.page.locator('#mt-target').selectOption(String(owner));
+    const rev=room.revision;await actor.page.locator('[data-action=give]').click();await until(()=>room.revision>rev);
+    if(room.state.phase==='recipient'){
+     const receiver=owner===0?a:b;
+     await receiver.page.bringToFront();await receiver.page.locator('[data-action=place][data-type="'+type+'"]').click({timeout:15000});
+     await until(()=>room.state.phase!=='recipient');
+    }
+    await pause(actor.page,650);
    }
-   await page.locator('#end').click();await pause(page,450);
+   if(i===2){await a.page.bringToFront();await a.page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();await organize(a.page);}
+   if(i+2<plan.length){await actor.page.bringToFront();await actor.page.locator('[data-action=reveal]').click({timeout:15000});await until(()=>room.state.phase==='hidden');}
   }
-  await a.page.bringToFront();
-  await a.page.locator('#hidden').waitFor({timeout:15000});await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();
-  for(const id of ids.slice(4))await a.page.locator('[data-card="'+id+'"]').click();
-  await a.page.locator('#claim').click();
-  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
-  await Promise.all([victory(a,6,/Anfitrião venceu/),victory(b,6,/Anfitrião venceu/)]);
+  await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
+  await victory(a,9,/Anfitrião venceu/);
+  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});await victory(b,9,/Anfitrião venceu/);
   assert.equal(room.state.winner,0);
  }finally{await Promise.all([close(a),close(b)]);}
 }
@@ -150,7 +176,27 @@ async function live(){
   assert.match(code,/^[A-Z0-9]{10}$/);
   await b.page.goto(base+'online.html#sala='+code);await b.page.locator('#name').fill('CI Firefox B');await b.page.locator('#entry-submit').click();
   await b.page.getByText('Aguardando o anfitrião.').waitFor({timeout:25000});
-  await a.page.bringToFront();await a.page.locator('#begin').click();await a.page.locator('#hidden').waitFor();
+  await a.page.bringToFront();await a.page.locator('#begin').click();
+  await a.page.locator('.mt-table,#hidden').first().waitFor({timeout:25000});
+  if(await a.page.locator('.mt-table').count()){
+    for(const actor of [a,b]){
+      await actor.page.bringToFront();
+      for(let i=0;i<2;i++){
+        await actor.page.locator('[data-action=give]').waitFor({timeout:20000});
+        await actor.page.locator('#mt-target').selectOption(actor===a?'0':'1');
+        await actor.page.locator('[data-action=give]').click();
+        await actor.page.locator('[data-action=place], [data-action=give], [data-action=reveal]').first().waitFor({timeout:20000});
+        await pause(actor.page,1000);
+        if(await actor.page.locator('[data-action=place]').count())await actor.page.locator('[data-action=place]').first().click();
+        await pause(actor.page,900);
+      }
+      await actor.page.locator('[data-action=reveal]').click({timeout:20000});
+    }
+    await a.page.bringToFront();await a.page.locator('[data-action=give]').waitFor({timeout:20000});
+    await a.page.screenshot({path:out+'/online-supabase-real.png'});
+    console.log('Supabase real: arena-v2');return;
+  }
+  console.log('Supabase real: protocolo legado ainda implantado, não confirma paridade v2');
   await a.page.locator('#target').selectOption('1');await a.page.locator('#hidden').click();await a.page.locator('#end').waitFor();
   await pause(a.page,800);await a.page.locator('#end').click();
   await b.page.bringToFront();await b.page.locator('#open').waitFor({timeout:20000});

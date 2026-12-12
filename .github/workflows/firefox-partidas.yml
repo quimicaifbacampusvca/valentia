@@ -1,4 +1,4 @@
-name: Partidas GIF Firefox
+name: Partidas vídeo Firefox 2x
 on:
   push:
     branches: [feat/mesa-jogabilidade]
@@ -28,7 +28,7 @@ jobs:
           python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
           node scripts/firefox-partidas.mjs
-      - name: Converter gravações reais em GIF
+      - name: Vídeos MP4 em 2x e sequência de vitória
         if: always()
         run: |
           mkdir -p firefox-captures
@@ -36,7 +36,11 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           for f in firefox-captures/*.webm; do
             [ -f "$f" ] || continue
-            ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "fps=8,scale='min(900,iw)':-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" -loop 0 "${f%.webm}.gif"
+            ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "setpts=0.5*PTS,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" -an -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "${f%.webm}-2x.mp4"
+          done
+          for d in firefox-captures/*-vitoria-frames; do
+            [ -d "$d" ] || continue
+            ffmpeg -hide_banner -loglevel error -y -framerate 8 -i "$d/%03d.png" -vf "setpts=0.5*PTS,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "${d%-frames}-2x.mp4"
           done
           rm -rf firefox-captures/raw
       - uses: actions/upload-artifact@v4

@@ -130,7 +130,9 @@ function entry() {
   status();
 }
 async function act(action, payload = {}, code = room?.code) {
-  if (busy) return;
+  // Não perder um clique enquanto a leitura periódica estiver em andamento.
+  for(let i=0;busy&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));
+  if(busy){notice='Sincronização em curso. Tente novamente.';status();return false;}
   busy = true;
   try {
     const next = await rpc(action, code, payload, room?.revision);
