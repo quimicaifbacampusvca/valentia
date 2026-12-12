@@ -147,6 +147,15 @@ for (const [name, width, height] of [
     await capture('12b-proxima-carta');
     await go('regras.html');
     await capture('13-regras');
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('4');
+    await page.locator('[data-action=start]').click();
+    await capture('14-mesa-passagem');
+    await page.locator('[data-action=begin]').click();
+    await capture('15-mesa-experimental');
+    await page.locator('[data-action=give]').click();
+    if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
+    await capture('16-mesa-distribuicao');
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });

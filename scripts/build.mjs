@@ -11,6 +11,7 @@ const pages = [
   'online.html',
   'baralho.html',
   'regras.html',
+  'mesa-teste.html',
 ];
 
 // Publicar somente arquivos do cliente. Banco, scripts, testes e Edge Functions não fazem parte do site.

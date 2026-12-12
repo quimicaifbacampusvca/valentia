@@ -1,0 +1,118 @@
+// Motor isolado da arena experimental. Não é homologação química definitiva.
+export const TYPES = ['metalica', 'ionica', 'covalente'];
+export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
+const MAX = 5;
+const recipes = [
+  ['ionica', 'NaCl', [['011-02'], ['017-01','017-02','017-03','017-04']]],
+  ['ionica', 'MgO', [['012-02','012-03'], ['008-02','008-03']]],
+  ['ionica', 'K₂O', [['019-01','019-02'], ['008-01'], ['019-01','019-02']]],
+  ['covalente', 'H₂', [['001-02','001-03','001-04'], ['001-02','001-03','001-04']]],
+  ['covalente', 'O₂', [['008-02','008-03'], ['008-02','008-03']]],
+  ['covalente', 'N₂', [['007-04'], ['007-04']]],
+  ['covalente', 'H₂O', [['001-02','001-03','001-04'], ['008-01'], ['001-02','001-03','001-04']]],
+  ['covalente', 'CH₄', [['006-01'], ...Array.from({length:4},()=>['001-02','001-03','001-04'])]],
+  ['covalente', 'H₂O₂', [['001-02','001-03','001-04'], ['008-01'], ['008-01'], ['001-02','001-03','001-04']]],
+];
+export function match(type, cards) {
+  if (!TYPES.includes(type) || cards.some(c=>!c.abordagens.includes(type))) return null;
+  if (type === 'metalica') return cards.length===5 ? {label:'Rede metálica', cards:[...cards]} : null;
+  for (const [kind,label,slots] of recipes) {
+    if (kind!==type || slots.length!==cards.length) continue;
+    function assign(i, remaining) {
+      if(i===slots.length) return [];
+      for (const c of remaining) if(slots[i].includes(c.id)) {
+        const tail=assign(i+1,remaining.filter(x=>x.uid!==c.uid));
+        if(tail) return [c,...tail];
+      }
+      return null;
+    }
+    const ordered=assign(0,cards);
+    if(ordered) return {label,cards:ordered};
+  }
+  return null;
+}
+export function shuffle(cards, random=Math.random) {
+  const a=[...cards];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+export function makeDeck(catalog,n,random=Math.random) {
+  if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
+  // Reserva provisória por jogador: H adicional para CH4, N triplo adicional para N2.
+  const base=catalog.filter(c=>c.abordagens.length);
+  const copies=base.flatMap(c=>Array.from({length:n*( ['001-02','007-04','008-01'].includes(c.id)?2:1)},(_,i)=>({...c,uid:c.id+'@'+(i+1)})));
+  return shuffle(copies,random);
+}
+const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
+export function start(catalog,n,random=Math.random) {
+  const deck=makeDeck(catalog,n,random);
+  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],active:0,phase:'handoff',pending:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
+}
+function take(s,random=Math.random){
+  if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];}
+  return s.deck.pop()??null;
+}
+function finishIfWon(s){
+  const i=s.players.findIndex(p=>TYPES.every(t=>p.wins[t]));
+  if(i>=0){s.winner=i;s.phase='finished';s.message=s.players[i].name+' venceu!';}
+}
+function evaluate(s,p,t) {
+  const formed=match(t,p.zones[t]);
+  if(!formed) return;
+  p.zones[t]=[];
+  if(p.wins[t]){
+    s.discard.push(...p.wins[t].cards,...formed.cards);
+    p.wins[t]=null;s.message='Estouro por duplicidade: '+LABELS[t]+'.';
+  }else{
+    p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
+  }
+}
+export function begin(s){if(s.phase!=='handoff')throw Error('Fase incorreta.');s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
+export function give(s,target,random=Math.random){
+  if(!['hidden','open'].includes(s.phase)||!s.players[target])throw Error('Distribuição inválida.');
+  const phase=s.phase;
+  const c=phase==='hidden'?take(s,random):s.open;
+  if(!c){s.phase=phase==='hidden'?'open':'reveal';return;}
+  if(phase==='open')s.open=null;
+  s.pending={card:c,target,next:phase==='hidden'?'open':'reveal'};
+  s.phase='recipient';s.message='Destinatário: '+s.players[target].name+'.';
+  const options=destinations(s);
+  if(c.abordagens.length===1&&options.length===1) place(s,options[0]);
+}
+export function destinations(s){
+  if(!s.pending)return [];
+  const {card,target}=s.pending;
+  return card.abordagens.filter(t=>s.players[target].zones[t].length<MAX);
+}
+export function place(s,t) {
+  if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');
+  const {card,target,next}=s.pending;
+  const p=s.players[target];p.zones[t].push(card);s.pending=null;s.phase=next;
+  s.message='Carta incorporada.';evaluate(s,p,t);finishIfWon(s);
+}
+// Só para permitir continuação do ensaio quando todas as zonas autorizadas estão cheias.
+// Não descarta conquistas nem inventa um estouro químico.
+export function returnPending(s){
+  if(s.phase!=='recipient'||destinations(s).length)throw Error('Há destino disponível.');
+  const {card,next}=s.pending;s.deck.unshift(card);s.pending=null;s.phase=next;
+  s.message='Sem espaço: carta devolvida ao fundo (regra provisória de teste).';
+}
+export function reveal(s,random=Math.random){
+  if(s.phase!=='reveal')throw Error('Distribua as duas cartas antes.');
+  s.open=take(s,random);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
+  s.message='Passe o dispositivo ao próximo jogador.';
+}
+export function move(s,owner,from,uid,to,swapUid=null){
+  if(s.phase==='finished'||s.phase==='handoff'||owner!==s.active||!TYPES.includes(from)||!TYPES.includes(to)||from===to)throw Error('Movimento inválido.');
+  const p=s.players[owner],a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
+  if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
+  if(swapUid!==null){
+    const j=b.findIndex(x=>x.uid===swapUid),d=b[j];
+    if(!d||!d.abordagens.includes(from))throw Error('Troca incompatível.');
+    a[i]=d;b[j]=c;
+  }else{
+    if(b.length>=MAX)throw Error('Sem espaço.');
+    a.splice(i,1);b.push(c);
+  }
+  s.message='Movimentação realizada.';evaluate(s,p,from);evaluate(s,p,to);finishIfWon(s);
+}
