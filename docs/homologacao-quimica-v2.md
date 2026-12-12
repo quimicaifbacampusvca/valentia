@@ -114,6 +114,27 @@
 
 Os testes formais não confirmam existência, fase, caráter dominante ou encaixe da variante. Nenhuma receita nova habilitada. As nove atuais continuam experimentais. Antes de saturação, completar validação de espécies, variantes, estoque, geometria e casos negativos. Não usar triagem incompleta para descartar cartas.
 
+## Decisões do mantenedor — 12/12/2026
+
+Aprovação da representação química para o jogo (não equivale a homologação de encaixe ou ativação automática de receitas).
+
+| Formação | Decisão | Estrutura exigida |
+|---|---|---|
+| CO | Descartada | — |
+| NO | Descartada | — |
+| BeCl2 | Aprovada | Cl–Be–Cl, duas simples |
+| HCO | Descartada | — |
+| NO2 | Descartada | — |
+| O3 | Descartada | — |
+| SO2 | Aprovada | O=S=O, duas duplas laterais |
+| BCl3 | Aprovada | B central, três simples |
+| BF3 | Aprovada | B central, três simples |
+| ClF3 | Descartada | — |
+| SF4 | Descartada | — |
+| BrF3 | Pendente | Sem decisão explícita |
+
+As sete descartadas não podem gerar conquistas. As quatro aprovadas ainda exigem encaixe das variantes, testes positivos/negativos e paridade local/online antes de habilitar no motor. Fr (087-01): autorização do mantenedor para adicionar iônica e metálica, copiando exclusivamente o identificador da carta Cs 055-01; não alterar outros pixels da frente ou da camada. A atualização visual e a sincronização dos catálogos devem ocorrer juntas.
+
 ## Referências
 - https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding
 - https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding
