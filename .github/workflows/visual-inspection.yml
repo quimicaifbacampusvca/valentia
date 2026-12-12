@@ -1,7 +1,7 @@
 name: Inspeção visual Valentia
 on:
   push:
-    branches: [feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial]
+    branches: [feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial, feat/lewis-variantes]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,9 +1,9 @@
 name: Testes Valentia
 on:
   pull_request:
-    branches: [main, desenvolvimento, multiplayer-online, refactor/arquitetura-build]
+    branches: [main, desenvolvimento, multiplayer-online, refactor/arquitetura-build, feat/catalogo-oficial]
   push:
-    branches: [desenvolvimento, multiplayer-online, feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial]
+    branches: [desenvolvimento, multiplayer-online, feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial, feat/lewis-variantes]
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: node scripts/audit-lewis.mjs > lewis-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lewis-audit
+          path: lewis-audit.json
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
