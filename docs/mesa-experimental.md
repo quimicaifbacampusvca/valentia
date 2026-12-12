@@ -9,3 +9,6 @@ Mesa fixa em perspectiva por CSS, jogadores ao redor, cartas públicas em leques
 
 ## Revisão visual 3
 Revestimento a partir dos fundos WebP de 1A, 3A e 5A, sem gerar arte nem modificar as cartas. Assentos fixos por ordem da sala, inclusive no local: destaque muda, posição não. As cartas são orientadas para seu proprietário, com rotação de 90 graus adicionais nas conquistas. Consulta pública por jogador e categoria em modal, com escolha de destinatário separada. Linhas difusas apenas para receitas reconhecidas; malha metálica ilustrativa e proporção fixa da mesa no mobile, controles fora da superfície. Mantém motor e publicação inalterados.
+
+## Revisão visual 4
+Textura exclusiva aprovada, convertida a WebP 640×640 (sem alteração das artes das cartas). A superfície, os assentos e as pilhas compartilham uma projeção CSS 3D fixa; ângulo de 34° desktop e 25° mobile. Sem movimento de câmera, assentos ou orientação por turno. Vista superior com caixas calculadas pela proporção original 9:16 e rotação, margens e conexões difusas. Montagens parciais sugerem posições apenas a partir de variantes compatíveis com as nove receitas experimentais; não pontuam nem introduzem novos critérios de validade. Dock móvel do jogador ativo, modal público para adversários e captura determinística dos seis assentos preenchidos. Nenhuma mudança nas regras de pontuação ou no Supabase.

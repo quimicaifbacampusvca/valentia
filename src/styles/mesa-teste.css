@@ -6,10 +6,10 @@
 .mt-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.85rem;min-height:34px;}
 .mt-toolbar [role=status] {text-align:center;min-width:0;overflow-wrap:anywhere;}
 .mt-table {position:relative;isolation:isolate;width:min(100%,calc(max(450px,100dvh - 155px)*1.78));max-width:1280px;aspect-ratio:1.78;margin:0 auto;container-type:inline-size;}
-.mt-surface {position:absolute;inset:4% 2% 1%;z-index:-1;background:#74503d;clip-path:polygon(14% 0,86% 0,100% 90%,98% 100%,2% 100%,0 90%);box-shadow:inset 0 -18px #593a31;}
-.mt-surface::before {content:'';position:absolute;inset:0 0 6%;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);background:linear-gradient(180deg,#4b302d45,transparent 30%,#fff4d522 80%,#4b302d33),url('../../assets/cartas/3A/fundos/3A.webp') center 44%/100% auto no-repeat,#d6b98f;box-shadow:inset 0 0 40px #6a3b3266;}
-.mt-surface::after {content:'';position:absolute;inset:4% 5% 10%;clip-path:polygon(11% 0,89% 0,100% 100%,0 100%);border:2px solid #fff2c6b0;box-shadow:inset 0 0 0 3px #7c533e70;pointer-events:none;}
-.mt-inlay {position:absolute;inset:9% 9% 12%;background:linear-gradient(90deg,#b8896660,#f3dcb700 35%,#f3dcb700 65%,#7d9db060),url('../../assets/cartas/1A/fundos/1A.webp') left 46%/32% auto no-repeat,url('../../assets/cartas/5A/fundos/5A.webp') right 46%/32% auto no-repeat;mix-blend-mode:multiply;opacity:.24;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);}
+.mt-plane {position:absolute;left:50%;top:49%;width:86%;height:96%;transform:translate(-50%,-50%) perspective(155cqw) rotateX(34deg);transform-origin:center center;isolation:isolate;}
+.mt-surface {position:absolute;inset:0;z-index:-1;border:5px solid #b9916f;border-radius:24px;background:#f7e5ca;box-shadow:0 7px #ad8160,0 12px #87644e,0 16px 14px #674c3b55;overflow:hidden;}
+.mt-texture {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+.mt-surface::after {content:'';position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 20px #98705538;pointer-events:none;}
 .mt-seat {position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:translate(-50%,-50%);z-index:1;--card-w:clamp(24px,4.2cqw,49px);width:29%;min-width:0;cursor:pointer;}
 .mt-bottom {left:50%;top:78%;width:45%;--card-w:clamp(32px,5.3cqw,65px);--seat-angle:0deg;}
 .mt-top {left:50%;top:19%;flex-direction:column-reverse;--seat-angle:180deg;}
@@ -62,13 +62,14 @@
 .mt-detail-head {display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .mt-detail-head h2 {font-size:1.15rem;margin:0;}
 .mt-detail-head>div {flex:1;min-width:0;}
-.mt-overhead {position:relative;isolation:isolate;margin:12px auto 0;background:linear-gradient(#fff4dfb5,#fff4dfb5),url('../../assets/cartas/3A/fundos/3A.webp') center 44%/100% auto;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));width:min(100%,calc(var(--cols)*145px));aspect-ratio:calc(var(--cols)/(var(--rows)*1.28));align-items:center;justify-items:center;border-radius:8px;}
+.mt-overhead {position:relative;isolation:isolate;margin:10px auto 0;background:linear-gradient(#fff4df28,#fff4df28),url('../../assets/arena/mesa-valentia.webp') center/cover;width:min(100%,calc(var(--scene-w)*92px),calc(56dvh*var(--scene-w)/var(--scene-h)));aspect-ratio:var(--scene-w)/var(--scene-h);border-radius:10px;overflow:hidden;}
 .mt-links {position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;}
-.mt-bond {stroke:#ad7444;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:3 5;opacity:.85;filter:drop-shadow(0 0 3px #d5a058);}
+.mt-bond {stroke:#ad7444;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.65;filter:drop-shadow(0 0 5px #d5a058) drop-shadow(0 0 2px #d5a058);}
 .mt-covalente .mt-bond {stroke:#7e557f;filter:drop-shadow(0 0 3px #ad88b7);}
-.mt-ionica .mt-bond {stroke:#497b99;filter:drop-shadow(0 0 3px #80b3cc);}
-.mt-metalica .mt-bond {stroke-width:5;opacity:.55;stroke-dasharray:1 4;}
-.mt-detail-card {width:min(66%,100px);aspect-ratio:9/16;background:none;border:0;padding:0;transform:rotate(var(--angle));filter:drop-shadow(1px 3px 3px #69493455);}
+.mt-ionica .mt-bond {stroke:#497b99;stroke-dasharray:2 4;filter:drop-shadow(0 0 5px #80b3cc);}
+.mt-metalica .mt-bond {stroke-width:7;opacity:.42;filter:drop-shadow(0 0 6px #d5a058);}
+.mt-suggested .mt-bond {opacity:.36;stroke-dasharray:3 5;}
+.mt-detail-card {position:absolute;aspect-ratio:9/16;background:none;border:0;padding:0;transform:translate(-50%,-50%) rotate(var(--angle));filter:drop-shadow(1px 3px 3px #69493455);}
 .mt-detail-card img {display:block;width:100%;height:100%;object-fit:contain;}
 .mt-detail-card:disabled {opacity:1;cursor:default;}
 .mt-detail-card[aria-pressed=true] {outline:3px solid #663950;background:none;}
@@ -110,9 +111,46 @@
  .mt-pile small {font-size:.55rem;}
  .mt-action button,.mt-action select {font-size:.74rem;padding:7px;}
  .mt-action label {font-size:.68rem;}
- .mt-surface::before {background-size:100% auto;}
- .mt-detail-card {width:min(65%,90px);}
+ 
+ 
  .mt-public-cards img {max-height:105px;}
 }
 @media(max-width:360px){.mt-player {padding:2px 3px;}.mt-player-name {font-size:.57rem;}.mt-player-stats {font-size:.47rem;}.mt-avatar {width:15px;height:15px;}.mt-toolbar {font-size:.64rem;}.mt-pile small {font-size:.5rem;}}
 @media(prefers-reduced-motion:no-preference){.mt-won .mt-fan {animation:mt-settle .3s ease-out;}@keyframes mt-settle {from{opacity:.6;transform:translateY(-8px) rotate(-8deg)}to{opacity:1;transform:none}}}
+
+/* Todas as cartas, assentos e pilhas pertencem ao mesmo plano projetado. */
+.mt-seat {--card-w:clamp(20px,3.9cqw,49px);}
+.mt-bottom {top:80%;width:43%;--card-w:clamp(28px,4.6cqw,58px);}
+.mt-top,.mt-top-left,.mt-top-right {top:19%;}
+.mt-left {left:14%;top:50%;}
+.mt-right {left:86%;top:50%;}
+.mt-left .mt-mat,.mt-right .mt-mat {width:78%;max-width:210px;}
+.mt-left .mt-player {position:absolute;left:0;top:calc(50% + 9cqw);}
+.mt-right .mt-player {position:absolute;right:0;top:calc(50% + 9cqw);}
+.mt-empty-group {visibility:hidden;height:6px;}
+.mt-group:has(.mt-empty-group) small {display:none;}
+.mt-center {top:49%;width:32%;}
+.mt-pile img,.mt-pile .mt-empty {width:min(85%,83px);}
+.mt-player-detail {background:linear-gradient(#fffaf3e8,#fffaf3e8),url('../../assets/arena/mesa-valentia.webp') center/cover;}
+.mt-dock {display:none;}
+@media(max-width:800px){
+ .mt-plane {width:88%;height:95%;transform:translate(-50%,-50%) perspective(190cqw) rotateX(25deg);}
+ .mt-surface {border-width:3px;border-radius:15px;box-shadow:0 4px #ad8160,0 7px #87644e,0 10px 8px #674c3b44;}
+ .mt-seat {--card-w:clamp(13px,4.5cqw,31px);}
+ .mt-bottom {--card-w:clamp(19px,5.8cqw,41px);top:80%;}
+ .mt-left,.mt-right {width:24%;top:49%;}
+ .mt-left {left:13%;}
+ .mt-right {left:87%;}
+ .mt-left .mt-player,.mt-right .mt-player {top:calc(50% + 10cqw);}
+ .mt-top-left,.mt-top-right {width:22%;}
+ .mt-player {font-size:.6rem;}
+ .mt-center {width:38%;}
+ .mt-pile img,.mt-pile .mt-empty {max-height:92px;}
+ .mt-dock {display:grid;gap:7px;padding:8px 6px;margin:3px 4px 0;border-top:1px solid #b9916f80;}
+ .mt-dock-head {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.8rem;}
+ .mt-dock-head button {font-size:.7rem;padding:5px 7px;}
+ .mt-dock-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;}
+ .mt-dock-group {display:grid;gap:4px;padding:3px;background:none;border:0;text-align:left;font-size:.65rem;}
+ .mt-dock-cards {display:flex;flex-wrap:wrap;gap:3px;}
+ .mt-dock-cards img {width:min(18%,55px);aspect-ratio:9/16;object-fit:contain;}
+}

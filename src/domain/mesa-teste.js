@@ -2,7 +2,7 @@
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
 const MAX = 5;
-const recipes = [
+export const RECIPES = [
   ['ionica', 'NaCl', [['011-02'], ['017-01','017-02','017-03','017-04']]],
   ['ionica', 'MgO', [['012-02','012-03'], ['008-02','008-03']]],
   ['ionica', 'K₂O', [['019-01','019-02'], ['008-01'], ['019-01','019-02']]],
@@ -16,7 +16,7 @@ const recipes = [
 export function match(type, cards) {
   if (!TYPES.includes(type) || cards.some(c=>!c.abordagens.includes(type))) return null;
   if (type === 'metalica') return cards.length===5 ? {label:'Rede metálica', cards:[...cards]} : null;
-  for (const [kind,label,slots] of recipes) {
+  for (const [kind,label,slots] of RECIPES) {
     if (kind!==type || slots.length!==cards.length) continue;
     function assign(i, remaining) {
       if(i===slots.length) return [];

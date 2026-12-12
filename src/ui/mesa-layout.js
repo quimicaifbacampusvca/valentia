@@ -1,5 +1,5 @@
 // Coordenadas da vista superior: convenção de encaixe das artes, não geometria molecular.
-import { match } from '../domain/mesa-teste.js';
+import { match, RECIPES } from '../domain/mesa-teste.js';
 
 const templates = {
   'NaCl': [[-1,0,0],[0,0,180]],
@@ -25,12 +25,65 @@ const links = {
 };
 export const seatAngles={bottom:0,left:90,right:-90,top:180,'top-left':180,'top-right':180};
 
-export function groupLayout(type, cards) {
-  const formed = match(type, cards);
-  const positions = formed && templates[formed.label];
-  if (positions) return {label:formed.label, formed:true, edges:links[formed.label], items:formed.cards.map((card,i)=>({card,x:positions[i][0],y:positions[i][1],angle:positions[i][2]}))};
-  // Sem receita completa não se desenham ligações presumidas.
-  return {label:'Em construção',formed:false,edges:[],items:cards.map((card,i)=>({card,x:i%3-1,y:Math.floor(i/3),angle:0}))};
+// Atribuição injetiva das cartas reais às posições da receita candidata.
+function partialAssignment(cards,slots){
+  function visit(i,used){
+    if(i===cards.length)return [];
+    for(let j=0;j<slots.length;j++){
+      if(used.has(j)||!slots[j].includes(cards[i].id))continue;
+      const tail=visit(i+1,new Set([...used,j]));
+      if(tail)return [j,...tail];
+    }
+    return null;
+  }
+  return visit(0,new Set());
+}
+
+export function groupLayout(type,cards){
+  const formed=match(type,cards);
+  const make=(label,ordered,complete,slotIndices)=>{
+    const positions=templates[label];
+    const items=ordered.map((card,i)=>{
+      const [x,y,angle]=positions[slotIndices[i]];
+      return {card,x,y,angle};
+    });
+    const edges=links[label].flatMap(([a,b,n])=>{
+      const i=slotIndices.indexOf(a),j=slotIndices.indexOf(b);
+      return i>=0&&j>=0?[[i,j,n]]:[];
+    });
+    return {label:complete?label:'Possibilidade: '+label,formed:complete,suggested:!complete,items,edges};
+  };
+  if(formed)return make(formed.label,formed.cards,true,formed.cards.map((_,i)=>i));
+  if(type==='metalica'&&cards.length&&cards.every(c=>c.abordagens.includes(type)))return make('Rede metálica',cards,false,cards.map((_,i)=>i));
+  if(cards.length&&cards.every(c=>c.abordagens.includes(type))){
+    const candidates=RECIPES.filter(([kind,,slots])=>kind===type&&slots.length>cards.length)
+      .map(([,label,slots])=>({label,slots,indices:partialAssignment(cards,slots)}))
+      .filter(c=>c.indices!==null).sort((a,b)=>a.slots.length-b.slots.length);
+    const best=candidates[0];
+    if(best)return make(best.label,cards,false,best.indices);
+  }
+  return {label:'Em construção',formed:false,suggested:false,edges:[],items:cards.map((card,i)=>({card,x:i%3,y:Math.floor(i/3),angle:0}))};
+}
+
+// Unidade de comprimento = largura da carta original. O ângulo muda a
+// caixa ocupada, não a proporção da arte. Eixos compactados sem colisões.
+export function groupScene(data){
+  const gap=.30,pad=.24,ratio=16/9;
+  const items=data.items.map(item=>{
+    const turned=Math.abs(item.angle%180)===90;
+    return {...item,w:turned?ratio:1,h:turned?1:ratio};
+  });
+  function axis(key,size){
+    const values=[...new Set(items.map(item=>item[key]))].sort((a,b)=>a-b);
+    let cursor=pad;const centers=new Map();
+    for(const value of values){
+      const width=Math.max(...items.filter(i=>i[key]===value).map(i=>i[size]));
+      centers.set(value,cursor+width/2);cursor+=width+gap;
+    }
+    return {centers,extent:Math.max(1,cursor-gap+pad)};
+  }
+  const x=axis('x','w'),y=axis('y','h');
+  return {width:x.extent,height:y.extent,items:items.map(i=>({...i,cx:x.centers.get(i.x),cy:y.centers.get(i.y)})),edges:data.edges};
 }
 
 export function seatPositions(count) {

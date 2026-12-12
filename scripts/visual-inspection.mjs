@@ -152,6 +152,8 @@ for (const [name, width, height] of [
     await page.locator('[data-action=start]').click();
     await capture('14-mesa-passagem');
     await page.locator('[data-action=begin]').click();
+    assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
+    assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
     await capture('15-mesa-experimental');
     await page.locator('[data-action=give]').click();
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
@@ -184,6 +186,11 @@ for (const [name, width, height] of [
     }
     await page.locator('[data-action=begin]').click();
     await distribute(0,'covalente');await distribute(0,'covalente');
+    await page.locator('.mt-seat[data-seat="0"] .mt-stack:not(.mt-won)').click();
+    await page.locator('.mt-suggested').waitFor();
+    assert.equal(await page.locator('.mt-bond').count(),1);
+    await capture('17a-mesa-montagem-parcial');
+    await page.locator('[data-action=close]').click();
     await page.locator('[data-action=reveal]').click();
     await page.locator('[data-action=begin]').click();
     await distribute(0,'covalente');await distribute(0,'covalente');
@@ -216,6 +223,34 @@ for (const [name, width, height] of [
       assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
       await capture('20-mesa-'+count+'-jogadores');
     }
+    // Seis assentos preenchidos por ações reais, com três categorias por pessoa.
+    const plan=Array.from({length:6},(_,i)=>[
+      {owner:i,type:'metalica',uid:'012-01@'+(i+1)},
+      {owner:i,type:'ionica',uid:'011-02@'+(i+1)},
+      {owner:i,type:'covalente',uid:'001-02@'+(i+1)}
+    ]).flat();
+    const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1].uid,x.uid]:[]);
+    const pile=makeDeck(cat,6,()=>.999999),rolls=[];
+    for(let i=pile.length-1;i>0;i--){
+      const uid=sequence[pile.length-1-i],j=uid?pile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0);rolls.push((j+.25)/(i+1));[pile[i],pile[j]]=[pile[j],pile[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('6');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rolls);
+    await page.locator('[data-action=start]').click();
+    for(let i=0;i<plan.length;i+=2){
+      await page.locator('[data-action=begin]').click();
+      await distribute(plan[i].owner,plan[i].type);
+      await distribute(plan[i+1].owner,plan[i+1].type);
+      if(i+2<plan.length)await page.locator('[data-action=reveal]').click();
+    }
+    assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
+    await capture('21-mesa-seis-preenchida');
+    await page.locator('.mt-seat[data-seat="5"] .mt-player').click();
+    assert.equal(await page.locator('.mt-public-cards img').count(),3);
+    await capture('22-mesa-seis-consulta');
+    await page.locator('[data-action=close]').click();
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });
