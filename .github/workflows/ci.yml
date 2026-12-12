@@ -1,0 +1,22 @@
+name: Testes Valentia
+on:
+  pull_request:
+    branches: [main, desenvolvimento, multiplayer-online]
+  push:
+    branches: [desenvolvimento, multiplayer-online, feat/interface-valentia]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check src/app.js
+
+      - run: node --check src/online.js && node --check src/online-client.js
+
+      - run: node --check src/library.js && node --check src/catalog-library.js && node --check src/room-invite.js

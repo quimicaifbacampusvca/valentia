@@ -1,5 +1,3 @@
 # Valentia
-
-Jogo educacional de cartas sobre elétrons de valência e ligações químicas. Projeto em desenvolvimento. Identidade visual em tons suaves, símbolos de Lewis e decisão de manter ou oferecer cartas. Sem Libras ou distribuição completa por camadas.
-
-O conteúdo químico e as regras de protótipo passam por revisão antes de publicação definitiva.
+O jogo das ligações químicas. Interface inicial, partida local e online, consulta dos 98 registros de arte aprovados. Execute `python3 -m http.server 8000` e abra http://localhost:8000. Testes: `npm test` (Node 22).
+As artes aprovadas estão em assets/cartas; o motor usa data/deck.json provisório até a conciliação química. Supabase independente já configurado, sem alteração nesta etapa. Consulte docs/interface.md, docs/rules.md e docs/online.md.
