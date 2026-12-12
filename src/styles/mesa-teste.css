@@ -238,3 +238,18 @@
 
 /* Indicador discreto da janela de realocação, sem alterar a geometria da mesa. */
 .mt-seat[data-reallocation="true"] .mt-player {outline:2px solid #648564;outline-offset:2px;}
+
+/* O usuário online tem bancada inferior; a identidade do dono é independente da posição. */
+.mesa-body #app[data-room-phase]:not([data-room-phase="lobby"]){max-width:1450px;padding:6px 12px}
+.mt-pile-button{display:grid;place-items:center;width:min(85%,83px);aspect-ratio:9/16;min-width:0;max-width:100%;padding:0;background:transparent!important;border:0;border-radius:5px;cursor:pointer;touch-action:manipulation}
+.mt-pile-button img,.mt-pile-button .mt-empty{width:100%;height:100%;max-height:none;aspect-ratio:9/16;object-fit:contain}
+.mt-pile-button:disabled{opacity:1;cursor:default}
+.mt-pile-button:not(:disabled):hover,.mt-pile-button:focus-visible{outline:2px solid #663950;outline-offset:3px}
+.mt-action .mt-pending.mt-pile-button{width:48px;height:85px;padding:0;flex:none}
+.mt-pile-dialog[open]{display:grid;gap:12px;width:min(92vw,420px);background:#fffaf3;border:1px solid #b9916f;border-radius:14px;color:#663950}
+.mt-pile-dialog::backdrop{background:#392b33a8}
+.mt-pile-enlarged{display:grid;place-items:center}
+.mt-pile-enlarged img{width:auto;max-width:100%;height:min(49dvh,360px);object-fit:contain}
+.mt-pile-dialog select,.mt-pile-dialog button.primary{min-height:44px;width:100%}
+.mt-seat[data-self=true] .mt-player-name{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){.mesa-body #app[data-room-phase]:not([data-room-phase="lobby"]){padding:4px}.mt-pile-button{max-height:92px}.mt-action .mt-pending.mt-pile-button{width:44px;height:78px}}

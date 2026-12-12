@@ -1,0 +1,28 @@
+name: Perspectiva online real
+on:
+  push:
+    branches: [fix/perspectiva-online]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps firefox
+      - run: npm test && npm run build
+      - run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/online-perspective.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perspectiva-online-real
+          path: perspective-captures/

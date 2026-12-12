@@ -97,3 +97,10 @@ export function seatPositions(count) {
   if (!places[count]) throw new Error('Quantidade de jogadores inválida.');
   return places[count];
 }
+
+// Rotação somente visual: IDs/índices de dono nunca mudam no servidor.
+export function viewerSeats(count,viewer=0){
+ const positions=seatPositions(count);
+ if(!Number.isInteger(viewer)||viewer<0||viewer>=count)throw Error('Assento inválido.');
+ return positions.map((position,offset)=>({position,owner:(viewer+offset)%count}));
+}
