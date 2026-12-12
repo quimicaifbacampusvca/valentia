@@ -59,3 +59,10 @@ test('biblioteca carrega contrato oficial e rejeita fonte indisponível', async 
   assert.deepEqual(cards, catalog);
   await assert.rejects(loadCatalog(async () => ({ ok: false })));
 });
+
+test('frâncio pendente preserva abordagens vazias sem inferir ligações', () => {
+  const card = catalog.find((c) => c.id === '087-01');
+  assert.equal(card.validacao, 'pendente');
+  assert.deepEqual(card.abordagens, []);
+  assert.throws(() => normalizeCard({ ...raw[0], abordagens: [] }, raw[0].familia));
+});

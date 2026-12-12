@@ -76,7 +76,8 @@ export function normalizeCard(raw, family) {
     'familias_possiveis',
   );
   requireField(typeof raw.verso === 'string' && raw.verso.length > 0, id, 'verso');
-  requireField(Array.isArray(raw.abordagens) && raw.abordagens.length > 0 &&
+  requireField(Array.isArray(raw.abordagens) &&
+    (raw.abordagens.length > 0 || raw.validacao === 'pendente') &&
     raw.abordagens.every((a) => ['metalica', 'ionica', 'covalente'].includes(a)), id, 'abordagens');
   requireField(isAssetPath(raw.frente, 'frentes'), id, 'frente');
   requireField(isAssetPath(raw.arte_verso, 'versos'), id, 'arte_verso');

@@ -40,3 +40,5 @@ São 38 elementos e 98 variantes identificadas individualmente. O contrato valid
 ## Próximos PRs
 
 Lewis e variantes, equivalência dos versos (incluindo bytes e projeção pública), revisão científica e integração ao motor. O catálogo de consulta e o protótipo permanecem separados.
+
+O registro 087-01 (Fr) tem abordagens vazias e validação pendente. Esse estado é permitido; não inferir possibilidades químicas para preenchê-lo.
