@@ -1,0 +1,425 @@
+[
+  {
+    "type": "metalica",
+    "label": "Na metálico",
+    "symbols": [
+      "Na",
+      "Na"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Mg metálico",
+    "symbols": [
+      "Mg",
+      "Mg"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Al metálico",
+    "symbols": [
+      "Al",
+      "Al"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Li metálico",
+    "symbols": [
+      "Li",
+      "Li"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "K metálico",
+    "symbols": [
+      "K",
+      "K"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Ca metálico",
+    "symbols": [
+      "Ca",
+      "Ca"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Sn metálico",
+    "symbols": [
+      "Sn",
+      "Sn"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Pb metálico",
+    "symbols": [
+      "Pb",
+      "Pb"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Ga metálico",
+    "symbols": [
+      "Ga",
+      "Ga"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "In metálico",
+    "symbols": [
+      "In",
+      "In"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Tl metálico",
+    "symbols": [
+      "Tl",
+      "Tl"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Bi metálico",
+    "symbols": [
+      "Bi",
+      "Bi"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Sr metálico",
+    "symbols": [
+      "Sr",
+      "Sr"
+    ]
+  },
+  {
+    "type": "metalica",
+    "label": "Ba metálico",
+    "symbols": [
+      "Ba",
+      "Ba"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "NaCl",
+    "symbols": [
+      "Na",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "LiF",
+    "symbols": [
+      "Li",
+      "F"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "KCl",
+    "symbols": [
+      "K",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "MgO",
+    "symbols": [
+      "Mg",
+      "O"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "CaO",
+    "symbols": [
+      "Ca",
+      "O"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "CaF₂",
+    "symbols": [
+      "Ca",
+      "F",
+      "F"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "MgCl₂",
+    "symbols": [
+      "Mg",
+      "Cl",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "Na₂S",
+    "symbols": [
+      "Na",
+      "Na",
+      "S"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "KBr",
+    "symbols": [
+      "K",
+      "Br"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "KI",
+    "symbols": [
+      "K",
+      "I"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "LiCl",
+    "symbols": [
+      "Li",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "NaBr",
+    "symbols": [
+      "Na",
+      "Br"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "NaI",
+    "symbols": [
+      "Na",
+      "I"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "SrO",
+    "symbols": [
+      "Sr",
+      "O"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "BaO",
+    "symbols": [
+      "Ba",
+      "O"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "RbCl",
+    "symbols": [
+      "Rb",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "CsCl",
+    "symbols": [
+      "Cs",
+      "Cl"
+    ]
+  },
+  {
+    "type": "ionica",
+    "label": "Al₂O₃",
+    "symbols": [
+      "Al",
+      "Al",
+      "O",
+      "O",
+      "O"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "H₂",
+    "symbols": [
+      "H",
+      "H"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "N₂",
+    "symbols": [
+      "N",
+      "N"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "O₂",
+    "symbols": [
+      "O",
+      "O"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "F₂",
+    "symbols": [
+      "F",
+      "F"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "Cl₂",
+    "symbols": [
+      "Cl",
+      "Cl"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "Br₂",
+    "symbols": [
+      "Br",
+      "Br"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "I₂",
+    "symbols": [
+      "I",
+      "I"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "HCl",
+    "symbols": [
+      "H",
+      "Cl"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "HF",
+    "symbols": [
+      "H",
+      "F"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "H₂O",
+    "symbols": [
+      "H",
+      "H",
+      "O"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "NH₃",
+    "symbols": [
+      "N",
+      "H",
+      "H",
+      "H"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "CH₄",
+    "symbols": [
+      "C",
+      "H",
+      "H",
+      "H",
+      "H"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "CO₂",
+    "symbols": [
+      "C",
+      "O",
+      "O"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "H₂S",
+    "symbols": [
+      "H",
+      "H",
+      "S"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "BF₃",
+    "symbols": [
+      "B",
+      "F",
+      "F",
+      "F"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "PCl₃",
+    "symbols": [
+      "P",
+      "Cl",
+      "Cl",
+      "Cl"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "PCl₅",
+    "symbols": [
+      "P",
+      "Cl",
+      "Cl",
+      "Cl",
+      "Cl",
+      "Cl"
+    ]
+  },
+  {
+    "type": "covalente",
+    "label": "CS₂",
+    "symbols": [
+      "C",
+      "S",
+      "S"
+    ]
+  }
+]
