@@ -1,0 +1,5869 @@
+{
+  "versao": 2,
+  "origem": "d1d61440a803e92ca90fc502db4200109269ea93",
+  "escopo": "Elegibilidade por ID e coerência formal; não valida existência, fase, encaixe nem pontuação.",
+  "referencias": {
+    "ionic": "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+    "covalent": "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+    "lewis": "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+    "metal": "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+    "groups": "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+    "nonmetal": "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals",
+    "be": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Chemistry_of_the_Main_Group_Elements_%28Barron%29/04%3A_Group_2_-_The_Alkaline_Earth_Metals/4.03%3A_Differences_for_Beryllium_and_Magnesium",
+    "po": "https://periodic-table.rsc.org/element/84/polonium",
+    "at": "https://periodic-table.rsc.org/element/85/astatine"
+  },
+  "resumo_abordagens": {
+    "covalente:elegivel": 45,
+    "ionica:elegivel": 46,
+    "metalica:elegivel": 42,
+    "covalente:condicional": 26,
+    "ionica:condicional": 26,
+    "covalente:pendente": 2
+  },
+  "resumo_modelos": {
+    "covalente:coerente": 49,
+    "covalente:revisao_especial": 12,
+    "ionica:coerente": 83
+  },
+  "cartas": [
+    {
+      "id": "001-02",
+      "simbolo": "H",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "003-01",
+      "simbolo": "Li",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "011-02",
+      "simbolo": "Na",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "019-01",
+      "simbolo": "K",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "037-01",
+      "simbolo": "Rb",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "055-01",
+      "simbolo": "Cs",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "087-01",
+      "simbolo": "Fr",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [],
+      "categorias": {},
+      "estado": "pendente"
+    },
+    {
+      "id": "001-03",
+      "simbolo": "H",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "003-02",
+      "simbolo": "Li",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "metalica"
+      ],
+      "categorias": {
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "019-02",
+      "simbolo": "K",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "037-02",
+      "simbolo": "Rb",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "001-04",
+      "simbolo": "H",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "011-03",
+      "simbolo": "Na",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "metalica"
+      ],
+      "categorias": {
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "055-02",
+      "simbolo": "Cs",
+      "familia": "1A",
+      "eletrons_valencia": 1,
+      "posicoes_eletrons": [
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "004-01",
+      "simbolo": "Be",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Chemistry_of_the_Main_Group_Elements_%28Barron%29/04%3A_Group_2_-_The_Alkaline_Earth_Metals/4.03%3A_Differences_for_Beryllium_and_Magnesium"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "012-01",
+      "simbolo": "Mg",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "020-01",
+      "simbolo": "Ca",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "038-01",
+      "simbolo": "Sr",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "056-01",
+      "simbolo": "Ba",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "088-01",
+      "simbolo": "Ra",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "012-02",
+      "simbolo": "Mg",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "038-02",
+      "simbolo": "Sr",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "004-02",
+      "simbolo": "Be",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Chemistry_of_the_Main_Group_Elements_%28Barron%29/04%3A_Group_2_-_The_Alkaline_Earth_Metals/4.03%3A_Differences_for_Beryllium_and_Magnesium"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "020-02",
+      "simbolo": "Ca",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "056-02",
+      "simbolo": "Ba",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "012-03",
+      "simbolo": "Mg",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "020-03",
+      "simbolo": "Ca",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "088-02",
+      "simbolo": "Ra",
+      "familia": "2A",
+      "eletrons_valencia": 2,
+      "posicoes_eletrons": [
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "005-01",
+      "simbolo": "B",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "013-01",
+      "simbolo": "Al",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "031-01",
+      "simbolo": "Ga",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "049-01",
+      "simbolo": "In",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "081-01",
+      "simbolo": "Tl",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1,
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": null,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "005-02",
+      "simbolo": "B",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "013-02",
+      "simbolo": "Al",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "031-02",
+      "simbolo": "Ga",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "049-02",
+      "simbolo": "In",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "013-03",
+      "simbolo": "Al",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "081-02",
+      "simbolo": "Tl",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1,
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": null,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "005-03",
+      "simbolo": "B",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "direita"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "031-03",
+      "simbolo": "Ga",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "081-03",
+      "simbolo": "Tl",
+      "familia": "3A",
+      "eletrons_valencia": 3,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1,
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": null,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "006-01",
+      "simbolo": "C",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "014-01",
+      "simbolo": "Si",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "032-01",
+      "simbolo": "Ge",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "050-01",
+      "simbolo": "Sn",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2,
+            4
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "082-01",
+      "simbolo": "Pb",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2,
+            4
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "006-02",
+      "simbolo": "C",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "014-02",
+      "simbolo": "Si",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "032-02",
+      "simbolo": "Ge",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "050-02",
+      "simbolo": "Sn",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2,
+            4
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "006-03",
+      "simbolo": "C",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "082-02",
+      "simbolo": "Pb",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2,
+            4
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "006-04",
+      "simbolo": "C",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "direita",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "014-03",
+      "simbolo": "Si",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "050-03",
+      "simbolo": "Sn",
+      "familia": "4A",
+      "eletrons_valencia": 4,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            2,
+            4
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 4,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "007-01",
+      "simbolo": "N",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "015-01",
+      "simbolo": "P",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "033-01",
+      "simbolo": "As",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "051-01",
+      "simbolo": "Sb",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "083-01",
+      "simbolo": "Bi",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "007-02",
+      "simbolo": "N",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "015-02",
+      "simbolo": "P",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "033-02",
+      "simbolo": "As",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "051-02",
+      "simbolo": "Sb",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "083-02",
+      "simbolo": "Bi",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "007-03",
+      "simbolo": "N",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "007-04",
+      "simbolo": "N",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "direita",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "015-03",
+      "simbolo": "P",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "051-03",
+      "simbolo": "Sb",
+      "familia": "5A",
+      "eletrons_valencia": 5,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -3
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "condicional",
+          "ordem_total_neutra_basica": 3,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "008-01",
+      "simbolo": "O",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "016-01",
+      "simbolo": "S",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "034-01",
+      "simbolo": "Se",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "052-01",
+      "simbolo": "Te",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "084-01",
+      "simbolo": "Po",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "metalica"
+      ],
+      "categorias": {
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://periodic-table.rsc.org/element/84/polonium"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "008-02",
+      "simbolo": "O",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "016-02",
+      "simbolo": "S",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "034-02",
+      "simbolo": "Se",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "052-02",
+      "simbolo": "Te",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "084-02",
+      "simbolo": "Po",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "metalica"
+      ],
+      "categorias": {
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://periodic-table.rsc.org/element/84/polonium"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "016-03",
+      "simbolo": "S",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "008-03",
+      "simbolo": "O",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "034-03",
+      "simbolo": "Se",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "052-03",
+      "simbolo": "Te",
+      "familia": "6A",
+      "eletrons_valencia": 6,
+      "posicoes_eletrons": [
+        "direita",
+        "direita",
+        "direita",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "condicional",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -2
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 2,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "009-01",
+      "simbolo": "F",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "017-01",
+      "simbolo": "Cl",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "035-01",
+      "simbolo": "Br",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "053-01",
+      "simbolo": "I",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "085-01",
+      "simbolo": "At",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "pendente",
+          "ordem_total_neutra_basica": null,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://periodic-table.rsc.org/element/85/astatine"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "009-02",
+      "simbolo": "F",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "017-02",
+      "simbolo": "Cl",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "035-02",
+      "simbolo": "Br",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "053-02",
+      "simbolo": "I",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "085-02",
+      "simbolo": "At",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "covalente"
+      ],
+      "categorias": {
+        "covalente": {
+          "estado": "pendente",
+          "ordem_total_neutra_basica": null,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://periodic-table.rsc.org/element/85/astatine"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "017-03",
+      "simbolo": "Cl",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "053-03",
+      "simbolo": "I",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "017-04",
+      "simbolo": "Cl",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    },
+    {
+      "id": "009-03",
+      "simbolo": "F",
+      "familia": "7A",
+      "eletrons_valencia": 7,
+      "posicoes_eletrons": [
+        "direita",
+        "topo",
+        "base",
+        "esquerda",
+        "topo",
+        "base",
+        "esquerda"
+      ],
+      "permissoes_originais": [
+        "ionica",
+        "covalente"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "anion",
+          "cargas_formais_candidatas": [
+            -1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "covalente": {
+          "estado": "elegivel",
+          "ordem_total_neutra_basica": 1,
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado"
+    }
+  ],
+  "formacoes": [
+    {
+      "id": "C-Br2",
+      "categoria": "covalente",
+      "formula": "Br2",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-BrCl",
+      "categoria": "covalente",
+      "formula": "BrCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-Cl2",
+      "categoria": "covalente",
+      "formula": "Cl2",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-ClF",
+      "categoria": "covalente",
+      "formula": "ClF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CO",
+      "categoria": "covalente",
+      "formula": "CO",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-F2",
+      "categoria": "covalente",
+      "formula": "F2",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-H2",
+      "categoria": "covalente",
+      "formula": "H2",
+      "cartas": 2,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-HBr",
+      "categoria": "covalente",
+      "formula": "HBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-HCl",
+      "categoria": "covalente",
+      "formula": "HCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-HF",
+      "categoria": "covalente",
+      "formula": "HF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-HI",
+      "categoria": "covalente",
+      "formula": "HI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-I2",
+      "categoria": "covalente",
+      "formula": "I2",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-IBr",
+      "categoria": "covalente",
+      "formula": "IBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-ICl",
+      "categoria": "covalente",
+      "formula": "ICl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-N2",
+      "categoria": "covalente",
+      "formula": "N2",
+      "cartas": 2,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-NO",
+      "categoria": "covalente",
+      "formula": "NO",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-O2",
+      "categoria": "covalente",
+      "formula": "O2",
+      "cartas": 2,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-BeCl2",
+      "categoria": "covalente",
+      "formula": "BeCl2",
+      "cartas": 3,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-Cl2O",
+      "categoria": "covalente",
+      "formula": "Cl2O",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CO2",
+      "categoria": "covalente",
+      "formula": "CO2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CS2",
+      "categoria": "covalente",
+      "formula": "CS2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-H2O",
+      "categoria": "covalente",
+      "formula": "H2O",
+      "cartas": 3,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-H2S",
+      "categoria": "covalente",
+      "formula": "H2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-H2Se",
+      "categoria": "covalente",
+      "formula": "H2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-H2Te",
+      "categoria": "covalente",
+      "formula": "H2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-HCN",
+      "categoria": "covalente",
+      "formula": "HCN",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-HCO",
+      "categoria": "covalente",
+      "formula": "HCO",
+      "cartas": 3,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-NO2",
+      "categoria": "covalente",
+      "formula": "NO2",
+      "cartas": 3,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-O3",
+      "categoria": "covalente",
+      "formula": "O3",
+      "cartas": 3,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-OF2",
+      "categoria": "covalente",
+      "formula": "OF2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SCl2",
+      "categoria": "covalente",
+      "formula": "SCl2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SO2",
+      "categoria": "covalente",
+      "formula": "SO2",
+      "cartas": 3,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-AsH3",
+      "categoria": "covalente",
+      "formula": "AsH3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-BCl3",
+      "categoria": "covalente",
+      "formula": "BCl3",
+      "cartas": 4,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-BF3",
+      "categoria": "covalente",
+      "formula": "BF3",
+      "cartas": 4,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-BrF3",
+      "categoria": "covalente",
+      "formula": "BrF3",
+      "cartas": 4,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-C2H2",
+      "categoria": "covalente",
+      "formula": "C2H2",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH2O",
+      "categoria": "covalente",
+      "formula": "CH2O",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-ClF3",
+      "categoria": "covalente",
+      "formula": "ClF3",
+      "cartas": 4,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-H2O2",
+      "categoria": "covalente",
+      "formula": "H2O2",
+      "cartas": 4,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-N2H2",
+      "categoria": "covalente",
+      "formula": "N2H2",
+      "cartas": 4,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-NH3",
+      "categoria": "covalente",
+      "formula": "NH3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-PBr3",
+      "categoria": "covalente",
+      "formula": "PBr3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-PCl3",
+      "categoria": "covalente",
+      "formula": "PCl3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-PF3",
+      "categoria": "covalente",
+      "formula": "PF3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-PH3",
+      "categoria": "covalente",
+      "formula": "PH3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-S2Cl2",
+      "categoria": "covalente",
+      "formula": "S2Cl2",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CCl4",
+      "categoria": "covalente",
+      "formula": "CCl4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CF4",
+      "categoria": "covalente",
+      "formula": "CF4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH2Cl2",
+      "categoria": "covalente",
+      "formula": "CH2Cl2",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH3Br",
+      "categoria": "covalente",
+      "formula": "CH3Br",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH3Cl",
+      "categoria": "covalente",
+      "formula": "CH3Cl",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH3F",
+      "categoria": "covalente",
+      "formula": "CH3F",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH3I",
+      "categoria": "covalente",
+      "formula": "CH3I",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-CH4",
+      "categoria": "covalente",
+      "formula": "CH4",
+      "cartas": 5,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "C-CHCl3",
+      "categoria": "covalente",
+      "formula": "CHCl3",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-GeH4",
+      "categoria": "covalente",
+      "formula": "GeH4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SF4",
+      "categoria": "covalente",
+      "formula": "SF4",
+      "cartas": 5,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "valencia_neutra_basica": false,
+        "conectividade": true,
+        "dueto_octeto_neutro": false
+      },
+      "modelo_basico": "revisao_especial",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SiCl4",
+      "categoria": "covalente",
+      "formula": "SiCl4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SiF4",
+      "categoria": "covalente",
+      "formula": "SiF4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "C-SiH4",
+      "categoria": "covalente",
+      "formula": "SiH4",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "valencia_neutra_basica": true,
+        "conectividade": true,
+        "dueto_octeto_neutro": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-AlN",
+      "categoria": "ionica",
+      "formula": "AlN",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaO",
+      "categoria": "ionica",
+      "formula": "BaO",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaS",
+      "categoria": "ionica",
+      "formula": "BaS",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaSe",
+      "categoria": "ionica",
+      "formula": "BaSe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaTe",
+      "categoria": "ionica",
+      "formula": "BaTe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaO",
+      "categoria": "ionica",
+      "formula": "CaO",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaS",
+      "categoria": "ionica",
+      "formula": "CaS",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaSe",
+      "categoria": "ionica",
+      "formula": "CaSe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaTe",
+      "categoria": "ionica",
+      "formula": "CaTe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CsBr",
+      "categoria": "ionica",
+      "formula": "CsBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CsCl",
+      "categoria": "ionica",
+      "formula": "CsCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CsF",
+      "categoria": "ionica",
+      "formula": "CsF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CsI",
+      "categoria": "ionica",
+      "formula": "CsI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-KBr",
+      "categoria": "ionica",
+      "formula": "KBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-KCl",
+      "categoria": "ionica",
+      "formula": "KCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-KF",
+      "categoria": "ionica",
+      "formula": "KF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-KI",
+      "categoria": "ionica",
+      "formula": "KI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-LiBr",
+      "categoria": "ionica",
+      "formula": "LiBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-LiCl",
+      "categoria": "ionica",
+      "formula": "LiCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-LiF",
+      "categoria": "ionica",
+      "formula": "LiF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-LiI",
+      "categoria": "ionica",
+      "formula": "LiI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgO",
+      "categoria": "ionica",
+      "formula": "MgO",
+      "cartas": 2,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "I-MgS",
+      "categoria": "ionica",
+      "formula": "MgS",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgSe",
+      "categoria": "ionica",
+      "formula": "MgSe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgTe",
+      "categoria": "ionica",
+      "formula": "MgTe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-NaBr",
+      "categoria": "ionica",
+      "formula": "NaBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-NaCl",
+      "categoria": "ionica",
+      "formula": "NaCl",
+      "cartas": 2,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "I-NaF",
+      "categoria": "ionica",
+      "formula": "NaF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-NaI",
+      "categoria": "ionica",
+      "formula": "NaI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-PbO",
+      "categoria": "ionica",
+      "formula": "PbO",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-PbS",
+      "categoria": "ionica",
+      "formula": "PbS",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-RbBr",
+      "categoria": "ionica",
+      "formula": "RbBr",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-RbCl",
+      "categoria": "ionica",
+      "formula": "RbCl",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-RbF",
+      "categoria": "ionica",
+      "formula": "RbF",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-RbI",
+      "categoria": "ionica",
+      "formula": "RbI",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SnO",
+      "categoria": "ionica",
+      "formula": "SnO",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SnS",
+      "categoria": "ionica",
+      "formula": "SnS",
+      "cartas": 2,
+      "estado_original": "revisao_especial",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrO",
+      "categoria": "ionica",
+      "formula": "SrO",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrS",
+      "categoria": "ionica",
+      "formula": "SrS",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrSe",
+      "categoria": "ionica",
+      "formula": "SrSe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrTe",
+      "categoria": "ionica",
+      "formula": "SrTe",
+      "cartas": 2,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaBr2",
+      "categoria": "ionica",
+      "formula": "BaBr2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaCl2",
+      "categoria": "ionica",
+      "formula": "BaCl2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaF2",
+      "categoria": "ionica",
+      "formula": "BaF2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-BaI2",
+      "categoria": "ionica",
+      "formula": "BaI2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaBr2",
+      "categoria": "ionica",
+      "formula": "CaBr2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaCl2",
+      "categoria": "ionica",
+      "formula": "CaCl2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaF2",
+      "categoria": "ionica",
+      "formula": "CaF2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-CaI2",
+      "categoria": "ionica",
+      "formula": "CaI2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Cs2O",
+      "categoria": "ionica",
+      "formula": "Cs2O",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Cs2S",
+      "categoria": "ionica",
+      "formula": "Cs2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Cs2Se",
+      "categoria": "ionica",
+      "formula": "Cs2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Cs2Te",
+      "categoria": "ionica",
+      "formula": "Cs2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-K2O",
+      "categoria": "ionica",
+      "formula": "K2O",
+      "cartas": 3,
+      "estado_original": "motor_experimental",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "experimental_existente"
+    },
+    {
+      "id": "I-K2S",
+      "categoria": "ionica",
+      "formula": "K2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-K2Se",
+      "categoria": "ionica",
+      "formula": "K2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-K2Te",
+      "categoria": "ionica",
+      "formula": "K2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Li2O",
+      "categoria": "ionica",
+      "formula": "Li2O",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Li2S",
+      "categoria": "ionica",
+      "formula": "Li2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Li2Se",
+      "categoria": "ionica",
+      "formula": "Li2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Li2Te",
+      "categoria": "ionica",
+      "formula": "Li2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgBr2",
+      "categoria": "ionica",
+      "formula": "MgBr2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgCl2",
+      "categoria": "ionica",
+      "formula": "MgCl2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgF2",
+      "categoria": "ionica",
+      "formula": "MgF2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-MgI2",
+      "categoria": "ionica",
+      "formula": "MgI2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Na2O",
+      "categoria": "ionica",
+      "formula": "Na2O",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Na2S",
+      "categoria": "ionica",
+      "formula": "Na2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Na2Se",
+      "categoria": "ionica",
+      "formula": "Na2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Na2Te",
+      "categoria": "ionica",
+      "formula": "Na2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Rb2O",
+      "categoria": "ionica",
+      "formula": "Rb2O",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Rb2S",
+      "categoria": "ionica",
+      "formula": "Rb2S",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Rb2Se",
+      "categoria": "ionica",
+      "formula": "Rb2Se",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Rb2Te",
+      "categoria": "ionica",
+      "formula": "Rb2Te",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrBr2",
+      "categoria": "ionica",
+      "formula": "SrBr2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrCl2",
+      "categoria": "ionica",
+      "formula": "SrCl2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrF2",
+      "categoria": "ionica",
+      "formula": "SrF2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-SrI2",
+      "categoria": "ionica",
+      "formula": "SrI2",
+      "cartas": 3,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-AlF3",
+      "categoria": "ionica",
+      "formula": "AlF3",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Li3N",
+      "categoria": "ionica",
+      "formula": "Li3N",
+      "cartas": 4,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Al2O3",
+      "categoria": "ionica",
+      "formula": "Al2O3",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Al2S3",
+      "categoria": "ionica",
+      "formula": "Al2S3",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Ca3N2",
+      "categoria": "ionica",
+      "formula": "Ca3N2",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    },
+    {
+      "id": "I-Mg3N2",
+      "categoria": "ionica",
+      "formula": "Mg3N2",
+      "cartas": 5,
+      "estado_original": "candidato",
+      "verificacoes": {
+        "neutralidade": true,
+        "cargas_permitidas": true,
+        "transferencia": true
+      },
+      "modelo_basico": "coerente",
+      "homologacao_final": false,
+      "motor": "nao_habilitado"
+    }
+  ]
+}
