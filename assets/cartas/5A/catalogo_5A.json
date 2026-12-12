@@ -1,0 +1,432 @@
+[
+  {
+    "id": "007-01",
+    "numero_atomico": 7,
+    "simbolo": "N",
+    "nome": "Nitrogênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "simples",
+    "verso": "simples-5A",
+    "familias_possiveis": [
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/007-N-1-direita.webp",
+    "camada": "camadas/007-N-1-direita.webp",
+    "arte_verso": "versos/simples-5A.webp"
+  },
+  {
+    "id": "015-01",
+    "numero_atomico": 15,
+    "simbolo": "P",
+    "nome": "Fósforo",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "simples",
+    "verso": "simples-5A",
+    "familias_possiveis": [
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/015-P-1-direita.webp",
+    "camada": "camadas/015-P-1-direita.webp",
+    "arte_verso": "versos/simples-5A.webp"
+  },
+  {
+    "id": "033-01",
+    "numero_atomico": 33,
+    "simbolo": "As",
+    "nome": "Arsênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "simples",
+    "verso": "simples-5A",
+    "familias_possiveis": [
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/033-As-1-direita.webp",
+    "camada": "camadas/033-As-1-direita.webp",
+    "arte_verso": "versos/simples-5A.webp"
+  },
+  {
+    "id": "051-01",
+    "numero_atomico": 51,
+    "simbolo": "Sb",
+    "nome": "Antimônio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "simples",
+    "verso": "simples-5A",
+    "familias_possiveis": [
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/051-Sb-1-direita.webp",
+    "camada": "camadas/051-Sb-1-direita.webp",
+    "arte_verso": "versos/simples-5A.webp"
+  },
+  {
+    "id": "083-01",
+    "numero_atomico": 83,
+    "simbolo": "Bi",
+    "nome": "Bismuto",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "simples",
+    "verso": "simples-5A",
+    "familias_possiveis": [
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/083-Bi-1-direita.webp",
+    "camada": "camadas/083-Bi-1-direita.webp",
+    "arte_verso": "versos/simples-5A.webp"
+  },
+  {
+    "id": "007-02",
+    "numero_atomico": 7,
+    "simbolo": "N",
+    "nome": "Nitrogênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-2A-5A",
+    "familias_possiveis": [
+      "2A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/007-N-2-direita.webp",
+    "camada": "camadas/007-N-2-direita.webp",
+    "arte_verso": "versos/duplo-2A-5A.webp"
+  },
+  {
+    "id": "015-02",
+    "numero_atomico": 15,
+    "simbolo": "P",
+    "nome": "Fósforo",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-3A-5A",
+    "familias_possiveis": [
+      "3A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/015-P-2-direita.webp",
+    "camada": "camadas/015-P-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-5A.webp"
+  },
+  {
+    "id": "033-02",
+    "numero_atomico": 33,
+    "simbolo": "As",
+    "nome": "Arsênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-3A-5A",
+    "familias_possiveis": [
+      "3A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/033-As-2-direita.webp",
+    "camada": "camadas/033-As-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-5A.webp"
+  },
+  {
+    "id": "051-02",
+    "numero_atomico": 51,
+    "simbolo": "Sb",
+    "nome": "Antimônio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-4A-5A",
+    "familias_possiveis": [
+      "4A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/051-Sb-2-direita.webp",
+    "camada": "camadas/051-Sb-2-direita.webp",
+    "arte_verso": "versos/duplo-4A-5A.webp"
+  },
+  {
+    "id": "083-02",
+    "numero_atomico": 83,
+    "simbolo": "Bi",
+    "nome": "Bismuto",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-4A-5A",
+    "familias_possiveis": [
+      "4A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/083-Bi-2-direita.webp",
+    "camada": "camadas/083-Bi-2-direita.webp",
+    "arte_verso": "versos/duplo-4A-5A.webp"
+  },
+  {
+    "id": "007-03",
+    "numero_atomico": 7,
+    "simbolo": "N",
+    "nome": "Nitrogênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "duplo",
+    "verso": "duplo-5A-6A",
+    "familias_possiveis": [
+      "5A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/007-N-2-direita.webp",
+    "camada": "camadas/007-N-2-direita.webp",
+    "arte_verso": "versos/duplo-5A-6A.webp"
+  },
+  {
+    "id": "007-04",
+    "numero_atomico": 7,
+    "simbolo": "N",
+    "nome": "Nitrogênio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 3,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/007-N-3-direita.webp",
+    "camada": "camadas/007-N-3-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "015-03",
+    "numero_atomico": 15,
+    "simbolo": "P",
+    "nome": "Fósforo",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/015-P-2-direita.webp",
+    "camada": "camadas/015-P-2-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "051-03",
+    "numero_atomico": 51,
+    "simbolo": "Sb",
+    "nome": "Antimônio",
+    "familia": "5A",
+    "grupo": 15,
+    "eletrons_valencia": 5,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/051-Sb-1-direita.webp",
+    "camada": "camadas/051-Sb-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]

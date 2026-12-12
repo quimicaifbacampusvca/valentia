@@ -1,0 +1,414 @@
+[
+  {
+    "id": "006-01",
+    "numero_atomico": 6,
+    "simbolo": "C",
+    "nome": "Carbono",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "simples",
+    "verso": "simples-4A",
+    "familias_possiveis": [
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/006-C-1-direita.webp",
+    "camada": "camadas/006-C-1-direita.webp",
+    "arte_verso": "versos/simples-4A.webp"
+  },
+  {
+    "id": "014-01",
+    "numero_atomico": 14,
+    "simbolo": "Si",
+    "nome": "Silício",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "simples",
+    "verso": "simples-4A",
+    "familias_possiveis": [
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/014-Si-1-direita.webp",
+    "camada": "camadas/014-Si-1-direita.webp",
+    "arte_verso": "versos/simples-4A.webp"
+  },
+  {
+    "id": "032-01",
+    "numero_atomico": 32,
+    "simbolo": "Ge",
+    "nome": "Germânio",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "simples",
+    "verso": "simples-4A",
+    "familias_possiveis": [
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/032-Ge-1-direita.webp",
+    "camada": "camadas/032-Ge-1-direita.webp",
+    "arte_verso": "versos/simples-4A.webp"
+  },
+  {
+    "id": "050-01",
+    "numero_atomico": 50,
+    "simbolo": "Sn",
+    "nome": "Estanho",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "simples",
+    "verso": "simples-4A",
+    "familias_possiveis": [
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/050-Sn-1-direita.webp",
+    "camada": "camadas/050-Sn-1-direita.webp",
+    "arte_verso": "versos/simples-4A.webp"
+  },
+  {
+    "id": "082-01",
+    "numero_atomico": 82,
+    "simbolo": "Pb",
+    "nome": "Chumbo",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "simples",
+    "verso": "simples-4A",
+    "familias_possiveis": [
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/082-Pb-1-direita.webp",
+    "camada": "camadas/082-Pb-1-direita.webp",
+    "arte_verso": "versos/simples-4A.webp"
+  },
+  {
+    "id": "006-02",
+    "numero_atomico": 6,
+    "simbolo": "C",
+    "nome": "Carbono",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-1A-4A",
+    "familias_possiveis": [
+      "1A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/006-C-2-direita.webp",
+    "camada": "camadas/006-C-2-direita.webp",
+    "arte_verso": "versos/duplo-1A-4A.webp"
+  },
+  {
+    "id": "014-02",
+    "numero_atomico": 14,
+    "simbolo": "Si",
+    "nome": "Silício",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-2A-4A",
+    "familias_possiveis": [
+      "2A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/014-Si-2-direita.webp",
+    "camada": "camadas/014-Si-2-direita.webp",
+    "arte_verso": "versos/duplo-2A-4A.webp"
+  },
+  {
+    "id": "032-02",
+    "numero_atomico": 32,
+    "simbolo": "Ge",
+    "nome": "Germânio",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-3A-4A",
+    "familias_possiveis": [
+      "3A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/032-Ge-2-direita.webp",
+    "camada": "camadas/032-Ge-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-4A.webp"
+  },
+  {
+    "id": "050-02",
+    "numero_atomico": 50,
+    "simbolo": "Sn",
+    "nome": "Estanho",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-3A-4A",
+    "familias_possiveis": [
+      "3A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/050-Sn-2-direita.webp",
+    "camada": "camadas/050-Sn-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-4A.webp"
+  },
+  {
+    "id": "006-03",
+    "numero_atomico": 6,
+    "simbolo": "C",
+    "nome": "Carbono",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-4A-5A",
+    "familias_possiveis": [
+      "4A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/006-C-2-direita.webp",
+    "camada": "camadas/006-C-2-direita.webp",
+    "arte_verso": "versos/duplo-4A-5A.webp"
+  },
+  {
+    "id": "082-02",
+    "numero_atomico": 82,
+    "simbolo": "Pb",
+    "nome": "Chumbo",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "duplo",
+    "verso": "duplo-4A-5A",
+    "familias_possiveis": [
+      "4A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/082-Pb-2-direita.webp",
+    "camada": "camadas/082-Pb-2-direita.webp",
+    "arte_verso": "versos/duplo-4A-5A.webp"
+  },
+  {
+    "id": "006-04",
+    "numero_atomico": 6,
+    "simbolo": "C",
+    "nome": "Carbono",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 3,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/006-C-3-direita.webp",
+    "camada": "camadas/006-C-3-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "014-03",
+    "numero_atomico": 14,
+    "simbolo": "Si",
+    "nome": "Silício",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/014-Si-2-direita.webp",
+    "camada": "camadas/014-Si-2-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "050-03",
+    "numero_atomico": 50,
+    "simbolo": "Sn",
+    "nome": "Estanho",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/050-Sn-1-direita.webp",
+    "camada": "camadas/050-Sn-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]

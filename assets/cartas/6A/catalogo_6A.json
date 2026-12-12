@@ -1,0 +1,444 @@
+[
+  {
+    "id": "008-01",
+    "numero_atomico": 8,
+    "simbolo": "O",
+    "nome": "Oxigênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "simples",
+    "verso": "simples-6A",
+    "familias_possiveis": [
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/008-O-1-direita.webp",
+    "camada": "camadas/008-O-1-direita.webp",
+    "arte_verso": "versos/simples-6A.webp"
+  },
+  {
+    "id": "016-01",
+    "numero_atomico": 16,
+    "simbolo": "S",
+    "nome": "Enxofre",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "simples",
+    "verso": "simples-6A",
+    "familias_possiveis": [
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/016-S-1-direita.webp",
+    "camada": "camadas/016-S-1-direita.webp",
+    "arte_verso": "versos/simples-6A.webp"
+  },
+  {
+    "id": "034-01",
+    "numero_atomico": 34,
+    "simbolo": "Se",
+    "nome": "Selênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "simples",
+    "verso": "simples-6A",
+    "familias_possiveis": [
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/034-Se-1-direita.webp",
+    "camada": "camadas/034-Se-1-direita.webp",
+    "arte_verso": "versos/simples-6A.webp"
+  },
+  {
+    "id": "052-01",
+    "numero_atomico": 52,
+    "simbolo": "Te",
+    "nome": "Telúrio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "simples",
+    "verso": "simples-6A",
+    "familias_possiveis": [
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/052-Te-1-direita.webp",
+    "camada": "camadas/052-Te-1-direita.webp",
+    "arte_verso": "versos/simples-6A.webp"
+  },
+  {
+    "id": "084-01",
+    "numero_atomico": 84,
+    "simbolo": "Po",
+    "nome": "Polônio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "simples",
+    "verso": "simples-6A",
+    "familias_possiveis": [
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "metalica"
+    ],
+    "frente": "frentes/084-Po-1-direita.webp",
+    "camada": "camadas/084-Po-1-direita.webp",
+    "arte_verso": "versos/simples-6A.webp"
+  },
+  {
+    "id": "008-02",
+    "numero_atomico": 8,
+    "simbolo": "O",
+    "nome": "Oxigênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-2A-6A",
+    "familias_possiveis": [
+      "2A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/008-O-2-direita.webp",
+    "camada": "camadas/008-O-2-direita.webp",
+    "arte_verso": "versos/duplo-2A-6A.webp"
+  },
+  {
+    "id": "016-02",
+    "numero_atomico": 16,
+    "simbolo": "S",
+    "nome": "Enxofre",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-3A-6A",
+    "familias_possiveis": [
+      "3A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/016-S-2-direita.webp",
+    "camada": "camadas/016-S-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-6A.webp"
+  },
+  {
+    "id": "034-02",
+    "numero_atomico": 34,
+    "simbolo": "Se",
+    "nome": "Selênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-3A-6A",
+    "familias_possiveis": [
+      "3A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/034-Se-2-direita.webp",
+    "camada": "camadas/034-Se-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-6A.webp"
+  },
+  {
+    "id": "052-02",
+    "numero_atomico": 52,
+    "simbolo": "Te",
+    "nome": "Telúrio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-5A-6A",
+    "familias_possiveis": [
+      "5A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/052-Te-2-direita.webp",
+    "camada": "camadas/052-Te-2-direita.webp",
+    "arte_verso": "versos/duplo-5A-6A.webp"
+  },
+  {
+    "id": "084-02",
+    "numero_atomico": 84,
+    "simbolo": "Po",
+    "nome": "Polônio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-5A-6A",
+    "familias_possiveis": [
+      "5A",
+      "6A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "metalica"
+    ],
+    "frente": "frentes/084-Po-2-direita.webp",
+    "camada": "camadas/084-Po-2-direita.webp",
+    "arte_verso": "versos/duplo-5A-6A.webp"
+  },
+  {
+    "id": "016-03",
+    "numero_atomico": 16,
+    "simbolo": "S",
+    "nome": "Enxofre",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "duplo",
+    "verso": "duplo-6A-7A",
+    "familias_possiveis": [
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/016-S-2-direita.webp",
+    "camada": "camadas/016-S-2-direita.webp",
+    "arte_verso": "versos/duplo-6A-7A.webp"
+  },
+  {
+    "id": "008-03",
+    "numero_atomico": 8,
+    "simbolo": "O",
+    "nome": "Oxigênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/008-O-2-direita.webp",
+    "camada": "camadas/008-O-2-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "034-03",
+    "numero_atomico": 34,
+    "simbolo": "Se",
+    "nome": "Selênio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/034-Se-1-direita.webp",
+    "camada": "camadas/034-Se-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "052-03",
+    "numero_atomico": 52,
+    "simbolo": "Te",
+    "nome": "Telúrio",
+    "familia": "6A",
+    "grupo": 16,
+    "eletrons_valencia": 6,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "direita",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 3,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/052-Te-3-direita.webp",
+    "camada": "camadas/052-Te-3-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]

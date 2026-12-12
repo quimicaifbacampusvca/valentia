@@ -1,0 +1,486 @@
+[
+  {
+    "id": "009-01",
+    "numero_atomico": 9,
+    "simbolo": "F",
+    "nome": "Flúor",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "simples",
+    "verso": "simples-7A",
+    "familias_possiveis": [
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/009-F-1-direita.webp",
+    "camada": "camadas/009-F-1-direita.webp",
+    "arte_verso": "versos/simples-7A.webp"
+  },
+  {
+    "id": "017-01",
+    "numero_atomico": 17,
+    "simbolo": "Cl",
+    "nome": "Cloro",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "simples",
+    "verso": "simples-7A",
+    "familias_possiveis": [
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/017-Cl-1-direita.webp",
+    "camada": "camadas/017-Cl-1-direita.webp",
+    "arte_verso": "versos/simples-7A.webp"
+  },
+  {
+    "id": "035-01",
+    "numero_atomico": 35,
+    "simbolo": "Br",
+    "nome": "Bromo",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "simples",
+    "verso": "simples-7A",
+    "familias_possiveis": [
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/035-Br-1-direita.webp",
+    "camada": "camadas/035-Br-1-direita.webp",
+    "arte_verso": "versos/simples-7A.webp"
+  },
+  {
+    "id": "053-01",
+    "numero_atomico": 53,
+    "simbolo": "I",
+    "nome": "Iodo",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "simples",
+    "verso": "simples-7A",
+    "familias_possiveis": [
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/053-I-1-direita.webp",
+    "camada": "camadas/053-I-1-direita.webp",
+    "arte_verso": "versos/simples-7A.webp"
+  },
+  {
+    "id": "085-01",
+    "numero_atomico": 85,
+    "simbolo": "At",
+    "nome": "Astato",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "simples",
+    "verso": "simples-7A",
+    "familias_possiveis": [
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/085-At-1-direita.webp",
+    "camada": "camadas/085-At-1-direita.webp",
+    "arte_verso": "versos/simples-7A.webp"
+  },
+  {
+    "id": "009-02",
+    "numero_atomico": 9,
+    "simbolo": "F",
+    "nome": "Flúor",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-1A-7A",
+    "familias_possiveis": [
+      "1A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/009-F-1-direita.webp",
+    "camada": "camadas/009-F-1-direita.webp",
+    "arte_verso": "versos/duplo-1A-7A.webp"
+  },
+  {
+    "id": "017-02",
+    "numero_atomico": 17,
+    "simbolo": "Cl",
+    "nome": "Cloro",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-1A-7A",
+    "familias_possiveis": [
+      "1A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/017-Cl-1-direita.webp",
+    "camada": "camadas/017-Cl-1-direita.webp",
+    "arte_verso": "versos/duplo-1A-7A.webp"
+  },
+  {
+    "id": "035-02",
+    "numero_atomico": 35,
+    "simbolo": "Br",
+    "nome": "Bromo",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-2A-7A",
+    "familias_possiveis": [
+      "2A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/035-Br-1-direita.webp",
+    "camada": "camadas/035-Br-1-direita.webp",
+    "arte_verso": "versos/duplo-2A-7A.webp"
+  },
+  {
+    "id": "053-02",
+    "numero_atomico": 53,
+    "simbolo": "I",
+    "nome": "Iodo",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-5A-7A",
+    "familias_possiveis": [
+      "5A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/053-I-1-direita.webp",
+    "camada": "camadas/053-I-1-direita.webp",
+    "arte_verso": "versos/duplo-5A-7A.webp"
+  },
+  {
+    "id": "085-02",
+    "numero_atomico": 85,
+    "simbolo": "At",
+    "nome": "Astato",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-6A-7A",
+    "familias_possiveis": [
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/085-At-1-direita.webp",
+    "camada": "camadas/085-At-1-direita.webp",
+    "arte_verso": "versos/duplo-6A-7A.webp"
+  },
+  {
+    "id": "017-03",
+    "numero_atomico": 17,
+    "simbolo": "Cl",
+    "nome": "Cloro",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "duplo",
+    "verso": "duplo-6A-7A",
+    "familias_possiveis": [
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/017-Cl-1-direita.webp",
+    "camada": "camadas/017-Cl-1-direita.webp",
+    "arte_verso": "versos/duplo-6A-7A.webp"
+  },
+  {
+    "id": "053-03",
+    "numero_atomico": 53,
+    "simbolo": "I",
+    "nome": "Iodo",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/053-I-1-direita.webp",
+    "camada": "camadas/053-I-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "017-04",
+    "numero_atomico": 17,
+    "simbolo": "Cl",
+    "nome": "Cloro",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/017-Cl-1-direita.webp",
+    "camada": "camadas/017-Cl-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "009-03",
+    "numero_atomico": 9,
+    "simbolo": "F",
+    "nome": "Flúor",
+    "familia": "7A",
+    "grupo": 17,
+    "eletrons_valencia": 7,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base",
+      "esquerda",
+      "topo",
+      "base",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 1,
+    "pares_livres_no_simbolo": 3,
+    "ordem_covalente_no_jogo": 1,
+    "abordagens": [
+      "ionica",
+      "covalente"
+    ],
+    "frente": "frentes/009-F-1-direita.webp",
+    "camada": "camadas/009-F-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]

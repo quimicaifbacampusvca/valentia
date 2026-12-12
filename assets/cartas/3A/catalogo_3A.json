@@ -1,0 +1,412 @@
+[
+  {
+    "id": "005-01",
+    "numero_atomico": 5,
+    "simbolo": "B",
+    "nome": "Boro",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "simples",
+    "verso": "simples-3A",
+    "familias_possiveis": [
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/005-B-1-direita.webp",
+    "camada": "camadas/005-B-1-direita.webp",
+    "arte_verso": "versos/simples-3A.webp"
+  },
+  {
+    "id": "013-01",
+    "numero_atomico": 13,
+    "simbolo": "Al",
+    "nome": "Alumínio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "simples",
+    "verso": "simples-3A",
+    "familias_possiveis": [
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/013-Al-1-direita.webp",
+    "camada": "camadas/013-Al-1-direita.webp",
+    "arte_verso": "versos/simples-3A.webp"
+  },
+  {
+    "id": "031-01",
+    "numero_atomico": 31,
+    "simbolo": "Ga",
+    "nome": "Gálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "simples",
+    "verso": "simples-3A",
+    "familias_possiveis": [
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/031-Ga-1-direita.webp",
+    "camada": "camadas/031-Ga-1-direita.webp",
+    "arte_verso": "versos/simples-3A.webp"
+  },
+  {
+    "id": "049-01",
+    "numero_atomico": 49,
+    "simbolo": "In",
+    "nome": "Índio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "simples",
+    "verso": "simples-3A",
+    "familias_possiveis": [
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/049-In-1-direita.webp",
+    "camada": "camadas/049-In-1-direita.webp",
+    "arte_verso": "versos/simples-3A.webp"
+  },
+  {
+    "id": "081-01",
+    "numero_atomico": 81,
+    "simbolo": "Tl",
+    "nome": "Tálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "simples",
+    "verso": "simples-3A",
+    "familias_possiveis": [
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/081-Tl-1-direita.webp",
+    "camada": "camadas/081-Tl-1-direita.webp",
+    "arte_verso": "versos/simples-3A.webp"
+  },
+  {
+    "id": "005-02",
+    "numero_atomico": 5,
+    "simbolo": "B",
+    "nome": "Boro",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-1A-3A",
+    "familias_possiveis": [
+      "1A",
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/005-B-2-direita.webp",
+    "camada": "camadas/005-B-2-direita.webp",
+    "arte_verso": "versos/duplo-1A-3A.webp"
+  },
+  {
+    "id": "013-02",
+    "numero_atomico": 13,
+    "simbolo": "Al",
+    "nome": "Alumínio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-2A-3A",
+    "familias_possiveis": [
+      "2A",
+      "3A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/013-Al-2-direita.webp",
+    "camada": "camadas/013-Al-2-direita.webp",
+    "arte_verso": "versos/duplo-2A-3A.webp"
+  },
+  {
+    "id": "031-02",
+    "numero_atomico": 31,
+    "simbolo": "Ga",
+    "nome": "Gálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-3A-4A",
+    "familias_possiveis": [
+      "3A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/031-Ga-2-direita.webp",
+    "camada": "camadas/031-Ga-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-4A.webp"
+  },
+  {
+    "id": "049-02",
+    "numero_atomico": 49,
+    "simbolo": "In",
+    "nome": "Índio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-3A-4A",
+    "familias_possiveis": [
+      "3A",
+      "4A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/049-In-2-direita.webp",
+    "camada": "camadas/049-In-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-4A.webp"
+  },
+  {
+    "id": "013-03",
+    "numero_atomico": 13,
+    "simbolo": "Al",
+    "nome": "Alumínio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-3A-5A",
+    "familias_possiveis": [
+      "3A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/013-Al-2-direita.webp",
+    "camada": "camadas/013-Al-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-5A.webp"
+  },
+  {
+    "id": "081-02",
+    "numero_atomico": 81,
+    "simbolo": "Tl",
+    "nome": "Tálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "duplo",
+    "verso": "duplo-3A-5A",
+    "familias_possiveis": [
+      "3A",
+      "5A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/081-Tl-2-direita.webp",
+    "camada": "camadas/081-Tl-2-direita.webp",
+    "arte_verso": "versos/duplo-3A-5A.webp"
+  },
+  {
+    "id": "005-03",
+    "numero_atomico": 5,
+    "simbolo": "B",
+    "nome": "Boro",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "direita"
+    ],
+    "eletrons_a_direita": 3,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/005-B-3-direita.webp",
+    "camada": "camadas/005-B-3-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "031-03",
+    "numero_atomico": 31,
+    "simbolo": "Ga",
+    "nome": "Gálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "topo"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/031-Ga-2-direita.webp",
+    "camada": "camadas/031-Ga-2-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "081-03",
+    "numero_atomico": 81,
+    "simbolo": "Tl",
+    "nome": "Tálio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "topo",
+      "base"
+    ],
+    "eletrons_a_direita": 1,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/081-Tl-1-direita.webp",
+    "camada": "camadas/081-Tl-1-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]
