@@ -1,4 +1,7 @@
+import {assertHorizontal} from './assert-horizontal.mjs';
 import { chromium } from 'playwright';
+import {change,project} from '../supabase/functions/valentia-room/room-model.js';
+import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const browser = await chromium.launch({ headless: true });
@@ -22,43 +25,9 @@ for (const [name, width, height] of [
   );
   await page.route('**/functions/v1/valentia-room', async (r) => {
     const b = r.request().postDataJSON();
-    if (b.action === 'create')
-      fixture = {
-        code: 'AB12345678',
-        revision: 0,
-        seat: 0,
-        host: true,
-        members: [b.payload.name, 'Jogador 2'],
-        state: null,
-      };
-    if (b.action === 'start')
-      fixture = {
-        ...fixture,
-        revision: 1,
-        state: {
-          active: 0,
-          phase: 'draw',
-          winner: null,
-          remaining: 98,
-          open: {
-            id: '011-01',
-            z: 11,
-            symbol: 'Na',
-            name: 'Sódio',
-            family: '1A',
-            color: '#D58C83',
-            valence: 1,
-          },
-          hint: { family: '6A', color: '#B29AC9', valence: 6 },
-          players: fixture.members.map((name) => ({
-            name,
-            hand: [],
-            scores: { metalica: 0, ionica: 0, covalente: 0 },
-            sets: [],
-          })),
-        },
-      };
-    await r.fulfill({ json: fixture ?? { error: 'Fixture indisponível' } });
+    if(b.action==='create')fixture={code:'AB12345678',revision:0,members:[{uid:'visual',name:b.payload.name},{uid:'other',name:'Jogador 2'}],state:null};
+    else if(b.action!=='read'){if(change(fixture,'visual',b.action,b.payload,deck,recipes))fixture.revision++;}
+    await r.fulfill({json:project(fixture,'visual')});
   });
   const capture = async (label) => {
     await page.evaluate(async () => {
@@ -102,19 +71,19 @@ for (const [name, width, height] of [
     await page.locator('.play-portals').waitFor();
     await capture('02b-jogar');
     await page.locator('.play-portal[href="local.html"]').click();
-    await page.locator('#count').waitFor();
-    await page.locator('#count').selectOption('4');
+    await page.locator('#mt-count').waitFor();
+    await page.locator('#mt-count').selectOption('4');
     await capture('03-preparacao-local');
-    await page.locator('#start').click();
-    await page.locator('#target').waitFor();
-    await page.locator('.match-workspace').waitFor();
+    await page.locator('[data-action=start]').click();
+    await page.locator('[data-action=begin]').click();
+    await page.locator('.mt-table').waitFor();
     await capture('04-arena-local');
     if (width <= 800) {
-      await page.locator('.match-player-drawer summary').click();
-      await capture('04b-jogadores');
+      await page.locator('.mt-player').first().click();
+      await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
-    await page.locator('#hidden').click();
-    await page.locator('#end').waitFor();
+    await page.locator('[data-action=give]').click();
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click();
     await capture('05-turno-local');
     await go('online.html');
     await page.locator('#create-mode').waitFor();
@@ -132,8 +101,7 @@ for (const [name, width, height] of [
     await page.locator('#begin').waitFor();
     await capture('09-lobby-fixture');
     await page.locator('#begin').click();
-    await page.locator('#target').waitFor();
-    await page.locator('.match-workspace').waitFor();
+    await page.locator('.mt-table').waitFor();
     await capture('10-arena-online-fixture');
     await go('baralho.html');
     await page.locator('.library-item').first().waitFor();
@@ -147,6 +115,166 @@ for (const [name, width, height] of [
     await capture('12b-proxima-carta');
     await go('regras.html');
     await capture('13-regras');
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('4');
+    await page.locator('[data-action=start]').click();
+    await capture('14-mesa-passagem');
+    await page.locator('[data-action=begin]').click();
+    assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
+    assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
+    await capture('15-mesa-experimental');
+    await page.locator('[data-action=give]').click();
+    if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
+    await capture('16-mesa-distribuicao');
+    await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
+    await page.locator('.mt-organizer').waitFor();
+    const side=await page.locator('.mt-organizer').boundingBox(),board=await page.locator('.mt-board-area').boundingBox();assert.ok(width>800?side.x>=board.x+board.width-2:side.y>=board.y+board.height-2);
+    await capture('17-mesa-consulta-superior');
+    await page.locator('[data-action=close]').click();
+    assert.equal(await page.locator('#mt-detail').count(),0);
+    // Baralho determinístico via RNG: cartas reais e ações do usuário, sem fixture de estado.
+    const {loadCatalog}=await import('../src/catalog-library.js');
+    const {makeDeck}=await import('../src/domain/mesa-teste.js');
+    const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
+    const unshuffled=makeDeck(cat,4,()=>0.999999);
+    const wanted=['001-02@1','006-01@1','001-02@2','001-02@3','001-02@4','011-02@1','017-01@1'];
+    const a=[...unshuffled], rng=[];
+    for(let i=a.length-1;i>0;i--){
+      const uid=wanted[a.length-1-i];
+      const j=uid?a.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0);rng.push((j+.25)/(i+1));[a[i],a[j]]=[a[j],a[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('4');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
+    await page.locator('[data-action=start]').click();
+    async function distribute(target,type){
+      await page.locator('#mt-target').selectOption(String(target));
+      await page.locator('[data-action=give]').click();
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+    }
+    await page.locator('[data-action=begin]').click();
+    await distribute(0,'covalente');await distribute(0,'covalente');
+    await page.locator('.mt-seat[data-seat="0"] .mt-stack:not(.mt-won)').click();
+    await page.locator('[data-action=geometry]').click();
+    await page.locator('.mt-suggested').waitFor();
+    assert.equal(await page.locator('.mt-bond').count(),1);
+    await capture('17a-mesa-montagem-parcial');
+    await page.locator('[data-action=close]').click();
+    await page.locator('[data-action=reveal]').click();
+    await page.locator('[data-action=begin]').click();
+    await distribute(0,'covalente');await distribute(0,'covalente');
+    await page.locator('[data-action=reveal]').click();
+    await page.locator('[data-action=begin]').click();
+    await distribute(2,'ionica');await distribute(0,'covalente');
+    await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
+    assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
+    assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
+    assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
+    await assertHorizontal(page,0,'covalente',5,{fresh:true});
+    await capture('18-mesa-conquista-horizontal');
+    await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
+    await page.locator('.mt-player-detail[open]').waitFor();
+    assert.equal(await page.locator('.mt-public-cards img').count(),5);
+    await capture('18a-mesa-cartas-adversario');
+    await page.locator('[data-action=close]').click();
+    await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card:disabled').count(),5);
+    assert.equal(await page.locator('.mt-bond').count(),4);
+    await capture('19-mesa-CH4-superior');
+    await page.locator('[data-action=close]').click();
+    const stableWin=await assertHorizontal(page,0,'covalente',5);
+    assert.equal(await stableWin.evaluate(el=>el.classList.contains('mt-new-win')),false,'Consulta não reanima conquista');
+    for(const count of [2,3,5,6]){
+      await go('mesa-teste.html');
+      await page.locator('#mt-count').selectOption(String(count));
+      await page.locator('[data-action=start]').click();
+      await page.locator('[data-action=begin]').click();
+      assert.equal(await page.locator('.mt-seat').count(),count);
+      const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
+      assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
+      await capture('20-mesa-'+count+'-jogadores');
+    }
+    // Seis assentos preenchidos por ações reais, com três categorias por pessoa.
+    const plan=Array.from({length:6},(_,i)=>[
+      {owner:i,type:'metalica',uid:'012-01@'+(i+1)},
+      {owner:i,type:'ionica',uid:'011-02@'+(i+1)},
+      {owner:i,type:'covalente',uid:'001-02@'+(i+1)}
+    ]).flat();
+    const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1].uid,x.uid]:[]);
+    const pile=makeDeck(cat,6,()=>.999999),rolls=[];
+    for(let i=pile.length-1;i>0;i--){
+      const uid=sequence[pile.length-1-i],j=uid?pile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0);rolls.push((j+.25)/(i+1));[pile[i],pile[j]]=[pile[j],pile[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('6');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rolls);
+    await page.locator('[data-action=start]').click();
+    for(let i=0;i<plan.length;i+=2){
+      await page.locator('[data-action=begin]').click();
+      await distribute(plan[i].owner,plan[i].type);
+      await distribute(plan[i+1].owner,plan[i+1].type);
+      if(i+2<plan.length)await page.locator('[data-action=reveal]').click();
+    }
+    assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
+    await capture('21-mesa-seis-preenchida');
+    await page.locator('.mt-seat[data-seat="5"] .mt-player').click();
+    assert.equal(await page.locator('.mt-public-cards img').count(),3);
+    await capture('22-mesa-seis-consulta');
+    await page.locator('[data-action=close]').click();
+    // Cinco cartas iônicas sem combinação, distribuídas por ações reais.
+    // Testar o leque antes da futura implementação da saturação.
+    const fanPlan=[
+      ['017-01@1',0],['017-02@1',0],
+      ['009-01@1',0],['035-01@1',0],
+      ['053-01@1',0],['017-03@1',1]
+    ];
+    const fanSequence=fanPlan.flatMap((x,i)=>i%2===0?[fanPlan[i+1][0],x[0]]:[]);
+    const fanPile=makeDeck(cat,2,()=>.999999),fanRng=[];
+    for(let i=fanPile.length-1;i>0;i--){
+      const uid=fanSequence[fanPile.length-1-i],j=uid?fanPile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0,'ID do leque: '+uid);fanRng.push((j+.25)/(i+1));[fanPile[i],fanPile[j]]=[fanPile[j],fanPile[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('2');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},fanRng);
+    await page.locator('[data-action=start]').click();
+    for(let i=0;i<fanPlan.length;i+=2){
+      await page.locator('[data-action=begin]').click();
+      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,5)))await distribute(owner,'ionica');
+      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();}
+    }
+    const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
+    assert.equal(await fan.locator('.mt-fan-card').count(),5);
+    const geometry=await fan.evaluate(el=>[...el.children].map(c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,z:Number(getComputedStyle(c).zIndex),uid:c.dataset.cardUid})));
+    for(let i=1;i<geometry.length;i++){
+      const a=geometry[i-1],b=geometry[i];
+      assert.ok(b.x>a.x&&b.y<a.y&&a.z>b.z,'Ordem de sobreposição incorreta');
+      assert.ok(Math.abs((b.x-a.x)/a.w-.52)<.08,'Faixa direita exposta');
+      assert.ok(Math.abs((a.y-b.y)/a.h-.17)<.05,'Faixa superior exposta');
+      assert.ok(Math.abs(a.w/a.h-9/16)<.08,'Carta vertical sem deformação');
+    }
+    assert.equal(new Set(geometry.map(c=>c.uid)).size,5);
+    await capture('23-mesa-leque-cinco-cartas');
+    await fan.click();
+    await page.locator('.mt-organizer').waitFor();
+    assert.equal(await page.locator('.mt-slot img').count(),5);
+    await page.locator('.mt-slot').first().click();
+    await page.locator('.mt-slot').nth(1).click();
+    assert.equal(await fan.locator('.mt-fan-card').first().getAttribute('data-card-uid'),geometry[1].uid);
+    await capture('24a-mesa-doca-reorganizada');
+    await page.locator('[data-action=geometry]').click();
+    await page.locator('#mt-detail[open]').waitFor();
+    assert.equal(await page.locator('.mt-detail-card').count(),5);
+    await capture('24-mesa-leque-consulta-integral');
+    await page.locator('[data-action=close]').click();
+    await distribute(1,'ionica');
+    await fan.click();
+    assert.equal(await page.locator('.mt-slot:not(:disabled)').count(),0,'Janela fechada antes da revelação');
+    await capture('25-mesa-doca-bloqueada');
+    await page.locator('[data-action=close]').click();
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });
