@@ -72,3 +72,12 @@ test('eventos públicos numerados registram entrega, alocação, realocação e 
  assert.equal(a.motions[2].legs[0].uid,c.uid);assert.equal(a.motions[2].legs[0].from.type,'ionica');assert.equal(a.motions[2].legs[0].to.type,'metalica');
  assert.deepEqual(Object.keys(b.hint),['backUrl']);assert.equal(b.deck,undefined);
 });
+
+test('primeiro lance: frente privada apenas ao jogador da vez, revelação pública após entrega e troca de rodada',()=>{
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const top=room.state.deck.at(-1),a=project(room,'a').state,b=project(room,'b').state;
+ assert.equal(a.privateCard.uid,top.uid);assert.equal(b.privateCard,undefined);assert.deepEqual(b.hint,{backUrl:top.backUrl});assert.equal(b.deck,undefined);
+ change(room,'a','arena-give',{target:1},[],[]);
+ for(const uid of ['a','b']){const v=project(room,uid).state;assert.equal(v.privateCard,undefined);assert.equal(v.motions[0].legs[0].uid,top.uid);assert.equal(v.motions[0].legs[0].to.owner,1);}
+});

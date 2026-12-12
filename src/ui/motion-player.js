@@ -1,6 +1,6 @@
 // Reproduz exclusivamente eventos confirmados. O mesmo evento tem coordenadas
 // locais a cada observador, sem trocar índices de dono ou executar jogadas.
-export function createMotionPlayer(root){
+export function createMotionPlayer(root,{onEvent=()=>{},onIdle=()=>{}}={}){
  let seen=0,queue=[],running=false,disposed=false,layer=null,generation=0;
  const point=endpoint=>{
   let el;
@@ -36,11 +36,12 @@ export function createMotionPlayer(root){
      return Promise.race([anim.finished.catch(()=>{}),new Promise(r=>setTimeout(r,duration+150))]).finally(()=>image.remove());
     });
     await Promise.all([new Promise(r=>setTimeout(r,duration)),...flights]);
-    banner.remove();if(run!==generation||disposed)break;root.dataset.motionPlayed=String(event.seq);delete root.dataset.motionPlaying;
+    banner.remove();if(run!==generation||disposed)break;root.dataset.motionPlayed=String(event.seq);delete root.dataset.motionPlaying;onEvent(event,state);
    }
-  }finally{running=false;if(layer&&!layer.childElementCount){layer.remove();layer=null;}if(queue.length&&!disposed&&run!==generation)void play();}
+  }finally{running=false;if(layer&&!layer.childElementCount){layer.remove();layer=null;}if(queue.length&&!disposed&&run!==generation)void play();else if(!queue.length&&!disposed)onIdle();}
  }
  return {
+  busy(){return running||queue.length>0;},
   capture(state){const result=new Map();if(!state)return result;for(const kind of ['hidden','open','discard']){const e={kind};const p=point(e);if(p)result.set(JSON.stringify(e),p);}for(let owner=0;owner<state.players.length;owner++){const e={kind:'recipient',owner};const p=point(e);if(p)result.set(JSON.stringify(e),p);for(const type of ['metalica','ionica','covalente'])for(let index=0;index<5;index++){const e={kind:'group',owner,type,index};const p=point(e);if(p)result.set(JSON.stringify(e),p);}}return result;},
   sync(state,anchors){if(!state)return;for(const event of state.motions??[])if(event.seq>seen)queue.push({event,state,anchors});seen=Math.max(seen,state.motionSeq??0);void play();},
   reset(seq=0){generation++;seen=seq;queue=[];delete root.dataset.motionPlaying;root.dataset.motionPlayed=String(seq);layer?.remove();layer=null;},

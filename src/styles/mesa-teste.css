@@ -272,3 +272,13 @@
 .mt-motion-card{position:absolute;top:0;left:0;width:clamp(32px,5vw,78px);aspect-ratio:9/16;object-fit:contain;filter:drop-shadow(0 4px 6px #38262688);will-change:transform}
 .mt-motion-label{position:absolute;left:50%;top:clamp(75px,13vh,120px);transform:translateX(-50%);max-width:90vw;padding:6px 12px;border-radius:16px;background:#663950f2;color:#fffaf3;font-size:clamp(.72rem,1.1vw,.95rem);text-align:center;box-shadow:0 2px 8px #392b3344}
 @media(max-width:800px){.mt-distribution-dialog[open]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:88dvh;border-radius:18px 18px 0 0}.mt-distribution-dialog .mt-distribution-layout{grid-template-columns:1fr}.mt-distribution-dialog .mt-pile-enlarged img{height:min(22dvh,150px)}.mt-recipient-grid{gap:5px}.mt-recipient{padding:6px}.mt-recipient[aria-pressed=true]{padding:5px}}
+
+/* Três lances, sem lista suspensa de destinatários. */
+.mt-toolbar strong{white-space:normal}.mt-toolbar{flex-wrap:wrap}
+.mt-review-dialog[open]{display:grid;gap:12px;width:min(94vw,720px);background:#fffaf3;border:1px solid #b9916f;border-radius:14px;color:#663950}
+.mt-review-dialog::backdrop{background:#392b33a8}
+.mt-review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px}
+.mt-review-copy{display:grid;gap:12px;min-width:0}.mt-review-copy h3,.mt-review-copy p{margin:0;overflow-wrap:anywhere}
+.mt-review-copy button{min-height:44px}
+.mt-distribute{min-height:44px}.mt-piles{gap:10px}
+@media(max-width:800px){.mt-toolbar strong{flex-basis:100%;text-align:center}.mt-toolbar [role=status]{flex:1;text-align:left}.mt-piles{gap:5px}.mt-pile small{font-size:.52rem;white-space:normal}.mt-review-dialog[open]{max-height:94dvh}.mt-review-layout{grid-template-columns:1fr}.mt-review-dialog .mt-pile-enlarged img{height:min(50dvh,390px)}.mt-review-copy{gap:7px;text-align:center}.mt-distribute{width:min(100%,320px)}}
