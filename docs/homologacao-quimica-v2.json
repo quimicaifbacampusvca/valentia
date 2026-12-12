@@ -3778,7 +3778,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-F2",
@@ -3943,7 +3948,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-O2",
@@ -3973,7 +3983,16 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "aprovada",
+        "ordens_ligacoes": [
+          1,
+          1
+        ],
+        "condicao": "Be central, duas ligações simples; exceção ao octeto."
+      }
     },
     {
       "id": "C-Cl2O",
@@ -4108,7 +4127,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-NO2",
@@ -4123,7 +4147,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-O3",
@@ -4138,7 +4167,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-OF2",
@@ -4183,7 +4217,16 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "aprovada",
+        "ordens_ligacoes": [
+          2,
+          2
+        ],
+        "condicao": "S central, uma ligação dupla com cada O; não aceitar alternativa simples/dupla."
+      }
     },
     {
       "id": "C-AsH3",
@@ -4213,7 +4256,17 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "aprovada",
+        "ordens_ligacoes": [
+          1,
+          1,
+          1
+        ],
+        "condicao": "B central, três ligações simples; exceção ao octeto."
+      }
     },
     {
       "id": "C-BF3",
@@ -4228,7 +4281,17 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "aprovada",
+        "ordens_ligacoes": [
+          1,
+          1,
+          1
+        ],
+        "condicao": "B central, três ligações simples; exceção ao octeto."
+      }
     },
     {
       "id": "C-BrF3",
@@ -4288,7 +4351,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-H2O2",
@@ -4573,7 +4641,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-SiCl4",
@@ -5865,5 +5938,10 @@
       "homologacao_final": false,
       "motor": "nao_habilitado"
     }
-  ]
+  ],
+  "resumo_decisoes_mantenedor": {
+    "aprovada": 4,
+    "descartada": 7,
+    "pendente": 1
+  }
 }
