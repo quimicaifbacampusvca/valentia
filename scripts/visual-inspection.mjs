@@ -28,14 +28,15 @@ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844],['comp
  try{
   await go('index.html');await capture('01-inicio');
   await page.locator('.nav-menu summary').click();await capture('02-menu');
-  await go('local.html');await page.locator('#count').waitFor();await page.locator('#count').selectOption('4');await capture('03-preparacao-local');
-  await page.locator('#start').click();await page.locator('#target').waitFor();await capture('04-arena-local');
+  await page.locator('.nav-menu summary').click();await page.locator('.lobby-play').click();await page.locator('.play-portals').waitFor();await capture('02b-jogar');
+  await page.locator('.play-portal[href="local.html"]').click();await page.locator('#count').waitFor();await page.locator('#count').selectOption('4');await capture('03-preparacao-local');
+  await page.locator('#start').click();await page.locator('#target').waitFor();await page.locator('.match-workspace').waitFor();await capture('04-arena-local');
   await page.locator('#hidden').click();await page.locator('#end').waitFor();await capture('05-turno-local');
   await go('online.html');await page.locator('#create-mode').waitFor();await capture('06-criar-sala');
   await page.locator('#join-mode').click();await capture('07-entrar-sala');
   await go('online.html#sala=AB12345678');await page.reload();await page.locator('#code').waitFor();assert.equal(await page.locator('#code').inputValue(),'AB12345678');await capture('08-convite');
   await page.locator('#create-mode').click();await page.locator('#name').fill('Jogador 1');await page.locator('#entry-submit').click();await page.locator('#begin').waitFor();await capture('09-lobby-fixture');
-  await page.locator('#begin').click();await page.locator('#target').waitFor();await capture('10-arena-online-fixture');
+  await page.locator('#begin').click();await page.locator('#target').waitFor();await page.locator('.match-workspace').waitFor();await capture('10-arena-online-fixture');
   await go('baralho.html');await page.locator('.library-item').first().waitFor();await page.locator('#family').selectOption('1A');await capture('11-biblioteca');
   await page.locator('.library-item').first().click();await page.locator('#inspect[open]').waitFor();await capture('12-carta-ampliada');
   await go('regras.html');await capture('13-regras');
