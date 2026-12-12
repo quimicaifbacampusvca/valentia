@@ -5,3 +5,6 @@ Sem Atlas, guardiões, mapas, inventário, dados ou Libras. Tutorial guiado e ar
 
 ## Revisão de paridade visual
 Adaptados a partir de home-lobby-v4, play-modes-v2, library-workspace e organização arena-workspace-grid do Raízes: identidade e leque à esquerda, Jogar dominante à direita, atalho de regras; portal de modalidades; biblioteca com filtros laterais; preparação em duas áreas; mesa em destaque e ações/jogadores em coluna lateral, com reflow no mobile. Sem mapa, dados ou guardiões. Marca e ativos existentes preservados. A arena usa o catálogo de teste e não deve ser confundida com a integração definitiva das cartas. Testes de captura ampliados para 14 estados em quatro resoluções (56). Inspeção estética ainda necessária.
+
+## Isolamento de infraestrutura
+Valentia usa exclusivamente lqbhqnuegcsiozribmvk. URL e chave pública conferidas contra o projeto real em 12/12/2026. Runtime bloqueia configuração de outro endpoint e chaves não publicáveis; CI verifica referências Supabase nos arquivos executáveis. Não houve alteração nos bancos ou nas Edge Functions. O guard verifica formato da chave, não sua titularidade; a titularidade da chave vigente foi conferida separadamente.
