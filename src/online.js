@@ -80,7 +80,7 @@ function status() {
   if (e) e.textContent = notice;
 }
 function entry() {
-  arena?.dispose();arena=null;document.body.classList.remove('mesa-body');
+  arena?.dispose();arena=null;document.body.classList.remove('mesa-body');delete root.dataset.roomRevision;delete root.dataset.roomPhase;delete root.dataset.roomTurn;delete root.dataset.roomActive;
   const invitation = roomCodeFrom(location.hash) || roomCodeFrom(location.search);
   let mode = invitation ? 'join' : 'create';
   root.innerHTML =
@@ -130,50 +130,48 @@ function entry() {
   status();
 }
 async function act(action, payload = {}, code = room?.code) {
-  // Não perder um clique enquanto a leitura periódica estiver em andamento.
+  // A revisão pertence à interface em que o usuário clicou. Não repetir
+  // automaticamente uma compra/movimento contra um estado diferente.
+  const expected=room?.revision;
   for(let i=0;busy&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,50));
   if(busy){notice='Sincronização em curso. Tente novamente.';status();return false;}
-  busy = true;
-  try {
-    const next = await rpc(action, code, payload, room?.revision);
-    room = next;
-    sessionStorage.setItem('valentia.room', room.code);
-    selection.clear();
-    notice = '';
-    render();return true;
-  } catch (e) {
-    notice = e.message;
-    status();return false;
-  } finally {
-    busy = false;
-  }
-}
-async function poll() {
-  if (!room || busy || document.hidden || room.state?.phase === 'finished') return;
-  busy = true;
-  try {
-    const next = await rpc('read', room.code);
-    if (next.revision > room.revision) {
-      room = next;
-      selection.clear();
-      render();
-    } else if (notice) {
-      notice = '';
-      status();
+  busy=true;
+  try{
+    const mutating=action!=='read'&&action!=='create'&&action!=='join';
+    if(mutating&&room?.revision!==expected){
+      notice='A partida mudou. Confira a mesa e repita a jogada.';status();return false;
     }
-  } catch (e) {
-    notice = 'Conexão interrompida: ' + e.message;
-    status();
-  } finally {
-    busy = false;
-  }
+    const next=await rpc(action,code,payload,expected);
+    room=next;sessionStorage.setItem('valentia.room',room.code);
+    selection.clear();notice='';render();return true;
+  }catch(e){
+    if(e.status===409&&room?.code){
+      try{const next=await rpc('read',room.code);if(next.revision>=room.revision){room=next;selection.clear();render();}}catch{}
+      notice='Jogada simultânea: mesa sincronizada quando disponível. Confira e tente novamente.';
+    }else notice=e.message;
+    status();return false;
+  }finally{busy=false;}
+}
+async function poll(){
+  if(!room||busy||document.hidden||room.state?.phase==='finished')return;
+  busy=true;
+  try{
+    const next=await rpc('read',room.code);
+    if(next.revision>room.revision){room=next;selection.clear();render();}
+    if(notice.startsWith('Conexão interrompida:')){notice='';status();}
+  }catch(e){notice='Conexão interrompida: '+e.message;status();}
+  finally{busy=false;}
 }
 function render() {
+  root.dataset.roomRevision=String(room.revision);
+  root.dataset.roomPhase=room.state?.phase??'lobby';
+  root.dataset.roomTurn=String(room.state?.turn??0);
+  root.dataset.roomActive=String(room.state?.active??-1);
   const s = room.state,
     mine = s?.active === room.seat,
     playing = s && s.phase !== 'finished';
   if(s?.protocol==='arena-v2'){
-    if(arena){arena.update(s);return;}
+    if(arena){arena.update(s);status();return;}
     root.innerHTML='<div class="row"><strong>Sala '+esc(room.code)+'</strong><button id="exit">Sair</button><span id="notice" role="status"></span></div><div id="mesa"></div>';
     document.body.classList.add('mesa-body');
     root.querySelector('#exit').onclick=()=>{if(busy)return;room=null;sessionStorage.removeItem('valentia.room');entry();};
@@ -234,4 +232,6 @@ if (configured) {
   const code = sessionStorage.getItem('valentia.room');
   if (code && !roomCodeFrom(location.hash) && !roomCodeFrom(location.search)) act('read', {}, code);
   timer = setInterval(poll, 2000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+  window.addEventListener('focus',poll);
 }

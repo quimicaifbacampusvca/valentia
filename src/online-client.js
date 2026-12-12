@@ -17,10 +17,11 @@ async function request(path, body, token) {
     body: JSON.stringify(body),
   });
   const data = await r.json();
-  if (!r.ok)
-    throw Error(
-      data.error_description || data.msg || data.message || data.error || 'Falha de conexão',
-    );
+  if (!r.ok) {
+    const error=Error(data.error_description || data.msg || data.message || data.error || 'Falha de conexão');
+    error.status=r.status;
+    throw error;
+  }
   return data;
 }
 export const configured = isValentiaConfig(config);

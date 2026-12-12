@@ -20,3 +20,16 @@ test('arena online: distribuição, dono fora do turno, sigilo e autorização',
  assert.equal(s.players[1].zones.metalica[0].uid,c.uid);
  const view=project(room,'b');assert.equal(view.state.deck,undefined);assert.deepEqual(Object.keys(view.state.hint),['backUrl']);assert.equal(view.state.protocol,'arena-v2');
 });
+
+test('realocação fora do turno durante reveal não altera fase ou vez; dono da vez pode revelar',()=>{
+ const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state;s.active=1;s.turn=2;s.phase='reveal';s.open=null;
+ const idx=s.deck.findIndex(c=>c.id==='012-01');const [c]=s.deck.splice(idx,1);s.players[0].zones.ionica.push(c);
+ change(room,'a','arena-move',{from:'ionica',uid:c.uid,to:'metalica',position:0},[],[]);
+ assert.equal(s.active,1);assert.equal(s.phase,'reveal');assert.equal(s.turn,2);
+ assert.throws(()=>change(room,'a','arena-reveal',{},[],[]));
+ change(room,'b','arena-reveal',{},[],[]);
+ assert.equal(s.active,0);assert.equal(s.phase,'hidden');assert.equal(s.turn,3);
+ assert.equal(project(room,'a').state.turn,project(room,'b').state.turn);
+});

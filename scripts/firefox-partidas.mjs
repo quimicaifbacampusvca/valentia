@@ -111,6 +111,7 @@ async function online(){
  const a=await open('online-servidor-teste-anfitriao',{width:1200,height:800});
  const b=await open('online-servidor-teste-convidado',{width:390,height:844});
  let room=null;
+ const trace=[];
  const plan=[
   ['003-01@1',0,'metalica'],['012-01@1',0,'metalica'],
   ['020-01@1',0,'metalica'],['013-01@1',0,'metalica'],
@@ -124,6 +125,7 @@ async function online(){
   await rec.page.route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));
   await rec.page.route('**/functions/v1/valentia-room',async r=>{
    const {action,payload,revision}=r.request().postDataJSON();
+   if(action!=='read')trace.push({uid,action,revision,serverRevision:room?.revision,phase:room?.state?.phase,turn:room?.state?.turn});
    try{
     if(action==='create'){room={code:'FF12345678',revision:0,members:[{uid,name:payload.name}],state:null};}
     else if(action!=='read'){
@@ -136,37 +138,53 @@ async function online(){
    }catch(e){await r.fulfill({status:400,json:{error:e.message}});}
   });
  }
- async function until(fn){for(let i=0;i<80;i++){if(fn())return;await pause(a.page,100);}throw Error('Estado do servidor não avançou: '+room?.state?.phase);}
+ async function sync(rec){
+  await rec.page.bringToFront();
+  const revision=room.revision,phase=room.state?.phase??'lobby';
+  await rec.page.locator('#app[data-room-revision="'+revision+'"][data-room-phase="'+phase+'"]').waitFor({timeout:20000});
+ }
+ async function clickAction(rec,action,selector){
+  await sync(rec);
+  const rev=room.revision,turn=room.state?.turn;
+  const response=rec.page.waitForResponse(r=>r.url().includes('/functions/v1/valentia-room')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===action,{timeout:15000});
+  await rec.page.locator(selector).click();
+  const res=await response,body=await res.json();
+  assert.equal(res.status(),200,action+' HTTP '+res.status()+': '+JSON.stringify(body));
+  assert.equal(body.revision,rev+1,action+' deve avançar exatamente uma revisão');
+  await rec.page.locator('#app[data-room-revision="'+body.revision+'"]').waitFor({timeout:15000});
+  assert.equal(room.revision,body.revision);
+  if(action==='arena-reveal'){assert.equal(room.state.phase,'hidden');assert.equal(room.state.turn,turn+1);}
+  console.log(action+' confirmado: revisão '+body.revision+' · turno '+room.state?.turn+' · fase '+room.state?.phase);
+ }
  try{
   await routes(a,'test-a');await routes(b,'test-b');
   await a.page.goto(base+'online.html');await a.page.locator('#name').fill('Anfitrião');await a.page.locator('#entry-submit').click();
   await a.page.locator('#begin').waitFor();
   await b.page.goto(base+'online.html#sala=FF12345678');await b.page.locator('#name').fill('Convidado');await b.page.locator('#entry-submit').click();
   await b.page.getByText('Aguardando o anfitrião.').waitFor();
-  await a.page.bringToFront();await a.page.locator('#begin').click();
+  await sync(a);await clickAction(a,'start','#begin');
   await a.page.locator('.mt-table').waitFor();
   for(let i=0;i<plan.length;i+=2){
    const actor=i%4===0?a:b;
    for(const [uid,owner,type] of plan.slice(i,i+2)){
-    await actor.page.bringToFront();await actor.page.locator('[data-action=give]').waitFor({timeout:15000});
+    await sync(actor);
     await actor.page.locator('#mt-target').selectOption(String(owner));
-    const rev=room.revision;await actor.page.locator('[data-action=give]').click();await until(()=>room.revision>rev);
+    await clickAction(actor,'arena-give','[data-action=give]');
     if(room.state.phase==='recipient'){
      const receiver=owner===0?a:b;
-     await receiver.page.bringToFront();await receiver.page.locator('[data-action=place][data-type="'+type+'"]').click({timeout:15000});
-     await until(()=>room.state.phase!=='recipient');
+     await clickAction(receiver,'arena-place','[data-action=place][data-type="'+type+'"]');
     }
     await pause(actor.page,650);
    }
-   if(i===2){await a.page.bringToFront();await a.page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();await organize(a.page);}
-   if(i+2<plan.length){await actor.page.bringToFront();await actor.page.locator('[data-action=reveal]').click({timeout:15000});await until(()=>room.state.phase==='hidden');}
+   if(i===2){await sync(a);await a.page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações fora do turno');await sync(actor);}
+   if(i+2<plan.length){await clickAction(actor,'arena-reveal','[data-action=reveal]');await sync(actor===a?b:a);}
   }
   await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
   for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(a.page,0,type,count);
   await victory(a,9,/Anfitrião venceu/);
   await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(b.page,0,type,count);await victory(b,9,/Anfitrião venceu/);
   assert.equal(room.state.winner,0);
- }finally{await Promise.all([close(a),close(b)]);}
+ }finally{await fs.writeFile(out+'/online-trace.json',JSON.stringify(trace,null,2));await Promise.all([close(a),close(b)]);}
 }
 // Live smoke separado: navegador real, sem interceptação HTTP, não força vitória.
 async function live(){

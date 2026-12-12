@@ -125,7 +125,9 @@ const handleClick=async e=>{
       if(online){
         // Atualização autoritativa renderiza uma única vez, sem interromper a animação de conquista.
         const previous=selected;selected=null;inspected.type=type;destination=type;
-        if(!await send('arena-move',payload)){selected=previous;render();}
+        if(!await send('arena-move',payload)){
+          selected=state.players[owner]?.zones[previous.type]?.some(c=>c.uid===previous.uid)?previous:null;render();
+        }
         return;
       }
       move(state,owner,payload.from,payload.uid,type,payload.swapUid,index);
