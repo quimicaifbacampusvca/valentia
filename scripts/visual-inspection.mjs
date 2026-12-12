@@ -15,6 +15,11 @@ for (const [name, width, height] of [
   ['mobile', 390, 844],
   ['compacto', 320, 568],
   ['tablet', 768, 1024],
+  ['mobile-horizontal', 844, 390],
+  ['mobile-360',360,640],
+  ['mobile-412',412,915],
+  ['notebook',1366,768],
+  ['desktop-fullhd',1920,1080],
 ]) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   const page = await context.newPage();
@@ -210,7 +215,8 @@ for (const [name, width, height] of [
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       assert.equal(await page.locator('.mt-seat').count(),count);
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
-      assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
+      assert.ok(width<=800&&height>width?ratio>=.69&&ratio<=.75:ratio>=1.2&&ratio<=2.0,'Proporção da mesa: '+ratio);
+      assert.ok(await page.locator('.mt-surface').evaluate(el=>getComputedStyle(el).borderTopLeftRadius==='50%'),'Mesa oval');
       await capture('20-mesa-'+count+'-jogadores');
     }
     // Seis assentos preenchidos por ações reais, com três categorias por pessoa.

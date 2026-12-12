@@ -1,14 +1,14 @@
 name: Inspeção visual Valentia
 on:
   push:
-    branches: [feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial, feat/lewis-variantes, feat/mesa-jogabilidade, feat/preparacao-valentia, fix/perspectiva-online]
+    branches: [feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial, feat/lewis-variantes, feat/mesa-jogabilidade, feat/preparacao-valentia, fix/perspectiva-online, feat/arena-oval-adaptativa]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   screenshots:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

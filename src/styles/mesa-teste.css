@@ -293,3 +293,67 @@
 /* A mesa é apresentada na ordem dos eventos confirmados, sem duplicar a arte em voo. */
 .mt-in-flight{visibility:hidden!important}.mt-allocation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mt-allocation-option{min-width:0;display:grid;gap:5px;align-content:center;min-height:56px;padding:6px 3px;overflow-wrap:anywhere;background:#fff4e3;color:#663950}.mt-allocation-option small{font-size:.66rem}.mt-allocation-option:disabled{opacity:.48}.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{height:min(49dvh,360px);width:auto;max-width:100%;object-fit:contain}.mt-review-dialog[open]{width:min(94vw,850px)}
 @media(max-width:800px){.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{height:min(40dvh,310px)}.mt-dock-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.mt-dock-cards img{width:100%}.mt-allocation-option strong{font-size:.72rem}.mt-review-dialog[open]{max-height:94dvh}}
+
+/* Arena oval adaptativa: sobreposição de regras anterior preserva os componentes
+ * de consulta e animação. Não há alteração nas imagens oficiais. */
+.mt-table{width:min(100%,calc(max(400px,100dvh - 155px)*1.95));aspect-ratio:1.95}
+.mt-plane{width:96%;height:94%;transform:translate(-50%,-50%) perspective(170cqw) rotateX(24deg)}
+.mt-surface,.mt-surface::after{border-radius:50%}
+.mt-table .mt-seat{left:var(--oval-x);top:var(--oval-y);--seat-angle:var(--oval-angle);width:24%;flex-direction:column;gap:3px;--card-w:clamp(18px,3.5cqw,45px)}
+.mt-table .mt-seat .mt-mat{width:100%;max-width:none}
+.mt-table .mt-seat .mt-player{position:relative;inset:auto;order:2;min-width:0;max-width:100%}
+.mt-table .mt-seat.mt-top .mt-player,.mt-table .mt-seat.mt-top-left .mt-player,.mt-table .mt-seat.mt-top-right .mt-player{order:-1}
+.mt-table .mt-seat.mt-bottom{width:40%;--card-w:clamp(30px,5cqw,60px)}
+.mt-table[data-players="2"] .mt-seat.mt-top{width:40%;--card-w:clamp(26px,4.5cqw,55px)}
+.mt-table[data-players="6"] .mt-seat:not(.mt-bottom){width:20%}
+.mt-table .mt-center{width:27%;top:49%}
+.mt-player-stats{display:flex;align-items:center;gap:3px}
+.mt-mini-wins{display:inline-flex;gap:3px}
+.mt-mini-win{display:inline-grid;place-items:center;width:13px;height:13px;border:1px solid #94775e;border-radius:50%;font-size:8px;line-height:1;opacity:.75}
+.mt-mini-won{background:#9d7943;color:#fff;border-color:#9d7943;opacity:1}
+.mt-table .mt-active .mt-player{box-shadow:0 0 0 1px #ad854f;background:#fff8e9ed;color:#4b3433;border-color:#8d9f72}
+.mt-table .mt-active .mt-avatar{background:#496447;color:#fff}
+.mt-table .mt-seat[data-recipient=true] .mt-player{box-shadow:0 0 0 2px #c6954e}
+.mt-table .mt-seat[data-recipient=true] .mt-player::after{content:none}
+.mt-table .mt-seat[data-eligible=true] .mt-player,.mt-table .mt-seat[data-reallocation=true] .mt-player{outline-width:1px;outline-offset:1px}
+.mt-card-zoom[open]{width:min(92vw,520px);max-height:94dvh;overflow:auto;background:#fffaf3}
+.mt-zoom-art{display:grid;place-items:center;padding:8px}
+.mt-zoom-art img{width:auto;max-width:100%;height:min(75dvh,700px);object-fit:contain}
+.mt-detail-card:focus-visible{outline:2px solid #663950}
+.mt-motion-label{font-size:.74rem;box-shadow:none;padding:4px 8px;background:#663950db;pointer-events:none}
+@media(max-width:800px){
+ .mt-table,.mt-workspace-open .mt-table{width:min(100%,680px);aspect-ratio:1.25}
+ .mt-plane{width:96%;height:94%;transform:translate(-50%,-50%) perspective(230cqw) rotateX(12deg)}
+ .mt-table .mt-seat{--card-w:clamp(13px,4.2cqw,32px);gap:2px}
+ .mt-table .mt-seat.mt-bottom{width:56%;--card-w:clamp(20px,6.3cqw,43px)}
+ .mt-table .mt-center{width:33%}
+ .mt-table .mt-player{padding:2px 4px;min-height:26px;border-radius:9px;box-shadow:none}
+ .mt-player-name{font-size:.65rem}
+ .mt-stat-total{display:none}
+ .mt-mini-win{width:10px;height:10px;font-size:6px}
+ .mt-toolbar{gap:4px}
+ .mt-toolbar strong{flex-basis:auto;font-size:.7rem;text-align:left}
+ .mt-toolbar [role=status]{flex-basis:100%;font-size:.67rem}
+ .mt-turn-owner{border:0;background:none;padding:2px}
+ .mt-dock{padding:3px 5px;gap:3px}
+ .mt-dock:not(.mt-dock-expanded) .mt-dock-groups,.mt-dock:not(.mt-dock-expanded)>small{display:none}
+ .mt-dock-head button{min-width:44px;min-height:44px;font-size:1rem}
+ .mt-organizer{position:relative;scroll-margin-bottom:12px}
+ .mt-review-copy h3{font-size:1rem}
+ .mt-review-copy p{font-size:.8rem}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .mt-table,.mt-workspace-open .mt-table{width:min(100%,calc(max(320px,100dvh - 200px)*.72),520px);aspect-ratio:.72}
+ .mt-plane{height:96%;width:98%;transform:translate(-50%,-50%) perspective(300cqw) rotateX(8deg)}
+ .mt-table .mt-seat{left:var(--portrait-x);top:var(--portrait-y);--seat-angle:var(--portrait-angle);width:29%;--card-w:clamp(13px,4.6cqw,30px)}
+ .mt-table[data-players="6"] .mt-seat:not(.mt-bottom){width:27%}
+ .mt-table .mt-seat.mt-bottom{width:68%;--card-w:clamp(23px,7.5cqw,42px)}
+ .mt-table[data-players="2"] .mt-seat.mt-top{width:55%;--card-w:clamp(19px,6cqw,38px)}
+ .mt-table .mt-center{width:41%;top:49%}
+ .mt-pile-button{max-height:100px}
+ .mt-table .mt-player{max-width:100%;padding:2px 3px}
+ .mt-table .mt-player-name{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:500px){
+ .mt-table,.mt-workspace-open .mt-table{width:min(100%,calc(max(245px,100dvh - 112px)*1.95));aspect-ratio:1.95}
+}

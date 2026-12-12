@@ -104,3 +104,25 @@ export function viewerSeats(count,viewer=0){
  if(!Number.isInteger(viewer)||viewer<0||viewer>=count)throw Error('Assento inválido.');
  return positions.map((position,offset)=>({position,owner:(viewer+offset)%count}));
 }
+
+/* Coordenadas normalizadas por quantidade de assentos. A posição do dono
+ * é relativa ao observador, nunca ao turno online. Ângulos no plano da mesa. */
+const ovalLayouts={
+  2:{bottom:[50,82,0],top:[50,18,180]},
+  3:{bottom:[50,82,0],left:[25,26,135],right:[75,26,-135]},
+  4:{bottom:[50,82,0],left:[15,50,90],top:[50,18,180],right:[85,50,-90]},
+  5:{bottom:[50,82,0],left:[15,61,65],'top-left':[25,23,140],'top-right':[75,23,-140],right:[85,61,-65]},
+  6:{bottom:[50,82,0],left:[14,61,65],'top-left':[25,25,140],top:[50,13,180],'top-right':[75,25,-140],right:[86,61,-65]},
+};
+const portraitLayouts={
+  2:{bottom:[50,85,0],top:[50,15,180]},
+  3:{bottom:[50,85,0],left:[24,27,140],right:[76,27,-140]},
+  4:{bottom:[50,85,0],left:[19,50,90],top:[50,15,180],right:[81,50,-90]},
+  5:{bottom:[50,85,0],left:[22,65,55],'top-left':[23,26,140],'top-right':[77,26,-140],right:[78,65,-55]},
+  6:{bottom:[50,85,0],left:[22,65,55],'top-left':[23,32,140],top:[50,12,180],'top-right':[77,32,-140],right:[78,65,-55]},
+};
+export function ovalSeat(count,position,portrait=false){
+ const p=(portrait?portraitLayouts:ovalLayouts)[count]?.[position];
+ if(!p)throw Error('Posição oval inválida.');
+ return {x:p[0],y:p[1],angle:p[2]};
+}

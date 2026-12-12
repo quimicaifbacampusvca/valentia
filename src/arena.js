@@ -4,10 +4,10 @@ import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
 import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending,canMove} from './domain/mesa-teste.js';
-import {groupLayout,groupScene,viewerSeats} from './ui/mesa-layout.js';
+import {groupLayout,groupScene,viewerSeats,ovalSeat} from './ui/mesa-layout.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
-let catalog,state=initial,selected=null,inspected=null,target=null,destination=null,geometry=false,disposed=false;
+let catalog,state=initial,selected=null,inspected=null,target=null,destination=null,geometry=false,disposed=false,zoomUid=null,dockExpanded=false;
 let knownWins=null,newWins=new Set(),victoryTimer=null,pileView=null,submitting=false,review=null,firstPromptTurn=0,reviewedSeq=initial?.motionSeq??0,pendingPromptUid=null;
 const winKey=(owner,type,cards)=>owner+':'+type+':'+cards.map(c=>c.uid).sort().join(',');
 const guided=()=>!online||state?.presentationVersion===1;
@@ -34,9 +34,11 @@ function stack(cards,owner,type,locked=false){
   return '<button class="mt-stack '+(locked?'mt-won'+(newWins.has(winKey(owner,type,cards))?' mt-new-win':''):'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span><span class="mt-count">'+(locked?'1 ponto':cards.length)+'</span></button>';
 }
 function seat(p,i,position){
+  const a=ovalSeat(state.players.length,position),m=ovalSeat(state.players.length,position,true);
+  const coords='--oval-x:'+a.x+'%;--oval-y:'+a.y+'%;--oval-angle:'+a.angle+'deg;--portrait-x:'+m.x+'%;--portrait-y:'+m.y+'%;--portrait-angle:'+m.angle+'deg';
   const active=i===presentation().active;
   const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
-  return '<section class="mt-seat mt-'+position+(active?' mt-active':'')+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t)+(p.zones[t].length?'<small>'+LABELS[t]+'</small>':'')+'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div></div><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-stats">'+total+' cartas · '+scores(p)+'/3</span></button></section>';
+  return '<section class="mt-seat mt-'+position+(active?' mt-active':'')+'" style="'+coords+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t)+(p.zones[t].length?'<small>'+LABELS[t]+'</small>':'')+'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div></div><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></section>';
 }
 let localNames=[];
 function setup(){motion.reset();pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
@@ -63,7 +65,7 @@ function organizer(){
     const c=slots[i],valid=editable&&(!chosen?!!c:dest===selected.type?!!c&&c.uid!==chosen.uid:!c?i===slots.length:c.abordagens.includes(selected.type));
     return '<button class="mt-slot" data-action="slot" data-index="'+i+'" '+(valid?'':'disabled')+' aria-pressed="'+(!!c&&c.uid===selected?.uid)+'" aria-label="Posição '+(i+1)+(c?' · '+esc(c.nome):' · livre')+'"><small>'+(i+1)+'</small>'+(c?img(c):'<span>+</span>')+'</button>';
   }).join('');
-  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div></aside>';
+  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(chosen?'<button data-action="zoom-selected" aria-label="Ampliar carta selecionada">Ampliar ↗</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div></aside>';
 }
 function playerDetail(owner){
   const p=state.players[owner],choosing=['hidden','open'].includes(state.phase)&&(!online||state.active===mySeat);
@@ -76,6 +78,7 @@ function playerDetail(owner){
 }
 function detail(){
   if(!inspected)return '';
+  if(zoomUid){const p=state.players[inspected.owner],cards=inspected.locked?(p.wins[inspected.type]?.cards??[]):(p.zones[inspected.type]??[]),c=cards.find(c=>c.uid===zoomUid);if(c)return '<dialog class="mt-detail mt-card-zoom" id="mt-detail" aria-label="Carta ampliada"><div class="mt-detail-head"><button data-action="zoom-back" aria-label="Voltar à formação">←</button><h2>'+esc(c.nome)+'</h2><button data-action="close" aria-label="Fechar consulta">×</button></div><div class="mt-zoom-art">'+img(c)+'</div></dialog>';zoomUid=null;}
   const {owner,type,locked}=inspected,p=state.players[owner];
   if(!type)return playerDetail(owner);
   if(!locked&&!geometry)return '';
@@ -91,7 +94,7 @@ function detail(){
     }).join('');
   }).join('');
   const note=data.formed?'Conexões ilustrativas, não geometria molecular.':data.suggested?'Montagem possível, ainda sem ponto.':'Cartas disponíveis; sem conexão reconhecida.';
-  return '<dialog class="mt-detail" id="mt-detail" aria-label="Consulta superior"><div class="mt-detail-head"><button data-action="inspect-player" data-owner="'+owner+'" aria-label="Voltar às cartas do jogador">←</button><div><h2>'+LABELS[type]+' · '+esc(p.name)+'</h2><small>'+esc(data.label)+(locked?' · conquista bloqueada':'')+'</small></div><button data-action="close" aria-label="Fechar consulta">×</button></div><div class="mt-overhead mt-'+type+(data.suggested?' mt-suggested':'')+'" style="--scene-w:'+scene.width+';--scene-h:'+scene.height+'"><svg class="mt-links" viewBox="0 0 '+scene.width+' '+scene.height+'" aria-hidden="true">'+lines+'</svg>'+scene.items.map(({card,cx,cy,angle})=>'<button class="mt-detail-card" '+(editable?'data-card="'+esc(card.uid)+'" data-type="'+type+'"':'disabled')+' aria-label="'+esc(card.nome)+'" style="left:'+(cx/scene.width*100)+'%;top:'+(cy/scene.height*100)+'%;width:'+(100/scene.width)+'%;--angle:'+angle+'deg" aria-pressed="'+(selected?.uid===card.uid)+'">'+img(card)+'</button>').join('')+'</div><p class="mt-note">'+note+'</p>'+movement()+'</dialog>';
+  return '<dialog class="mt-detail" id="mt-detail" aria-label="Consulta superior"><div class="mt-detail-head"><button data-action="inspect-player" data-owner="'+owner+'" aria-label="Voltar às cartas do jogador">←</button><div><h2>'+LABELS[type]+' · '+esc(p.name)+'</h2><small>'+esc(data.label)+(locked?' · conquista bloqueada':'')+'</small></div><button data-action="close" aria-label="Fechar consulta">×</button></div><div class="mt-overhead mt-'+type+(data.suggested?' mt-suggested':'')+'" style="--scene-w:'+scene.width+';--scene-h:'+scene.height+'"><svg class="mt-links" viewBox="0 0 '+scene.width+' '+scene.height+'" aria-hidden="true">'+lines+'</svg>'+scene.items.map(({card,cx,cy,angle})=>'<button class="mt-detail-card" '+('data-action="zoom-card" data-uid="'+esc(card.uid)+'"')+' aria-label="'+esc(card.nome)+'" style="left:'+(cx/scene.width*100)+'%;top:'+(cy/scene.height*100)+'%;width:'+(100/scene.width)+'%;--angle:'+angle+'deg" aria-pressed="'+(selected?.uid===card.uid)+'">'+img(card)+'</button>').join('')+'</div><p class="mt-note">'+note+'</p>'+movement()+'</dialog>';
 }
 function activeDock(){
   const owner=online?mySeat:state.active,p=state.players[owner];
@@ -100,7 +103,7 @@ function activeDock(){
     const show=(list,locked)=>list.length?'<button class="mt-dock-group" data-action="inspect" data-owner="'+owner+'" data-type="'+t+'" data-locked="'+locked+'"><span>'+LABELS[t]+(locked?' · 1 ponto':'')+'</span><span class="mt-dock-cards">'+list.map(c=>img(c)).join('')+'</span></button>':'';
     return show(cards,false)+show(win?.cards??[],true);
   }).join('');
-  return '<section class="mt-dock" aria-label="Cartas do jogador da vez"><div class="mt-dock-head"><strong>'+esc(p.name)+' · '+scores(p)+'/3</strong><button data-action="inspect-player" data-owner="'+owner+'">Consultar cartas</button></div>'+(groups?'<div class="mt-dock-groups">'+groups+'</div>':'<small>Nenhuma carta nesta bancada.</small>')+'</section>';
+  return '<section class="mt-dock'+(dockExpanded?' mt-dock-expanded':'')+'" aria-label="Cartas do jogador da vez"><div class="mt-dock-head"><strong>'+esc(p.name)+' · '+scores(p)+'/3</strong><button class="mt-dock-toggle" data-action="toggle-dock" aria-expanded="'+dockExpanded+'" aria-label="'+(dockExpanded?'Recolher cartas':'Expandir cartas')+'">'+(dockExpanded?'▾':'▴')+'</button><button data-action="inspect-player" data-owner="'+owner+'" aria-label="Consultar cartas">↗</button></div>'+(groups?'<div class="mt-dock-groups">'+groups+'</div>':'<small>Nenhuma carta nesta bancada.</small>')+'</section>';
 }
 function pileCard(kind){
  if(kind==='hidden')return online?state.hint:state.deck.at(-1);
@@ -176,7 +179,7 @@ function render(){
     else show();
   }
   const dialog=root.querySelector('#mt-detail');
-  if(dialog){dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();inspected=null;selected=null;destination=null;geometry=false;render();});}
+  if(dialog){dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();inspected=null;selected=null;destination=null;geometry=false;zoomUid=null;render();});}
   motion.sync(state,previousAnchors);previousAnchors=null;
 }
 root.addEventListener('change',e=>{if(e.target.id==='mt-count')fillNames(root,localNames);});
@@ -199,6 +202,11 @@ const handleClick=async e=>{
       if(online){submitting=true;try{if(!await send('arena-give',{target}))render();}finally{submitting=false;}return;}
       give(state,target);render();return;
     }
+    if(a==='toggle-dock'){dockExpanded=!dockExpanded;render();return;}
+    if(a==='zoom-card'){zoomUid=b.dataset.uid;render();return;}
+    if(a==='zoom-selected'){if(selected){zoomUid=selected.uid;render();}return;}
+    if(a==='zoom-back'){zoomUid=null;render();return;}
+    zoomUid=null;
     if(a==='inspect-player'){inspected={owner:Number(b.dataset.owner)};selected=null;render();return;}
     if(a==='inspect'){inspected={owner:Number(b.dataset.owner),type:b.dataset.type,locked:b.dataset.locked==='true'};selected=null;destination=null;geometry=false;render();return;}
     if(a==='close'){inspected=null;selected=null;destination=null;geometry=false;render();return;}

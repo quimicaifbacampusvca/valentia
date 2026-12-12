@@ -1,6 +1,6 @@
 import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
-import {firefox} from 'playwright';
+import {firefox,chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
@@ -9,9 +9,9 @@ import {change,project} from '../supabase/functions/valentia-room/room-model.js'
 import {arenaCatalog} from '../supabase/functions/valentia-room/arena-catalog.js';
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 
-const base='http://127.0.0.1:8000/',out='firefox-captures';
+const base='http://127.0.0.1:8000/',out=process.env.VALENTIA_BROWSER==='chromium'?'chromium-captures':'firefox-captures';
 await fs.mkdir(out,{recursive:true});
-const browser=await firefox.launch({headless:true});
+const browser=await (process.env.VALENTIA_BROWSER==='chromium'?chromium:firefox).launch({headless:true});
 const failures=[];
 const errors=[];
 function rngFor(cards,ids,key){
@@ -49,7 +49,13 @@ async function victory(rec,count,expected){
  await dialog.locator('[data-ve=replay]').click();
  const frames=out+'/'+rec.name+'-vitoria-frames';await fs.mkdir(frames,{recursive:true});
  // Screenshot da página captura o dialog mesmo quando o gravador nativo omite a camada superior.
- for(let i=0;i<24;i++){await page.screenshot({path:frames+'/'+String(i).padStart(3,'0')+'.png'});await pause(page,125);}
+ const times=[],origin=performance.now();
+ for(let i=0;i<72;i++){
+  const wait=i*1000/15-(performance.now()-origin);if(wait>0)await pause(page,wait);
+  times.push((performance.now()-origin)/1000);
+  await dialog.screenshot({path:frames+'/'+String(i).padStart(3,'0')+'.png',animations:'allow'});
+ }
+ await fs.writeFile(frames+'/timestamps.json',JSON.stringify(times));
  await dialog.locator('[data-ve=close]').click();
  await dialog.waitFor({state:'hidden'});
  await page.locator('.ve-reopen').click();
