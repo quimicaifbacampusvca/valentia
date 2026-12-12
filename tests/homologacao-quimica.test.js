@@ -11,7 +11,7 @@ test('144 modelos formais sem ativação indevida',()=>{const triage=read('docs/
 
 test('decisões especiais do mantenedor preservam ordens e exclusões',()=>{
   const approved={BeCl2:[1,1],SO2:[2,2],BCl3:[1,1,1],BF3:[1,1,1]};
-  const rejected=['CO','NO','HCO','NO2','O3','ClF3','SF4'];
+  const rejected=['CO','NO','HCO','NO2','O3','ClF3','SF4','BrF3'];
   const find=formula=>audit.formacoes.find(r=>r.categoria==='covalente'&&r.formula===formula);
   const triage=read('docs/catalogo-formacoes-v1.json');
   for(const [formula,orders] of Object.entries(approved)){
@@ -25,5 +25,5 @@ test('decisões especiais do mantenedor preservam ordens e exclusões',()=>{
     assert.equal(r.decisao_mantenedor.estado,'descartada');
     assert.equal(r.motor,'nao_habilitado');
   }
-  assert.equal(find('BrF3').decisao_mantenedor,undefined);
+  assert.equal(Object.keys(approved).length + rejected.length, 12);
 });
