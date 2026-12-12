@@ -17,7 +17,7 @@ try{
   const pages=await Promise.all(contexts.map(c=>c.newPage()));
   let state=null,room=null;
   const deliveries=[0,0],decisions=[0,0],completed=[0,0];
-  if(guided)for(let i=0;i<2;i++){const uid='perspectiva-'+i;await pages[i].route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));await pages[i].route('**/functions/v1/valentia-room',async r=>{const {action,payload,revision}=r.request().postDataJSON();try{if(action==='create')room={code:'AB12345678',revision:0,members:[{uid,name:payload.name}],state:null};else if(action!=='read'){if(action!=='join'&&revision!==room.revision)return r.fulfill({status:409,json:{error:'Revisão desatualizada'}});if(change(room,uid,action,payload,deck,recipes))room.revision++;}await r.fulfill({json:project(room,uid)});}catch(e){await r.fulfill({status:400,json:{error:e.message}});}});}
+  if(fixture)for(let i=0;i<2;i++){const uid='perspectiva-'+i;await pages[i].route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));await pages[i].route('**/functions/v1/valentia-room',async r=>{const {action,payload,revision}=r.request().postDataJSON();try{if(action==='create')room={code:'AB12345678',revision:0,members:[{uid,name:payload.name}],state:null};else if(action!=='read'){if(action!=='join'&&revision!==room.revision)return r.fulfill({status:409,json:{error:'Revisão desatualizada'}});if(change(room,uid,action,payload,deck,recipes))room.revision++;}await r.fulfill({json:project(room,uid)});}catch(e){await r.fulfill({status:400,json:{error:e.message}});}});}
   async function sync(i,{settle=true}={}){
    await pages[i].bringToFront();
    const phase=state.state?.phase??'lobby';
@@ -75,7 +75,7 @@ try{
      await action(actor,'arena-give',selector);decisions[actor]++;
      const delivered=state.state.pending?.card??expectedCard??Object.values(state.state.players[owner].zones).flat().concat(Object.values(state.state.players[owner].wins).flatMap(w=>w?.cards??[])).find(c=>!oldIds.has(c.uid));
      if(state.state.pending)assert.equal(state.state.pending.target,owner,'Destinatário deve ser o assento selecionado');
-     if(fixture)for(let i=0;i<2;i++){
+     if(guided)for(let i=0;i<2;i++){
       await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor({timeout:20000});
       const event=state.state.motions.filter(e=>e.kind==='give').at(-1);assert.equal(await modal.locator('img').getAttribute('src'),event.legs[0].frontUrl);assert.match(await modal.textContent(),new RegExp(state.state.players[owner].name));
       await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});await settlePresentation(pages[i]);
@@ -106,7 +106,7 @@ try{
       await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-entregue-'+i+'.png',fullPage:true});
      }
     }
-    await action(actor,'arena-reveal','[data-action=reveal]');if(fixture)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),state.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
+    await action(actor,'arena-reveal','[data-action=reveal]');if(guided)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),state.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
     await views('apos-turno'+turn);
    }
     assert.deepEqual(decisions,[4,4]);assert.deepEqual(deliveries,[4,4]);assert.deepEqual(completed,[2,2]);assert.equal(state.state.turn,5);assert.equal(state.state.active,0);trace.push({tag,kind:'resumo',decisions,deliveries,completed,nextRound:3,counts:state.state.players.map(totals)});
