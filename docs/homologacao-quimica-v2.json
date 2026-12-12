@@ -4306,7 +4306,12 @@
       },
       "modelo_basico": "revisao_especial",
       "homologacao_final": false,
-      "motor": "nao_habilitado"
+      "motor": "nao_habilitado",
+      "decisao_mantenedor": {
+        "data": "2026-12-12",
+        "estado": "descartada",
+        "condicao": "Não habilitar no jogo."
+      }
     },
     {
       "id": "C-C2H2",
@@ -5941,7 +5946,7 @@
   ],
   "resumo_decisoes_mantenedor": {
     "aprovada": 4,
-    "descartada": 7,
-    "pendente": 1
+    "descartada": 8,
+    "pendente": 0
   }
 }
