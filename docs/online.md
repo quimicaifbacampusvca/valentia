@@ -8,3 +8,6 @@ Proposta independente do Raízes da Matéria, inspirada no fluxo de salas e auto
 5. Testar dois navegadores distintos: criar, entrar, iniciar, compra aberta/fechada e oferta, validar 3 categorias, reconectar, tentativa fora do turno, concorrência e inspeção do payload. Não declarar homologado sem testes reais.
 ## Limitações
 Sem abandono/substituição automática de jogadores, sem WebSocket, sem arte final. Sala expira em 24 horas; exclusão física e antiabuso ainda pendentes. Sem deploy nem banco provisionado.
+
+## Implantação registrada
+Projeto `valentia` (lqbhqnuegcsiozribmvk, sa-east-1). Migração `valentia_online_initial` aplicada. RLS ativada, acesso direto anon/authenticated negado. Edge Function `valentia-room` versão 1 ativa, verify_jwt=true. Chave pública configurada em src/online-config.js. Teste real em scripts/supabase-smoke.mjs; Auth anônimo depende da configuração do painel e não foi confirmado. Aviso RLS sem policy é intencional. Antes de publicação pública: CAPTCHA, limpeza de salas e usuários expirados e testes em navegadores.
