@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groupLayout,seatPositions,seatAngles,groupScene} from '../src/ui/mesa-layout.js';
+import {groupLayout,seatPositions,seatAngles,groupScene,viewerSeats} from '../src/ui/mesa-layout.js';
 test('lugares únicos, perspectiva inferior fixa para 2 a 6',()=>{
  for(let n=2;n<=6;n++){const a=seatPositions(n);assert.equal(a.length,n);assert.equal(a[0],'bottom');assert.equal(new Set(a).size,n);}
 });
@@ -32,3 +32,5 @@ test('cenas preservam proporção e não sobrepõem cartas rotacionadas',()=>{
   for(let i=0;i<l.items.length;i++)for(let j=i+1;j<l.items.length;j++){const a=l.items[i],b=l.items[j];assert.ok(Math.abs(a.cx-b.cx)>=(a.w+b.w)/2||Math.abs(a.cy-b.cy)>=(a.h+b.h)/2);}
  }
 });
+
+test('perspectiva individual de todos os jogadores de 2 a 6 sem trocar IDs',()=>{for(let n=2;n<=6;n++)for(let viewer=0;viewer<n;viewer++){const seats=viewerSeats(n,viewer);assert.deepEqual(seats[0],{position:'bottom',owner:viewer});assert.equal(new Set(seats.map(x=>x.owner)).size,n);assert.deepEqual(seats.map(x=>x.position),seatPositions(n));assert.deepEqual(seats.map(x=>x.owner),Array.from({length:n},(_,i)=>(viewer+i)%n));}});

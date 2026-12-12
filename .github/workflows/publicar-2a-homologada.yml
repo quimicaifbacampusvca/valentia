@@ -1,0 +1,146 @@
+name: Publicar família 2A homologada
+on:
+  push:
+    branches: [fix/perspectiva-online]
+    paths: ['.github/workflows/publicar-2a-homologada.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publicar-2a-homologada
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/fix/perspectiva-online'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: valentia-2a-reconstruida
+          run-id: 49033252114
+          github-token: ${{ github.token }}
+          path: /tmp/2a_previa
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-liberation2
+          python -m pip install Pillow==12.3.0 numpy==2.3.5 opencv-python-headless==4.13.0.92
+      - name: Reproduzir revisão homologada e conferir cada pixel
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          import numpy as np, cv2, json, hashlib
+          src=Path('/tmp/2a_previa')
+          out=Path('/tmp/2a_homologada')
+          for p in ['fundos','camadas','frentes']:(out/p).mkdir(parents=True,exist_ok=True)
+          b=np.array(Image.open(src/'fundos/2A.webp').convert('RGBA'))
+          m=np.zeros(b.shape[:2],np.uint8)
+          cv2.ellipse(m,(104,125),(60,65),0,0,360,255,-1)
+          cv2.ellipse(m,(418,120),(79,64),0,0,360,255,-1)
+          cv2.rectangle(m,(160,580),(380,722),255,-1)
+          cv2.ellipse(m,(160,651),(55,71),0,0,360,255,-1)
+          cv2.ellipse(m,(380,651),(55,71),0,0,360,255,-1)
+          cv2.rectangle(m,(182,713),(358,779),255,-1)
+          rgb=cv2.inpaint(b[:,:,:3].copy(),m,7,cv2.INPAINT_NS)
+          orig=b[:,:,:3].astype(np.float32)
+          patch=orig[318:348,280:340]; hp=patch-cv2.GaussianBlur(patch,(0,0),1.2)
+          tex=np.tile(hp,(33,10,1))[:960,:540]
+          weight=np.minimum(cv2.distanceTransform(m,cv2.DIST_L2,5)/8,1)[:,:,None]
+          rgb=np.uint8(np.clip(rgb.astype(np.float32)+tex*weight,0,255))
+          b[m>0,:3]=rgb[m>0]; base=Image.fromarray(b,'RGBA');base.save(out/'fundos/2A.webp',lossless=True,exact=True,method=6)
+          S=4; plum=(80,43,62,255);cream=(255,244,221,245)
+          fonts=next(p for p in [Path('/usr/share/fonts/truetype/liberation2'),Path('/usr/share/fonts/truetype/liberation')] if (p/'LiberationSans-Bold.ttf').exists())
+          def font(n,s):return ImageFont.truetype(str(fonts/n),s*S)
+          icons={}
+          for sym,name in [('Be','004-Be.webp'),('other','020-Ca.webp')]:
+           im=Image.open(src/'camadas'/name).convert('RGBA'); icons[sym]=im.crop((175,718,365,778))
+          cards=json.loads((src/'catalogo_2A.json').read_text())
+          for c in cards:
+           im=Image.new('RGBA',(540*S,960*S)); d=ImageDraw.Draw(im)
+           def rr(box,r):d.rounded_rectangle(tuple(round(v*S) for v in box),radius=r*S,fill=cream)
+           def text(x,y,st,f):
+            bb=d.textbbox((0,0),st,font=f);d.text((x*S-(bb[0]+bb[2])/2,y*S-(bb[1]+bb[3])/2),st,font=f,fill=plum);return ((bb[2]-bb[0])/S,(bb[3]-bb[1])/S)
+           def dot(x,y):
+            r=9.5;d.ellipse(tuple(round(v*S) for v in (x-r,y-r,x+r,y+r)),fill=plum)
+           rr((52,88,135,151),29); text(93.5,119.5,str(c['numero_atomico']),font('LiberationSans-Bold.ttf',40))
+           rr((406,88,489,151),29);text(447.5,119.5,'2A',font('LiberationSans-Bold.ttf',40))
+           f=font('LiberationSerif-Bold.ttf',152); w,h=text(251,447,c['simbolo'],f)
+           x=251+w/2+24+9.5
+           if c['posicoes_eletrons'].count('direita')==2:dot(x,432);dot(x,462)
+           else:dot(251,360);dot(x,447)
+           rr((80,590,461,663),28);text(270.5,626.5,c['nome'],font('LiberationSans-Bold.ttf',43))
+           im=im.resize((540,960),Image.Resampling.LANCZOS)
+           im.alpha_composite(icons['Be' if c['simbolo']=='Be' else 'other'],(175,684))
+           key=Path(c['frente']).name; im.save(out/'camadas'/key,lossless=True,exact=True,method=6)
+           final=Image.alpha_composite(base,im);final.save(out/'frentes'/key,lossless=True,exact=True,method=6)
+           c['camada']='camadas/'+key
+          expected = """
+          camadas/004-Be-dupla.webp 8af8772598212f3775129477579b64c2ff229ac9aae136d96db7285bfa7beed3
+          camadas/004-Be.webp 37d4185006da5b6330637ef2e92436d0003ceeebae82511d8a33a6a9aa1184ec
+          camadas/012-Mg-dupla.webp c90e657f9ac6afba058f67e4f5dd21821e3fd37c224fe7d126a4abe31b55e799
+          camadas/012-Mg.webp ed524ff8ba54ce6cc1676e20cd195ceacfb92f67ec92c30045dbaa9e91e5a87e
+          camadas/020-Ca-dupla.webp ac862d3140406af083c42701eebd66b65142cb23d77b37f3e87b26dd8e4cc49b
+          camadas/020-Ca.webp 4f461e59ac6779373a4f8858955412e1ad6c83203536d9a1436e564e9a47a394
+          camadas/038-Sr-dupla.webp cdd9fb3b88935c8f13f41081b41841430b5fc3bf45796379153c7acf71232324
+          camadas/038-Sr.webp 28fa5a6b70693f0660a4d3e15c5cb53cea789978fff78c23487d623ef2296a4a
+          camadas/056-Ba-dupla.webp 94eae1d04e52513ea4192ba03a08ace292f7683e74fafdce60d23d699aead6b0
+          camadas/056-Ba.webp 2f0fea82ea5a8bc8bd938b4506110439086d4cdb3dca2d3ee6e021756f39cdf8
+          camadas/088-Ra.webp 6804e8d1092a3705ef0b7622bedf7d5e1813212868825bcb4ce06fb2cd917ea9
+          frentes/004-Be-dupla.webp 230a3feddc6868d995aeef55da852e9f7e65ae6a9ec041c3c791ffc588b8ea91
+          frentes/004-Be.webp 9fb39ac9f5c836d8eef80ec1f22446ac23d2260671af138c59621eb7f21f3309
+          frentes/012-Mg-dupla.webp 40f7c2f7d8c64c6d04839dac5aa6baaa5e29e1bf159594de0531e28a0754da73
+          frentes/012-Mg.webp 5bb30f7ebc90887d6a0b37e213fc9dde9e6e0371887a605d7378a5006848be5f
+          frentes/020-Ca-dupla.webp f818922396d807d4dcaf0bf6b30a9ade166c6c5c3547715d37db0d6df06e28a7
+          frentes/020-Ca.webp 6a63439ee757fa831766be6021898e286cfab23c77cedff51dd77aa8604df662
+          frentes/038-Sr-dupla.webp 302b01347fcfefd629fa8781859c7393a64fd7d44759523b8502127002e8260c
+          frentes/038-Sr.webp 725f98c1e884fcc59bd74ac5c76d0e6e14d92a3237d9489cf0eeaf73cf1242ff
+          frentes/056-Ba-dupla.webp 98859ef612a36fb97d094b14b946dbe1467a09e5e119dad30a60b306e1000812
+          frentes/056-Ba.webp 5720a6dfbc36bab423c2c23d934b0ce2882adc9a53a7fc3401871d127e665602
+          frentes/088-Ra.webp 2495e38628d5a81e56ee5c513431d2e021c02bc630ad0d871ff493a1346e55b4
+          fundos/2A.webp 05b7431c870cded445e3bc4be2aa70cb2239dab10de705a78f829d2ba2eef33f
+          """
+          manifest=dict(line.split() for line in expected.strip().splitlines() if line.strip())
+          assert len(manifest)==23
+          mismatches=[]
+          for path,sha in manifest.items():
+           with Image.open(out/path) as image:
+            assert image.size==(540,960)
+            actual=hashlib.sha256(image.convert('RGBA').tobytes()).hexdigest()
+            if actual!=sha:mismatches.append((path,actual,sha))
+          if mismatches:
+           for mismatch in mismatches:print('Divergência:',*mismatch)
+           raise SystemExit('Publicação bloqueada: pixels diferentes da revisão aprovada.')
+          dest=Path('assets/cartas/2A')
+          current=json.loads((dest/'catalogo_2A.json').read_text())
+          assert len(current)==14
+          byid={c['id']:c for c in cards}
+          for c in current:
+           approved=byid[c['id']]
+           for k in ['frente','simbolo','posicoes_eletrons','abordagens','arte_verso','classe']:
+            assert c[k]==approved[k],(c['id'],k)
+           c['camada']=approved['camada']
+          import shutil
+          for path in manifest:
+           (dest/path).parent.mkdir(parents=True,exist_ok=True)
+           shutil.copyfile(out/path,dest/path)
+          (dest/'catalogo_2A.json').write_text(json.dumps(current,ensure_ascii=False,indent=2)+'\n')
+          print('23 WebP validados pixel a pixel; 14 registros preservados.')
+          PY
+      - run: npm test && npm run build
+      - name: Commit somente dos arquivos individuais homologados
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/cartas/2A/camadas assets/cartas/2A/frentes assets/cartas/2A/fundos assets/cartas/2A/catalogo_2A.json
+          git diff --cached --name-only
+          git diff --cached --quiet && exit 0
+          git commit -m "Substitui WebP da família 2A pela revisão homologada"
+          git push origin HEAD:fix/perspectiva-online

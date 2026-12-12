@@ -238,3 +238,58 @@
 
 /* Indicador discreto da janela de realocação, sem alterar a geometria da mesa. */
 .mt-seat[data-reallocation="true"] .mt-player {outline:2px solid #648564;outline-offset:2px;}
+
+/* O usuário online tem bancada inferior; a identidade do dono é independente da posição. */
+.mesa-body #app[data-room-phase]:not([data-room-phase="lobby"]){max-width:1450px;padding:6px 12px}
+.mt-pile-button{display:grid;place-items:center;width:min(85%,83px);aspect-ratio:9/16;min-width:0;max-width:100%;padding:0;background:transparent!important;border:0;border-radius:5px;cursor:pointer;touch-action:manipulation}
+.mt-pile-button img,.mt-pile-button .mt-empty{width:100%;height:100%;max-height:none;aspect-ratio:9/16;object-fit:contain}
+.mt-pile-button:disabled{opacity:1;cursor:default}
+.mt-pile-button:not(:disabled):hover,.mt-pile-button:focus-visible{outline:2px solid #663950;outline-offset:3px}
+.mt-action .mt-pending.mt-pile-button{width:48px;height:85px;padding:0;flex:none}
+.mt-pile-dialog[open]{display:grid;gap:12px;width:min(92vw,420px);background:#fffaf3;border:1px solid #b9916f;border-radius:14px;color:#663950}
+.mt-pile-dialog::backdrop{background:#392b33a8}
+.mt-pile-enlarged{display:grid;place-items:center}
+.mt-pile-enlarged img{width:auto;max-width:100%;height:min(49dvh,360px);object-fit:contain}
+.mt-pile-dialog select,.mt-pile-dialog button.primary{min-height:44px;width:100%}
+.mt-seat[data-self=true] .mt-player-name{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){.mesa-body #app[data-room-phase]:not([data-room-phase="lobby"]){padding:4px}.mt-pile-button{max-height:92px}.mt-action .mt-pending.mt-pile-button{width:44px;height:78px}}
+
+/* Modal responsivo e trilhas dos movimentos confirmados. */
+.mt-distribution-dialog[open]{width:min(94vw,850px)}
+.mt-distribution-layout{display:grid;gap:14px}
+.mt-distribution-dialog .mt-distribution-layout{grid-template-columns:minmax(120px,1fr) minmax(0,1.7fr);align-items:center}
+.mt-recipient-panel{display:grid;gap:10px;min-width:0}
+.mt-recipient-panel h3{margin:0;font-size:1rem}
+.mt-recipient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mt-recipient{display:grid;gap:6px;text-align:left;min-width:0;padding:9px;background:#fffaf3;color:#663950;border:1px solid #c9ab8d}
+.mt-recipient[aria-pressed=true]{background:#ead8cb!important;color:#663950!important;border:2px solid #663950;padding:8px}
+.mt-recipient-name{display:flex;align-items:center;gap:6px;min-width:0}
+.mt-recipient-name strong{font-size:.82rem;overflow-wrap:anywhere}
+.mt-recipient-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;font-size:.65rem}
+.mt-recipient-stats span{padding:4px 2px;text-align:center;background:#f5ede1;border-radius:4px;color:#663950}
+.mt-seat[data-eligible=true] .mt-player{outline:2px solid #648564;outline-offset:2px}
+.mt-motion-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.mt-motion-card{position:absolute;top:0;left:0;width:clamp(32px,5vw,78px);aspect-ratio:9/16;object-fit:contain;filter:drop-shadow(0 4px 6px #38262688);will-change:transform}
+.mt-motion-label{position:absolute;left:50%;top:clamp(75px,13vh,120px);transform:translateX(-50%);max-width:90vw;padding:6px 12px;border-radius:16px;background:#663950f2;color:#fffaf3;font-size:clamp(.72rem,1.1vw,.95rem);text-align:center;box-shadow:0 2px 8px #392b3344}
+@media(max-width:800px){.mt-distribution-dialog[open]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:88dvh;border-radius:18px 18px 0 0}.mt-distribution-dialog .mt-distribution-layout{grid-template-columns:1fr}.mt-distribution-dialog .mt-pile-enlarged img{height:min(22dvh,150px)}.mt-recipient-grid{gap:5px}.mt-recipient{padding:6px}.mt-recipient[aria-pressed=true]{padding:5px}}
+
+/* Três lances, sem lista suspensa de destinatários. */
+.mt-toolbar strong{white-space:normal}.mt-toolbar{flex-wrap:wrap}
+.mt-review-dialog[open]{display:grid;gap:12px;width:min(94vw,720px);background:#fffaf3;border:1px solid #b9916f;border-radius:14px;color:#663950}
+.mt-review-dialog::backdrop{background:#392b33a8}
+.mt-review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px}
+.mt-review-copy{display:grid;gap:12px;min-width:0}.mt-review-copy h3,.mt-review-copy p{margin:0;overflow-wrap:anywhere}
+.mt-review-copy button{min-height:44px}
+.mt-distribute{min-height:44px}.mt-piles{gap:10px}
+@media(max-width:800px){.mt-toolbar strong{flex-basis:100%;text-align:center}.mt-toolbar [role=status]{flex:1;text-align:left}.mt-piles{gap:5px}.mt-pile small{font-size:.52rem;white-space:normal}.mt-review-dialog[open]{max-height:94dvh}.mt-review-layout{grid-template-columns:1fr}.mt-review-dialog .mt-pile-enlarged img{height:min(50dvh,390px)}.mt-review-copy{gap:7px;text-align:center}.mt-distribute{width:min(100%,320px)}}
+
+/* A imagem oficial permanece sem recorte; o painel permite rolagem em telas baixas. */
+.mt-pile-dialog[open],.mt-review-dialog[open]{overflow:auto;overscroll-behavior:contain}
+.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{object-fit:contain;image-rendering:auto}
+@media(max-width:800px){.mt-distribution-dialog .mt-pile-enlarged img{height:min(34dvh,260px)}.mt-distribution-dialog[open]{max-height:94dvh}.mt-recipient-panel>button[data-action=give-pile]{min-height:48px}.mt-review-dialog .mt-pile-enlarged img{height:min(55dvh,440px)}}
+
+.mt-turn-owner{font-weight:750;color:#663950;border:1px solid #b9916f;border-radius:12px;padding:4px 9px;background:#fff4e2;white-space:normal}.mt-seat[data-recipient=true] .mt-player{box-shadow:0 0 0 3px #e0a74e,0 0 18px #efc67c99}.mt-seat[data-recipient=true] .mt-player::after{content:'Destinatário';grid-column:1/-1;font-size:.6rem;text-align:center;font-weight:700}.mt-toolbar [role=status]{flex:1}@media(max-width:800px){.mt-toolbar .mt-turn-owner{flex:0 1 auto;font-size:.68rem}.mt-toolbar [role=status]{flex:1 1 35%}}
+
+/* A mesa é apresentada na ordem dos eventos confirmados, sem duplicar a arte em voo. */
+.mt-in-flight{visibility:hidden!important}.mt-allocation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mt-allocation-option{min-width:0;display:grid;gap:5px;align-content:center;min-height:56px;padding:6px 3px;overflow-wrap:anywhere;background:#fff4e3;color:#663950}.mt-allocation-option small{font-size:.66rem}.mt-allocation-option:disabled{opacity:.48}.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{height:min(49dvh,360px);width:auto;max-width:100%;object-fit:contain}.mt-review-dialog[open]{width:min(94vw,850px)}
+@media(max-width:800px){.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{height:min(40dvh,310px)}.mt-dock-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.mt-dock-cards img{width:100%}.mt-allocation-option strong{font-size:.72rem}.mt-review-dialog[open]{max-height:94dvh}}

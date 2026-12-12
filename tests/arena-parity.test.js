@@ -51,3 +51,59 @@ test('servidor restringe realocação aos destinatários e fecha janela antes de
  change(room,'a','arena-reveal',{},[],[]);assert.equal(s.turn,2);assert.equal(s.active,1);assert.equal(s.phase,'hidden');assert.equal(s.closedRecipient,null);
  assert.deepEqual(all().map(x=>x.uid).sort(),initialIds,'Nenhuma carta criada, perdida ou duplicada durante a rodada');
 });
+
+test('eventos públicos numerados registram entrega, alocação, realocação e revelação',()=>{
+ const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state;s.deck.push(s.open);const extract=id=>s.deck.splice(s.deck.findIndex(c=>c.id===id),1)[0];const c=extract('012-01');s.open=extract('001-02');s.deck.push(c);
+ assert.deepEqual(project(room,'b').state.motions,[]);
+ change(room,'a','arena-give',{target:1},[],[]);
+ change(room,'b','arena-place',{type:'ionica'},[],[]);
+ const before=s.motionSeq;
+ assert.throws(()=>change(room,'a','arena-move',{from:'ionica',uid:c.uid,to:'metalica'},[],[]));
+ assert.equal(s.motionSeq,before);
+ change(room,'b','arena-move',{from:'ionica',uid:c.uid,to:'metalica'},[],[]);
+ change(room,'a','arena-give',{target:0},[],[]);change(room,'a','arena-place',{type:'covalente'},[],[]);change(room,'a','arena-reveal',{},[],[]);
+ const a=project(room,'a').state,b=project(room,'b').state;
+ assert.deepEqual(a.motions,b.motions);
+ assert.deepEqual(a.motions.map(e=>e.kind),['give','place','move','give','place','reveal']);
+ assert.deepEqual(a.motions.map(e=>e.seq),[1,2,3,4,5,6]);
+ assert.equal(a.motions[0].legs[0].from.kind,'hidden');assert.equal(a.motions[0].legs[0].to.owner,1);
+ assert.equal(a.motions[2].legs[0].uid,c.uid);assert.equal(a.motions[2].legs[0].from.type,'ionica');assert.equal(a.motions[2].legs[0].to.type,'metalica');
+ assert.deepEqual(Object.keys(b.hint),['backUrl']);assert.equal(b.deck,undefined);
+});
+
+test('primeiro lance: frente privada apenas ao jogador da vez, revelação pública após entrega e troca de rodada',()=>{
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const top=room.state.deck.at(-1),a=project(room,'a').state,b=project(room,'b').state;
+ assert.equal(a.privateCard.uid,top.uid);assert.equal(b.privateCard,undefined);assert.deepEqual(b.hint,{backUrl:top.backUrl});assert.equal(b.deck,undefined);
+ change(room,'a','arena-give',{target:1},[],[]);
+ for(const uid of ['a','b']){const v=project(room,uid).state;assert.equal(v.privateCard,undefined);assert.equal(v.motions[0].legs[0].uid,top.uid);assert.equal(v.motions[0].legs[0].to.owner,1);}
+});
+
+test('duas rodadas completas: alternância 0,1,0,1 e entregas cruzadas com propriedade real',()=>{
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state;s.deck.push(s.open);
+ const take=id=>{const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0);return s.deck.splice(i,1)[0];};
+ const cards=['003-01','012-01','020-01','013-01','019-01','038-01','056-01','031-01'].map(take);
+ // Open primeiro; cada par futuro entra na ordem LIFO.
+ s.open=cards[1];s.deck.push(cards[6],cards[7],cards[4],cards[5],cards[2],cards[3],cards[0]);
+ const uids=['a','b'],deliveries=[0,0];
+ for(let turn=1;turn<=4;turn++){
+  const actor=(turn-1)%2;assert.equal(s.active,actor);assert.equal(s.turn,turn);
+  const hidden=turn<=2?1-actor:actor;
+  for(const owner of [hidden,1-hidden]){
+   const phase=s.phase,c=phase==='hidden'?s.deck.at(-1):s.open;
+   assert.throws(()=>change(room,uids[1-actor],'arena-give',{target:owner},[],[]));
+   change(room,uids[actor],'arena-give',{target:owner},[],[]);
+   if(s.phase==='recipient')change(room,uids[owner],'arena-place',{type:'metalica'},[],[]);
+   assert.ok(s.players[owner].zones.metalica.some(x=>x.uid===c.uid));assert.ok(!s.players[1-owner].zones.metalica.some(x=>x.uid===c.uid));deliveries[owner]++;
+  }
+  change(room,uids[actor],'arena-reveal',{},[],[]);
+ }
+ assert.deepEqual(deliveries,[4,4]);assert.equal(s.turn,5);assert.equal(s.active,0);
+ assert.deepEqual(s.players.map(p=>p.zones.metalica.length),[4,4]);
+ for(const uid of uids)assert.deepEqual(project(room,uid).state.players,s.players);
+});

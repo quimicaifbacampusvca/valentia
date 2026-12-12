@@ -126,44 +126,13 @@
           ></nav
         ></dialog
       ></header
-    ><main id="app" class="play-main"
-      ><h1>Jogar</h1
-      ><div class="play-portals"
-        ><a class="play-portal" href="local.html"
-          ><div class="portal-art" aria-hidden="true"
-            ><img src="assets/cartas/1A/frentes/001-02.webp" alt="" /><img
-              src="assets/cartas/4A/frentes/006-C-1-direita.webp"
-              alt="" /></div
-          ><div class="portal-copy"
-            ><strong>Partida local</strong><small>2 a 6 jogadores no mesmo dispositivo</small
-            ><span>Preparar mesa <span aria-hidden="true" class="go-arrow">→</span></span></div
-          ></a
-        ><a class="play-portal" href="online.html"
-          ><div class="portal-art" aria-hidden="true"
-            ><img src="assets/cartas/5A/frentes/007-N-1-direita.webp" alt="" /><img
-              src="assets/cartas/6A/frentes/008-O-1-direita.webp"
-              alt="" /></div
-          ><div class="portal-copy"
-            ><strong>Partida online</strong><small>Crie uma sala ou entre por convite</small
-            ><span>Abrir sala <span aria-hidden="true" class="go-arrow">→</span></span></div
-          ></a
-        ><a class="play-portal" href="regras.html"
-          ><div class="portal-art" aria-hidden="true"
-            ><svg
-              viewBox="0 0 120 120"
-              width="140"
-              height="140"
-              fill="none"
-              stroke="#663950"
-              stroke-width="4"
-            >
-              <path d="M60 27v73M10 19h25l25 10 25-10h25v72H85l-25 10-25-10H10z" />
-              <path d="M23 42h22m-22 17h22m30-17h22m-22 17h22" /></svg></div
-          ><div class="portal-copy"
-            ><strong>Como jogar</strong><small>Conheça o objetivo e as ações do turno</small
-            ><span>Aprender <span aria-hidden="true" class="go-arrow">→</span></span></div
-          ></a
-        ></div
-      ></main
+    ><main id="app" class="play-main vp-play">
+      <h1>Escolha como jogar</h1>
+      <div class="play-portals vp-portals">
+        <a class="play-portal vp-mode" href="local.html"><div class="vp-mode-art"><img src="assets/cartas/1A/frentes/001-02.webp" alt=""><img src="assets/cartas/4A/frentes/006-C-1-direita.webp" alt=""></div><div class="vp-mode-copy"><strong>Mesa local</strong><small>2 a 6 jogadores · mesmo dispositivo</small><span>Preparar partida →</span></div></a>
+        <a class="play-portal vp-mode" href="online.html?modo=criar"><div class="vp-mode-art"><img src="assets/cartas/5A/frentes/007-N-1-direita.webp" alt=""><img src="assets/cartas/6A/frentes/008-O-1-direita.webp" alt=""></div><div class="vp-mode-copy"><strong>Mesa online</strong><small>2 a 6 jogadores · dispositivos diferentes</small><span>Criar sala →</span></div></a>
+      </div>
+      <nav class="vp-quick" aria-label="Outros acessos"><a href="online.html?modo=entrar">Entrar por convite →</a><a href="regras.html">Como jogar →</a></nav>
+    </main
     ><script type="module" src="src/navigation.js"></script></body
 ></html>

@@ -21,7 +21,8 @@
       "metalica"
     ],
     "frente": "frentes/004-Be.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/004-Be.webp"
   },
   {
     "id": "012-01",
@@ -45,7 +46,8 @@
       "metalica"
     ],
     "frente": "frentes/012-Mg.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/012-Mg.webp"
   },
   {
     "id": "020-01",
@@ -69,7 +71,8 @@
       "metalica"
     ],
     "frente": "frentes/020-Ca.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/020-Ca.webp"
   },
   {
     "id": "038-01",
@@ -93,7 +96,8 @@
       "metalica"
     ],
     "frente": "frentes/038-Sr.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/038-Sr.webp"
   },
   {
     "id": "056-01",
@@ -117,7 +121,8 @@
       "metalica"
     ],
     "frente": "frentes/056-Ba.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/056-Ba.webp"
   },
   {
     "id": "088-01",
@@ -141,7 +146,8 @@
       "metalica"
     ],
     "frente": "frentes/088-Ra.webp",
-    "arte_verso": "versos/simples-2A.webp"
+    "arte_verso": "versos/simples-2A.webp",
+    "camada": "camadas/088-Ra.webp"
   },
   {
     "id": "012-02",
@@ -166,7 +172,8 @@
       "metalica"
     ],
     "frente": "frentes/012-Mg-dupla.webp",
-    "arte_verso": "versos/duplo-1A-2A.webp"
+    "arte_verso": "versos/duplo-1A-2A.webp",
+    "camada": "camadas/012-Mg-dupla.webp"
   },
   {
     "id": "038-02",
@@ -191,7 +198,8 @@
       "metalica"
     ],
     "frente": "frentes/038-Sr-dupla.webp",
-    "arte_verso": "versos/duplo-1A-2A.webp"
+    "arte_verso": "versos/duplo-1A-2A.webp",
+    "camada": "camadas/038-Sr-dupla.webp"
   },
   {
     "id": "004-02",
@@ -216,7 +224,8 @@
       "metalica"
     ],
     "frente": "frentes/004-Be-dupla.webp",
-    "arte_verso": "versos/duplo-2A-3A.webp"
+    "arte_verso": "versos/duplo-2A-3A.webp",
+    "camada": "camadas/004-Be-dupla.webp"
   },
   {
     "id": "020-02",
@@ -241,7 +250,8 @@
       "metalica"
     ],
     "frente": "frentes/020-Ca-dupla.webp",
-    "arte_verso": "versos/duplo-2A-4A.webp"
+    "arte_verso": "versos/duplo-2A-4A.webp",
+    "camada": "camadas/020-Ca-dupla.webp"
   },
   {
     "id": "056-02",
@@ -266,7 +276,8 @@
       "metalica"
     ],
     "frente": "frentes/056-Ba-dupla.webp",
-    "arte_verso": "versos/duplo-2A-5A.webp"
+    "arte_verso": "versos/duplo-2A-5A.webp",
+    "camada": "camadas/056-Ba-dupla.webp"
   },
   {
     "id": "012-03",
@@ -296,7 +307,8 @@
       "metalica"
     ],
     "frente": "frentes/012-Mg-dupla.webp",
-    "arte_verso": "versos/enigmatico.webp"
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/012-Mg-dupla.webp"
   },
   {
     "id": "020-03",
@@ -326,7 +338,8 @@
       "metalica"
     ],
     "frente": "frentes/020-Ca.webp",
-    "arte_verso": "versos/enigmatico.webp"
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/020-Ca.webp"
   },
   {
     "id": "088-02",
@@ -356,6 +369,7 @@
       "metalica"
     ],
     "frente": "frentes/088-Ra.webp",
-    "arte_verso": "versos/enigmatico.webp"
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/088-Ra.webp"
   }
 ]
