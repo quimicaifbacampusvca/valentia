@@ -1,23 +1,25 @@
-const norm = (v) =>
-  String(v ?? '')
+import { FAMILIES, normalizeCard, validateCatalog } from './domain/card-contract.js';
+
+const norm = (value) =>
+  String(value ?? '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .trim();
+
 export async function loadCatalog(fetcher) {
   const lists = await Promise.all(
-    Array.from({ length: 7 }, async (_, i) => {
-      const family = i + 1 + 'A',
-        base = 'assets/cartas/' + family + '/';
-      const r = await fetcher(base + 'catalogo_' + family + '.json');
-      if (!r.ok) throw Error('Não foi possível carregar ' + family);
-      const rows = await r.json();
-      if (!Array.isArray(rows)) throw Error('Catálogo inválido: ' + family);
-      return rows.map((c) => ({ ...c, frontUrl: base + c.frente, backUrl: base + c.arte_verso }));
+    FAMILIES.map(async (family) => {
+      const response = await fetcher(`assets/cartas/${family}/catalogo_${family}.json`);
+      if (!response.ok) throw new Error('Não foi possível carregar ' + family);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Catálogo inválido: ' + family);
+      return rows.map((card) => normalizeCard(card, family));
     }),
   );
-  return lists.flat();
+  return validateCatalog(lists.flat());
 }
+
 export function filterCatalog(all, { family = '', query = '', back = '' } = {}) {
   const term = norm(query);
   return all.filter(

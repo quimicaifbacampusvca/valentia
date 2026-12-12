@@ -1,9 +1,9 @@
 name: Testes Valentia
 on:
   pull_request:
-    branches: [main, desenvolvimento, multiplayer-online]
+    branches: [main, desenvolvimento, multiplayer-online, refactor/arquitetura-build]
   push:
-    branches: [desenvolvimento, multiplayer-online, feat/interface-valentia, refactor/arquitetura-build]
+    branches: [desenvolvimento, multiplayer-online, feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial]
 permissions:
   contents: read
 jobs:
