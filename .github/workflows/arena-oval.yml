@@ -62,3 +62,37 @@ jobs:
         with:
           name: partidas-aleatorias
           path: random-match-results/
+  entregas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        servidor: [fixture, real]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Verificar disparo automático em todos os clientes
+        run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          VALENTIA_LIVE=${{ matrix.servidor == 'real' && '1' || '0' }} node scripts/automatic-delivery.mjs
+      - name: Converter registros de seis perspectivas
+        if: always()
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          for f in automatic-delivery-captures/*.webm; do
+            [ -f "$f" ] || continue
+            ffmpeg -loglevel error -y -i "$f" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -an -c:v libx264 -crf 22 -pix_fmt yuv420p "${f%.webm}.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: entregas-automaticas-${{ matrix.servidor }}
+          path: automatic-delivery-captures/
+          if-no-files-found: warn

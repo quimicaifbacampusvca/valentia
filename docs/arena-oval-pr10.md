@@ -14,3 +14,5 @@ Base: 5a55b15. Não mesclar antes da inspeção.
 - Transporte nesta etapa: consulta de revisão a cada 500 ms com página visível. Não é Realtime push nem sincronismo absoluto; medir atrasos. Histórico preserva ordem e deduplicação.
 - Teste da conquista verifica ampliação, ausência de edição e retorno à formação. Instalar FFmpeg antes da conversão.
 - O PR não altera a Edge Function, catálogo ou motor químico. O zoom gestual continua pendente.
+
+- Bateria adicional: 2–6 clientes simulados e seis clientes reais, dois envios e uma revelação por sala, sem cliques dos espectadores, conferência de frente, dono, ordem e diferença de início (limite de teste 3 s, registrar valores reais). Gravar seis perspectivas simultâneas.
