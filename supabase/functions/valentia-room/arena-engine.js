@@ -46,7 +46,7 @@ export function makeDeck(catalog,n,random=Math.random) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random) {
   const deck=makeDeck(catalog,n,random);
-  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],active:0,phase:'handoff',pending:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
+  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
 }
 function take(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];}
@@ -67,7 +67,7 @@ function evaluate(s,p,t) {
     p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
   }
 }
-export function begin(s){if(s.phase!=='handoff')throw Error('Fase incorreta.');s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
+export function begin(s){if(s.phase!=='handoff')throw Error('Fase incorreta.');s.closedRecipient=null;s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
 export function give(s,target,random=Math.random){
   if(!['hidden','open'].includes(s.phase)||!s.players[target])throw Error('Distribuição inválida.');
   const phase=s.phase;
@@ -77,7 +77,9 @@ export function give(s,target,random=Math.random){
   s.pending={card:c,target,next:phase==='hidden'?'open':'reveal'};
   s.phase='recipient';s.message='Destinatário: '+s.players[target].name+'.';
   const options=destinations(s);
-  if(c.abordagens.length===1&&options.length===1) place(s,options[0]);
+  // A carta aberta exige confirmação, inclusive quando só há uma categoria.
+  // O destinatário tem oportunidade de gerenciar suas formações antes de incorporá-la.
+  if(phase==='hidden'&&c.abordagens.length===1&&options.length===1) place(s,options[0]);
 }
 export function destinations(s){
   if(!s.pending)return [];
@@ -87,7 +89,7 @@ export function destinations(s){
 export function place(s,t) {
   if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');
   const {card,target,next}=s.pending;
-  const p=s.players[target];p.zones[t].push(card);s.pending=null;s.phase=next;
+  const p=s.players[target];p.zones[t].push(card);if(next==='open')s.closedRecipient=target;s.pending=null;s.phase=next;
   s.message='Carta incorporada.';evaluate(s,p,t);finishIfWon(s);
 }
 // Só para permitir continuação do ensaio quando todas as zonas autorizadas estão cheias.
@@ -99,11 +101,20 @@ export function returnPending(s){
 }
 export function reveal(s,random=Math.random){
   if(s.phase!=='reveal')throw Error('Distribua as duas cartas antes.');
-  s.open=take(s,random);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
+  s.closedRecipient=null;s.open=take(s,random);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
   s.message='Passe o dispositivo ao próximo jogador.';
 }
+// Somente durante a decisão/alocação da carta aberta: destinatário que
+// efetivamente incorporou a fechada e destinatário já definido da aberta.
+export function canMove(s,owner){
+  if(!Number.isInteger(owner)||!s.players[owner])return false;
+  if(s.phase==='open')return s.closedRecipient===owner;
+  if(s.phase==='recipient'&&s.pending?.next==='reveal')return s.closedRecipient===owner||s.pending.target===owner;
+  return false;
+}
 export function move(s,owner,from,uid,to,swapUid=null,position=null){
-  if(s.phase==='finished'||s.phase==='handoff'||!TYPES.includes(from)||!TYPES.includes(to))throw Error('Movimento inválido.');
+  if(!canMove(s,owner))throw Error('Realocação disponível apenas aos destinatários durante a decisão da carta aberta.');
+  if(!TYPES.includes(from)||!TYPES.includes(to))throw Error('Movimento inválido.');
   const p=s.players[owner];if(!p)throw Error('Jogador inválido.');const a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
   if(from===to){

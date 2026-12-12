@@ -12,7 +12,7 @@ export function project(room, uid) {
     seat,
     host: room.members[0].uid === uid,
     members: room.members.map((m) => m.name),
-    state: s?.protocol==='arena-v2'?{protocol:s.protocol,active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.at(-1)??null,discardCount:s.discard.length,pending:s.pending,options:arena.destinations(s)}:s
+    state: s?.protocol==='arena-v2'?{protocol:s.protocol,active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.at(-1)??null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,options:arena.destinations(s)}:s
       ? {
           active: s.active,
           phase: s.phase,

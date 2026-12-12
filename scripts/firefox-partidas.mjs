@@ -79,9 +79,10 @@ async function local(viewport,name){
     await page.locator('[data-action=give]').click();
     if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
     await pause(page);
-    if(i===2&&await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count()===4){
-      await page.screenshot({path:out+'/'+name+'-leque-quatro.png'});
-      await organize(page);
+    if(i===2){
+      const count=await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count();
+      if(count===3)await organize(page);
+      if(count===4)await page.screenshot({path:out+'/'+name+'-leque-quatro.png'});
     }
    }
    if(i+2<plan.length){
@@ -95,6 +96,8 @@ async function local(viewport,name){
 }
 async function organize(page){
  const stack=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-stack');
+ const count=await stack.locator('.mt-fan-card').count();
+ assert.ok(count>=2);
  await stack.click();await page.locator('.mt-organizer').waitFor();
  await page.locator('.mt-slot').nth(1).click();
  await page.locator('[data-action=dock-type][data-type=ionica]').click();
@@ -103,8 +106,8 @@ async function organize(page){
  await pause(page,850);
  await page.locator('.mt-slot').first().click();
  await page.locator('[data-action=dock-type][data-type=metalica]').click();
- await page.locator('.mt-slot').nth(3).click();
- await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();
+ await page.locator('.mt-slot').nth(count-1).click();
+ await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(count-1).waitFor();
  await pause(page,850);await page.locator('[data-action=close]').click();
 }
 async function online(){
@@ -174,10 +177,22 @@ async function online(){
      const receiver=owner===0?a:b;
      await clickAction(receiver,'arena-place','[data-action=place][data-type="'+type+'"]');
     }
+    if(i===2&&room.state.phase==='open'){
+      await sync(a);assert.equal(room.state.closedRecipient,0);
+      const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações do destinatário fora do turno');await sync(actor);
+    }
     await pause(actor.page,650);
    }
-   if(i===2){await sync(a);await a.page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').nth(3).waitFor();const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações fora do turno');await sync(actor);}
-   if(i+2<plan.length){await clickAction(actor,'arena-reveal','[data-action=reveal]');await sync(actor===a?b:a);}
+
+   if(i+2<plan.length){
+     if(i===2){
+       await sync(a);await a.page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-stack').click();
+       assert.equal(await a.page.locator('.mt-slot:not(:disabled)').count(),0,'Doca bloqueada após incorporar aberta');
+       await a.page.screenshot({path:out+'/online-doca-bloqueada.png'});
+       await a.page.locator('[data-action=close]').click();
+     }
+     await clickAction(actor,'arena-reveal','[data-action=reveal]');await sync(actor===a?b:a);
+   }
   }
   await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
   for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(a.page,0,type,count);

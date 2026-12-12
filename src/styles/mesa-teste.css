@@ -235,3 +235,6 @@
 .mt-dock-tools{display:flex;flex-wrap:wrap;gap:5px}
 .mt-dock-tools button{font-size:.8rem}
 @media(max-width:800px){.mt-workspace-open{grid-template-columns:minmax(0,1fr)}.mt-organizer{margin:0 4px;padding:8px;gap:6px}.mt-workspace-open .mt-table{width:min(100%,680px)}.mt-slot{max-height:130px}.mt-slot img{max-height:105px}}
+
+/* Indicador discreto da janela de realocação, sem alterar a geometria da mesa. */
+.mt-seat[data-reallocation="true"] .mt-player {outline:2px solid #648564;outline-offset:2px;}

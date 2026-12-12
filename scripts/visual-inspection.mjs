@@ -229,7 +229,7 @@ for (const [name, width, height] of [
     const fanPlan=[
       ['017-01@1',0],['017-02@1',0],
       ['009-01@1',0],['035-01@1',0],
-      ['017-03@1',1],['053-01@1',0]
+      ['053-01@1',0],['017-03@1',1]
     ];
     const fanSequence=fanPlan.flatMap((x,i)=>i%2===0?[fanPlan[i+1][0],x[0]]:[]);
     const fanPile=makeDeck(cat,2,()=>.999999),fanRng=[];
@@ -243,7 +243,7 @@ for (const [name, width, height] of [
     await page.locator('[data-action=start]').click();
     for(let i=0;i<fanPlan.length;i+=2){
       await page.locator('[data-action=begin]').click();
-      for(const [,owner] of fanPlan.slice(i,i+2))await distribute(owner,'ionica');
+      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,5)))await distribute(owner,'ionica');
       if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();}
     }
     const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
@@ -269,6 +269,11 @@ for (const [name, width, height] of [
     await page.locator('#mt-detail[open]').waitFor();
     assert.equal(await page.locator('.mt-detail-card').count(),5);
     await capture('24-mesa-leque-consulta-integral');
+    await page.locator('[data-action=close]').click();
+    await distribute(1,'ionica');
+    await fan.click();
+    assert.equal(await page.locator('.mt-slot:not(:disabled)').count(),0,'Janela fechada antes da revelação');
+    await capture('25-mesa-doca-bloqueada');
     await page.locator('[data-action=close]').click();
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
