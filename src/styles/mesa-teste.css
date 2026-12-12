@@ -154,3 +154,41 @@
  .mt-dock-cards {display:flex;flex-wrap:wrap;gap:3px;}
  .mt-dock-cards img {width:min(18%,55px);aspect-ratio:9/16;object-fit:contain;}
 }
+
+/* Leque de formação: carta em pé, direita e topo expostos.
+ * Coordenadas no plano local do dono, antes da rotação do assento.
+ * Cada nova carta fica atrás da anterior. Não recortar nem editar a WebP. */
+.mt-stack:not(.mt-won) .mt-fan {
+  --step-x:.52;
+  --step-y:.17;
+  --span-x:calc(1 + (var(--n) - 1)*var(--step-x));
+  --span-y:calc(1 + (var(--n) - 1)*var(--step-y));
+  width:min(100%,calc(var(--card-w)*var(--span-x)));
+  height:auto;
+  aspect-ratio:calc(var(--span-x)/(var(--span-y)*16/9));
+  isolation:isolate;
+  filter:none;
+}
+.mt-stack:not(.mt-won) .mt-fan-card {
+  width:calc(100%/var(--span-x));
+  height:auto;
+  aspect-ratio:9/16;
+  left:calc(var(--i)*var(--step-x)*100%/var(--span-x));
+  top:calc((var(--n) - 1 - var(--i))*var(--step-y)*100%/var(--span-y));
+  z-index:calc(5 - var(--i));
+  filter:drop-shadow(1px 1px 1px #60412b55);
+}
+.mt-stack:not(.mt-won) .mt-fan-card img {height:100%;width:100%;object-fit:contain;}
+/* Aumentar a área útil dos conjuntos sem mudar a câmera. */
+.mt-bottom {width:56%;--card-w:clamp(30px,5.2cqw,66px);top:79%;}
+.mt-table[data-players="2"] .mt-top {width:51%;--card-w:clamp(26px,4.9cqw,62px);}
+.mt-table[data-players="4"] .mt-top {width:41%;--card-w:clamp(24px,4.5cqw,57px);}
+.mt-table[data-players="3"] .mt-bottom {width:56%;}
+.mt-left .mt-mat,.mt-right .mt-mat {width:92%;max-width:248px;}
+@media(max-width:800px){
+ .mt-bottom {width:62%;--card-w:clamp(19px,6.3cqw,42px);}
+ .mt-table[data-players="2"] .mt-top {width:57%;--card-w:clamp(17px,5.6cqw,38px);}
+ .mt-table[data-players="4"] .mt-top {width:48%;--card-w:clamp(16px,5.1cqw,35px);}
+ .mt-left .mt-mat,.mt-right .mt-mat {width:98%;}
+ .mt-dock-cards img {width:min(31%,72px);}
+}

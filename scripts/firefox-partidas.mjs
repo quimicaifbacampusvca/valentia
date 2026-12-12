@@ -75,6 +75,9 @@ async function local(viewport,name){
     await page.locator('[data-action=give]').click();
     if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
     await pause(page);
+    if(i===2&&await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count()===4){
+      await page.screenshot({path:out+'/'+name+'-leque-quatro.png'});
+    }
    }
    if(i+2<plan.length){
     await page.locator('[data-action=reveal]').click();

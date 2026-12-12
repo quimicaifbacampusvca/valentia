@@ -251,6 +251,45 @@ for (const [name, width, height] of [
     assert.equal(await page.locator('.mt-public-cards img').count(),3);
     await capture('22-mesa-seis-consulta');
     await page.locator('[data-action=close]').click();
+    // Cinco cartas iônicas sem combinação, distribuídas por ações reais.
+    // Testar o leque antes da futura implementação da saturação.
+    const fanPlan=[
+      ['017-01@1',0],['017-02@1',0],
+      ['009-01@1',0],['035-01@1',0],
+      ['017-03@1',1],['053-01@1',0]
+    ];
+    const fanSequence=fanPlan.flatMap((x,i)=>i%2===0?[fanPlan[i+1][0],x[0]]:[]);
+    const fanPile=makeDeck(cat,2,()=>.999999),fanRng=[];
+    for(let i=fanPile.length-1;i>0;i--){
+      const uid=fanSequence[fanPile.length-1-i],j=uid?fanPile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0,'ID do leque: '+uid);fanRng.push((j+.25)/(i+1));[fanPile[i],fanPile[j]]=[fanPile[j],fanPile[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('2');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},fanRng);
+    await page.locator('[data-action=start]').click();
+    for(let i=0;i<fanPlan.length;i+=2){
+      await page.locator('[data-action=begin]').click();
+      for(const [,owner] of fanPlan.slice(i,i+2))await distribute(owner,'ionica');
+      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();}
+    }
+    const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
+    assert.equal(await fan.locator('.mt-fan-card').count(),5);
+    const geometry=await fan.evaluate(el=>[...el.children].map(c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,z:Number(getComputedStyle(c).zIndex),uid:c.dataset.cardUid})));
+    for(let i=1;i<geometry.length;i++){
+      const a=geometry[i-1],b=geometry[i];
+      assert.ok(b.x>a.x&&b.y<a.y&&a.z>b.z,'Ordem de sobreposição incorreta');
+      assert.ok(Math.abs((b.x-a.x)/a.w-.52)<.08,'Faixa direita exposta');
+      assert.ok(Math.abs((a.y-b.y)/a.h-.17)<.05,'Faixa superior exposta');
+      assert.ok(Math.abs(a.w/a.h-9/16)<.08,'Carta vertical sem deformação');
+    }
+    assert.equal(new Set(geometry.map(c=>c.uid)).size,5);
+    await capture('23-mesa-leque-cinco-cartas');
+    await fan.click();
+    await page.locator('#mt-detail[open]').waitFor();
+    assert.equal(await page.locator('.mt-detail-card').count(),5);
+    await capture('24-mesa-leque-consulta-integral');
+    await page.locator('[data-action=close]').click();
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });
