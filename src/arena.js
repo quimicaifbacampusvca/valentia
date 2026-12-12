@@ -1,3 +1,4 @@
+import {localPreparation,fillNames} from './ui/preparation-view.js';
 import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
@@ -22,7 +23,9 @@ function seat(p,i,position){
   const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
   return '<section class="mt-seat mt-'+position+(active?' mt-active':'')+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t)+(p.zones[t].length?'<small>'+LABELS[t]+'</small>':'')+'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div></div><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+'</span><span class="mt-player-stats">'+total+' cartas · '+scores(p)+'/3</span></button></section>';
 }
-function setup(){clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML='<section class="panel mt-setup"><h1>Preparar partida</h1><p>Escolha a quantidade de jogadores.</p><label for="mt-count">Jogadores</label> <select id="mt-count">'+[2,3,4,5,6].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join('')+'</select> <button class="primary" data-action="start">Iniciar</button></section>';}
+let localNames=[];
+function setup(){clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
+
 
 function controls(){
   if(online&&state.phase==='recipient'&&state.pending.target!==mySeat)return '<strong>Aguardando '+esc(state.players[state.pending.target].name)+' alocar a carta.</strong>';
@@ -106,7 +109,7 @@ function render(){
   const dialog=root.querySelector('#mt-detail');
   if(dialog){dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();inspected=null;selected=null;destination=null;geometry=false;render();});}
 }
-root.addEventListener('change',e=>{if(e.target.id==='mt-target'){target=Number(e.target.value);root.querySelectorAll('.mt-player').forEach(b=>b.classList.toggle('mt-target',Number(b.dataset.owner)===target));}});
+root.addEventListener('change',e=>{if(e.target.id==='mt-count'){fillNames(root,localNames);return;}if(e.target.id==='mt-target'){target=Number(e.target.value);root.querySelectorAll('.mt-player').forEach(b=>b.classList.toggle('mt-target',Number(b.dataset.owner)===target));}});
 const handleClick=async e=>{
   const b=e.target.closest('button');if(!b){const seat=e.target.closest('.mt-seat');if(seat){inspected={owner:Number(seat.dataset.seat)};selected=null;render();}return;}
   try{
@@ -139,7 +142,7 @@ const handleClick=async e=>{
       const payload=a==='give'?{target:Number(root.querySelector('#mt-target').value)}:a==='place'?{type:b.dataset.type}:{};
       await send('arena-'+a,payload);return;
     }
-    if(a==='start'){state=start(catalog,Number(root.querySelector('#mt-count').value));target=state.active;}
+    if(a==='start'){const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value));state.players.forEach((p,i)=>p.name=names[i]);target=state.active;}
     else if(a==='begin')begin(state);
     else if(a==='give')give(state,Number(root.querySelector('#mt-target').value));
     else if(a==='place')place(state,b.dataset.type);

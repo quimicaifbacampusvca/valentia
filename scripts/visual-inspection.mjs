@@ -73,10 +73,14 @@ for (const [name, width, height] of [
     await page.locator('.play-portal[href="local.html"]').click();
     await page.locator('#mt-count').waitFor();
     await page.locator('#mt-count').selectOption('4');
+    await page.locator('#mt-names input').nth(0).fill('Ana');
+    await page.locator('#mt-count').selectOption('2');await page.locator('#mt-count').selectOption('4');
+    assert.equal(await page.locator('#mt-names input').nth(0).inputValue(),'Ana');
     await capture('03-preparacao-local');
     await page.locator('[data-action=start]').click();
     await page.locator('[data-action=begin]').click();
     await page.locator('.mt-table').waitFor();
+    assert.equal(await page.locator('.mt-seat[data-seat="0"]').getAttribute('aria-label'),'Ana');
     await capture('04-arena-local');
     if (width <= 800) {
       await page.locator('.mt-player').first().click();
@@ -88,7 +92,11 @@ for (const [name, width, height] of [
     await go('online.html');
     await page.locator('#create-mode').waitFor();
     await capture('06-criar-sala');
-    await page.locator('#join-mode').click();
+    await page.locator('#name').fill('Ana');await page.locator('#join-mode').click();
+    await page.locator('#code').fill('AB12345678');
+    await page.locator('#create-mode').click();await page.locator('#join-mode').click();
+    assert.equal(await page.locator('#name').inputValue(),'Ana');assert.equal(await page.locator('#code').inputValue(),'AB12345678');
+    assert.equal(await page.locator('.vp-preview').count(),0);
     await capture('07-entrar-sala');
     await go('online.html#sala=AB12345678');
     await page.reload();
@@ -99,6 +107,7 @@ for (const [name, width, height] of [
     await page.locator('#name').fill('Jogador 1');
     await page.locator('#entry-submit').click();
     await page.locator('#begin').waitFor();
+    assert.equal(await page.locator('.vp-seat[data-occupied="true"]').count(),2);assert.equal(await page.locator('.vp-seat[data-occupied="false"]').count(),4);
     await capture('09-lobby-fixture');
     await page.locator('#begin').click();
     await page.locator('.mt-table').waitFor();
