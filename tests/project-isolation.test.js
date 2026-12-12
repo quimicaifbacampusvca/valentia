@@ -6,5 +6,5 @@ test('nenhum endpoint Supabase externo nos arquivos executáveis',()=>{
  function visit(dir){for(const ent of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const f=path.join(dir,ent.name);if(ent.isDirectory())visit(f);else if(/\.(js|mjs|ts|sql|yml|yaml|json|toml)$/.test(f))files.push(f);}}
  roots.forEach(visit);files.push(...fs.readdirSync(root).filter(f=>f.endsWith('.html')));
  for(const f of files){const s=fs.readFileSync(path.join(root,f),'utf8');assert.ok(!s.includes('imnvwsdmflkcpzukhols'),f);for(const m of s.matchAll(/https?:\/\/([a-z0-9]+)\.supabase\.co\b/g))assert.equal(m[1],'lqbhqnuegcsiozribmvk',f);}
- const client=fs.readFileSync(path.join(root,'src/online-client.js'),'utf8');assert.ok(client.includes('configured=isValentiaConfig(config)'));assert.ok(client.includes('if(!configured)throw'));
+ const client=fs.readFileSync(path.join(root,'src/online-client.js'),'utf8');assert.ok(/configured\s*=\s*isValentiaConfig\(config\)/.test(client));assert.ok(/if\s*\(\s*!configured\s*\)\s*(?:\{\s*)?throw/.test(client));
 });

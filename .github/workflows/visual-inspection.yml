@@ -1,7 +1,7 @@
 name: Inspeção visual Valentia
 on:
   push:
-    branches: [feat/interface-valentia]
+    branches: [feat/interface-valentia, refactor/arquitetura-build]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,13 +16,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: |
-          python3 -m http.server 8000 > /tmp/valentia-http.log 2>&1 &
+          python3 -m http.server 8000 --directory dist > /tmp/valentia-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
           node scripts/visual-inspection.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: valentia-pr3-capturas-visuais
+          name: valentia-capturas-visuais
           path: visual-captures/
           if-no-files-found: warn
