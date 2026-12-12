@@ -1,4 +1,5 @@
 // Shared presentation only: never alters the authoritative state or card identity.
+let playerPanelOpen=null,actionPanelOpen=true;
 export function arrangeMatch(root,{online=false}={}){
  const players=root.querySelector('.players');if(!players)return;
  const table=root.querySelector('.table');
@@ -16,8 +17,9 @@ export function arrangeMatch(root,{online=false}={}){
   table.remove();parts[0]?.classList.add('match-stage');parts[1]?.classList.add('match-actions');
   parts[0]?.querySelector('.row')?.classList.add('table-cards');
  }
- const side=document.createElement('details');side.className='match-player-drawer';side.open=true;
- const summary=document.createElement('summary');summary.textContent='Jogadores';side.append(summary,players);workspace.append(side);
+ const side=document.createElement('details');side.className='match-player-drawer';side.open=playerPanelOpen??!matchMedia('(max-width:800px)').matches;side.addEventListener('toggle',()=>{playerPanelOpen=side.open;});
+ const summary=document.createElement('summary');summary.innerHTML='<span>Jogadores</span><span aria-hidden="true" class="panel-chevron">⌄</span>';side.append(summary,players);workspace.append(side);
+ const actions=workspace.querySelector('.match-actions');if(actions){const actionDrawer=document.createElement('details');actionDrawer.className='match-action-drawer';actionDrawer.open=actionPanelOpen;const caption=document.createElement('summary');caption.innerHTML='<span>Ações</span><span aria-hidden="true" class="panel-chevron">⌄</span>';actions.before(actionDrawer);actionDrawer.append(caption,actions);actionDrawer.addEventListener('toggle',()=>{actionPanelOpen=actionDrawer.open;});}
 }
 export function arrangePreparation(root){
  const form=root.querySelector('.panel');if(!form)return;

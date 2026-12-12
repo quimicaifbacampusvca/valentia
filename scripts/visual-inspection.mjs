@@ -27,10 +27,10 @@ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844],['comp
  const go=async(path)=>{await page.goto(base+path);};
  try{
   await go('index.html');await capture('01-inicio');
-  await page.locator('.nav-menu summary').click();await capture('02-menu');
-  await page.locator('.nav-menu summary').click();await page.locator('.lobby-play').click();await page.locator('.play-portals').waitFor();await capture('02b-jogar');
+  await page.locator('#menu-open').click();await page.locator('#game-menu[open]').waitFor();await capture('02-menu');
+  await page.keyboard.press('Escape');await page.locator('#game-menu').waitFor({state:'hidden'});if(width<=800)await page.locator('#preview-toggle').click();await page.locator('.deck-preview-card[data-slot="0"]').click();assert.equal(await page.locator('.deck-preview-card[data-slot="0"]').getAttribute('aria-pressed'),'true');await capture('02a-leque-interativo');await page.locator('.lobby-play').click();await page.locator('.play-portals').waitFor();await capture('02b-jogar');
   await page.locator('.play-portal[href="local.html"]').click();await page.locator('#count').waitFor();await page.locator('#count').selectOption('4');await capture('03-preparacao-local');
-  await page.locator('#start').click();await page.locator('#target').waitFor();await page.locator('.match-workspace').waitFor();await capture('04-arena-local');
+  await page.locator('#start').click();await page.locator('#target').waitFor();await page.locator('.match-workspace').waitFor();await capture('04-arena-local');if(width<=800){await page.locator('.match-player-drawer summary').click();await capture('04b-jogadores');}
   await page.locator('#hidden').click();await page.locator('#end').waitFor();await capture('05-turno-local');
   await go('online.html');await page.locator('#create-mode').waitFor();await capture('06-criar-sala');
   await page.locator('#join-mode').click();await capture('07-entrar-sala');
@@ -38,7 +38,7 @@ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844],['comp
   await page.locator('#create-mode').click();await page.locator('#name').fill('Jogador 1');await page.locator('#entry-submit').click();await page.locator('#begin').waitFor();await capture('09-lobby-fixture');
   await page.locator('#begin').click();await page.locator('#target').waitFor();await page.locator('.match-workspace').waitFor();await capture('10-arena-online-fixture');
   await go('baralho.html');await page.locator('.library-item').first().waitFor();await page.locator('#family').selectOption('1A');await capture('11-biblioteca');
-  await page.locator('.library-item').first().click();await page.locator('#inspect[open]').waitFor();await capture('12-carta-ampliada');
+  await page.locator('.library-item').first().click();await page.locator('#inspect[open]').waitFor();await capture('12-carta-ampliada');await page.locator('#detail-next').click();assert.equal(await page.locator('#detail-position').textContent(),'2 / 14');await capture('12b-proxima-carta');
   await go('regras.html');await capture('13-regras');
  }catch(e){findings.push({viewport:name,error:e.message});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}
  await context.close();
