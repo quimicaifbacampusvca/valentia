@@ -24,3 +24,6 @@ Local oficial e experimental importam arena.js. Online negocia protocolo arena-v
 
 ## Gravação em vídeo 2×
 Workflow Firefox mantém WebM original e MP4 com setpts=0.5*PTS, sem acelerar o motor. Sequência separada de screenshots reais durante replay de vitória para contornar omissão do dialog pelo gravador. Testes locais acessam local.html oficial; online determinístico usa dois clientes e o modelo arena-v2 do servidor com cartas oficiais, inclui realocação fora do turno. Smoke real identifica se o servidor ainda está no protocolo legado; não equivale à homologação do v2. Não publicar sem validar Edge Function e paridade.
+
+## Correção de orientação das conquistas
+A arte de cada carta conquistada gira 90° em sua própria caixa horizontal 16:9, relativamente ao assento, e as cartas empilham com degrau de 20% da altura horizontal. Nova conquista: translação no eixo do proprietário e rotação progressiva em 620 ms, antes do modal de vitória; sem repetir ao consultar, reorganizar ou sincronizar estados já conhecidos. Movimento reduzido respeitado. Testes medem a proporção de cada carta e a matriz de rotação da imagem, verificam ausência de repetição ao reabrir a consulta, e conferem os três tipos no local e nos dois clientes online de teste. Não altera as regras nem implanta o servidor.

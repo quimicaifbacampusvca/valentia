@@ -1,3 +1,4 @@
+import {assertHorizontal} from './assert-horizontal.mjs';
 import {firefox} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -88,6 +89,7 @@ async function local(viewport,name){
     await pause(page,220);
    }
   }
+  for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(page,0,type,count);
   await victory(rec,9,/Jogador 1 venceu/);
  }finally{await close(rec);}
 }
@@ -160,8 +162,9 @@ async function online(){
    if(i+2<plan.length){await actor.page.bringToFront();await actor.page.locator('[data-action=reveal]').click({timeout:15000});await until(()=>room.state.phase==='hidden');}
   }
   await a.page.bringToFront();await a.page.locator('.ve-dialog[open]').waitFor({timeout:15000});
+  for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(a.page,0,type,count);
   await victory(a,9,/Anfitrião venceu/);
-  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});await victory(b,9,/Anfitrião venceu/);
+  await b.page.bringToFront();await b.page.locator('.ve-dialog[open]').waitFor({timeout:15000});for(const [type,count] of [['metalica',5],['ionica',2],['covalente',2]])await assertHorizontal(b.page,0,type,count);await victory(b,9,/Anfitrião venceu/);
   assert.equal(room.state.winner,0);
  }finally{await Promise.all([close(a),close(b)]);}
 }

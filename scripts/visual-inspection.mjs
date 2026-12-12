@@ -1,3 +1,4 @@
+import {assertHorizontal} from './assert-horizontal.mjs';
 import { chromium } from 'playwright';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
@@ -170,6 +171,7 @@ for (const [name, width, height] of [
     assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
+    await assertHorizontal(page,0,'covalente',5,{fresh:true});
     await capture('18-mesa-conquista-horizontal');
     await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
     await page.locator('.mt-player-detail[open]').waitFor();
@@ -182,6 +184,8 @@ for (const [name, width, height] of [
     assert.equal(await page.locator('.mt-bond').count(),4);
     await capture('19-mesa-CH4-superior');
     await page.locator('[data-action=close]').click();
+    const stableWin=await assertHorizontal(page,0,'covalente',5);
+    assert.equal(await stableWin.evaluate(el=>el.classList.contains('mt-new-win')),false,'Consulta não reanima conquista');
     for(const count of [2,3,5,6]){
       await go('mesa-teste.html');
       await page.locator('#mt-count').selectOption(String(count));

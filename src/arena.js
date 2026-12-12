@@ -6,6 +6,8 @@ import {groupLayout,groupScene,seatPositions} from './ui/mesa-layout.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
 let catalog,state=initial,selected=null,inspected=null,target=null,destination=null,geometry=false,disposed=false;
+let knownWins=null,newWins=new Set(),victoryTimer=null;
+const winKey=(owner,type,cards)=>owner+':'+type+':'+cards.map(c=>c.uid).sort().join(',');
 const canEdit=owner=>state.phase!=='finished'&&state.phase!=='handoff'&&(!online||owner===mySeat);
 function update(next){if(disposed)return;state=next;if(selected&&!state.players[selected.owner]?.zones[selected.type].some(c=>c.uid===selected.uid))selected=null;render();}
 
@@ -13,14 +15,14 @@ const img=(c,back=false)=>c?'<img src="'+esc(back?c.backUrl:c.frontUrl)+'" alt="
 const scores=p=>TYPES.filter(t=>p.wins[t]).length;
 function stack(cards,owner,type,locked=false){
   if(!cards.length) return locked?'':'<span class="mt-empty-group" aria-label="'+LABELS[type]+' sem cartas">·</span>';
-  return '<button class="mt-stack '+(locked?'mt-won':'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span><span class="mt-count">'+(locked?'1 ponto':cards.length)+'</span></button>';
+  return '<button class="mt-stack '+(locked?'mt-won'+(newWins.has(winKey(owner,type,cards))?' mt-new-win':''):'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span><span class="mt-count">'+(locked?'1 ponto':cards.length)+'</span></button>';
 }
 function seat(p,i,position){
   const active=i===state.active;
   const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
   return '<section class="mt-seat mt-'+position+(active?' mt-active':'')+'" data-seat="'+i+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t)+(p.zones[t].length?'<small>'+LABELS[t]+'</small>':'')+'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div></div><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+'</span><span class="mt-player-stats">'+total+' cartas · '+scores(p)+'/3</span></button></section>';
 }
-function setup(){state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML='<section class="panel mt-setup"><h1>Preparar partida</h1><p>Escolha a quantidade de jogadores.</p><label for="mt-count">Jogadores</label> <select id="mt-count">'+[2,3,4,5,6].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join('')+'</select> <button class="primary" data-action="start">Iniciar</button></section>';}
+function setup(){clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML='<section class="panel mt-setup"><h1>Preparar partida</h1><p>Escolha a quantidade de jogadores.</p><label for="mt-count">Jogadores</label> <select id="mt-count">'+[2,3,4,5,6].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join('')+'</select> <button class="primary" data-action="start">Iniciar</button></section>';}
 
 function controls(){
   if(online&&state.phase==='recipient'&&state.pending.target!==mySeat)return '<strong>Aguardando '+esc(state.players[state.pending.target].name)+' alocar a carta.</strong>';
@@ -86,11 +88,20 @@ function activeDock(){
 function render(){
   if(!state)return setup();
   if(state.phase==='handoff'&&!online){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
+  clearTimeout(victoryTimer);
+  const currentWins=new Set(state.players.flatMap((p,i)=>TYPES.flatMap(t=>p.wins[t]?[winKey(i,t,p.wins[t].cards)]:[])));
+  newWins=new Set(knownWins===null?[]:[...currentWins].filter(k=>!knownWins.has(k)));
+  knownWins=currentWins;
+  if(state.phase==='finished'){inspected=null;selected=null;destination=null;geometry=false;}
   if(target===null)target=state.active;
   const positions=seatPositions(state.players.length);
   const seats=positions.map((pos,k)=>{const i=k;return seat(state.players[i],i,pos);}).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Turno '+state.turn+'</strong><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles"><div class="mt-pile mt-deck">'+img(online?state.hint:state.deck.at(-1),true)+'<small>Fechada</small></div><div class="mt-pile">'+img(state.open)+'<small>Aberta</small></div><div class="mt-pile">'+img(online?state.discardTop:state.discard.at(-1))+'<small>Descarte '+(online?state.discardCount:state.discard.length)+'</small></div></div></section></div></div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail();
-  if(state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});
+  if(state.phase==='finished'){
+    const show=()=>{if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
+    if(newWins.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)victoryTimer=setTimeout(show,680);
+    else show();
+  }
   const dialog=root.querySelector('#mt-detail');
   if(dialog){dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();inspected=null;selected=null;destination=null;geometry=false;render();});}
 }
@@ -111,7 +122,13 @@ const handleClick=async e=>{
       if(!canEdit(owner))return;
       if(!selected){if(c)selected={owner,type,uid:c.uid};render();return;}
       const payload={owner,from:selected.type,uid:selected.uid,to:type,swapUid:type!==selected.type?c?.uid??null:null,position:index};
-      if(online){if(!await send('arena-move',payload))return;}else move(state,owner,payload.from,payload.uid,type,payload.swapUid,index);
+      if(online){
+        // Atualização autoritativa renderiza uma única vez, sem interromper a animação de conquista.
+        const previous=selected;selected=null;inspected.type=type;destination=type;
+        if(!await send('arena-move',payload)){selected=previous;render();}
+        return;
+      }
+      move(state,owner,payload.from,payload.uid,type,payload.swapUid,index);
       selected=null;inspected.type=type;destination=type;render();return;
     }
     if(a==='cancel'){selected=null;destination=null;render();return;}
@@ -134,5 +151,5 @@ root.addEventListener('click',handleClick);
 if(online)render();else loadCatalog(fetch).then(c=>{if(!disposed){catalog=c;setup();}}).catch(e=>{root.textContent=e.message;});
 const restart=()=>{if(catalog&&(!state||confirm('Reiniciar partida?')))setup();};
 const restartButton=document.querySelector('#restart');if(!online)restartButton?.addEventListener('click',restart);
-return {update,dispose(){disposed=true;root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
+return {update,dispose(){disposed=true;clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
 }

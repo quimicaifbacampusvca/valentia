@@ -42,9 +42,25 @@
 .mt-fan-card {position:absolute;top:0;left:calc(var(--i)*(100% - var(--card-w))/max(1,var(--n) - 1));width:var(--card-w);height:100%;display:block;transform-origin:center bottom;}
 .mt-fan-card img,.mt-pile img,.mt-pending img {display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;}
 .mt-count {font-size:.62rem;font-weight:700;line-height:1.15;color:#4c3333;background:#fff6dfb0;border-radius:6px;padding:0 3px;}
-.mt-won {max-width:calc(var(--card-w)*1.8);}
-.mt-won .mt-fan {width:100%;height:calc(var(--card-w)*(.9 + (var(--n) - 1)*.16));}
-.mt-won .mt-fan-card {left:50%;top:calc(var(--i)*var(--card-w)*.16);width:var(--card-w);height:calc(var(--card-w)*1.65);transform:translate(-50%,-20%) rotate(90deg);transform-origin:center;}
+/* A caixa da conquista é horizontal; somente a arte original gira 90 graus.
+   O eixo Y é o eixo do proprietário, inclusive nos assentos laterais. */
+.mt-won {max-width:calc(var(--card-w)*16/9);}
+.mt-won .mt-fan {
+  --won-span:calc(1 + (var(--n) - 1)*.20);
+  width:100%;height:auto;aspect-ratio:calc(16/9 / var(--won-span));
+  isolation:isolate;filter:none;
+}
+.mt-won .mt-fan-card {
+  left:0;top:calc(var(--i)*.20*100%/var(--won-span));
+  width:100%;height:calc(100%/var(--won-span));aspect-ratio:16/9;
+  transform:none;transform-origin:center;z-index:calc(var(--i) + 1);
+}
+.mt-won .mt-fan-card img {
+  position:absolute;left:50%;top:50%;
+  width:56.25%;height:177.7777778%;max-width:none;max-height:none;
+  object-fit:contain;transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center;filter:drop-shadow(0 1px 1px #60412b66);
+}
 .mt-won .mt-count {color:#345533;}
 .mt-center {position:absolute;left:50%;top:47%;width:32%;transform:translate(-50%,-50%);z-index:2;}
 .mt-piles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;}
@@ -116,7 +132,13 @@
  .mt-public-cards img {max-height:105px;}
 }
 @media(max-width:360px){.mt-player {padding:2px 3px;}.mt-player-name {font-size:.57rem;}.mt-player-stats {font-size:.47rem;}.mt-avatar {width:15px;height:15px;}.mt-toolbar {font-size:.64rem;}.mt-pile small {font-size:.5rem;}}
-@media(prefers-reduced-motion:no-preference){.mt-won .mt-fan {animation:mt-settle .3s ease-out;}@keyframes mt-settle {from{opacity:.6;transform:translateY(-8px) rotate(-8deg)}to{opacity:1;transform:none}}}
+/* Só novas conquistas animam; abrir/fechar a doca não repete a transição. */
+@media(prefers-reduced-motion:no-preference){
+ .mt-won.mt-new-win .mt-fan-card {animation:mt-win-retreat .62s cubic-bezier(.2,.75,.25,1) both;}
+ .mt-won.mt-new-win .mt-fan-card img {animation:mt-win-turn .62s cubic-bezier(.2,.75,.25,1) both;}
+ @keyframes mt-win-retreat {from{transform:translateY(calc(-1.05 * var(--card-w)));}to{transform:translateY(0);}}
+ @keyframes mt-win-turn {from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(90deg);}}
+}
 
 /* Todas as cartas, assentos e pilhas pertencem ao mesmo plano projetado. */
 .mt-seat {--card-w:clamp(20px,3.9cqw,49px);}
