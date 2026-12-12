@@ -21,7 +21,9 @@ def patch_image(folder):
         assert patch.getchannel("A").getbbox(), "Identificadores ausentes no Cs"
         assert not original.crop(BOX).getchannel("A").getbbox() or original.crop(BOX).tobytes() == patch.tobytes(), "Região Fr não está vazia"
     result = original.copy()
-    result.paste(patch, BOX[:2])
+    with Image.open(BASE / "camadas" / "055-01.webp") as icon_layer:
+        mask = icon_layer.convert("RGBA").crop(BOX).getchannel("A").point(lambda p: 255 if p else 0)
+    result.paste(patch, BOX[:2], mask)
     # Verificar todos os canais, inclusive RGB sob transparência.
     for channel in ImageChops.difference(original, result).split():
         bounds = channel.getbbox()
