@@ -156,6 +156,55 @@ for (const [name, width, height] of [
     await page.locator('[data-action=give]').click();
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
     await capture('16-mesa-distribuicao');
+    await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
+    await page.locator('#mt-detail[open]').waitFor();
+    await capture('17-mesa-consulta-superior');
+    await page.locator('[data-action=close]').click();
+    assert.equal(await page.locator('#mt-detail').count(),0);
+    // Baralho determinístico via RNG: cartas reais e ações do usuário, sem fixture de estado.
+    const {loadCatalog}=await import('../src/catalog-library.js');
+    const {makeDeck}=await import('../src/domain/mesa-teste.js');
+    const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
+    const unshuffled=makeDeck(cat,4,()=>0.999999);
+    const wanted=['001-02@1','006-01@1','001-02@2','001-02@3','001-02@4','011-02@1','017-01@1'];
+    const a=[...unshuffled], rng=[];
+    for(let i=a.length-1;i>0;i--){
+      const uid=wanted[a.length-1-i];
+      const j=uid?a.findIndex((c,k)=>k<=i&&c.uid===uid):i;
+      assert.ok(j>=0);rng.push((j+.25)/(i+1));[a[i],a[j]]=[a[j],a[i]];
+    }
+    await go('mesa-teste.html');
+    await page.locator('#mt-count').selectOption('4');
+    await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
+    await page.locator('[data-action=start]').click();
+    async function distribute(target,type){
+      await page.locator('#mt-target').selectOption(String(target));
+      await page.locator('[data-action=give]').click();
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+    }
+    await page.locator('[data-action=begin]').click();
+    await distribute(0,'covalente');await distribute(0,'covalente');
+    await page.locator('[data-action=reveal]').click();
+    await page.locator('[data-action=begin]').click();
+    await distribute(0,'covalente');await distribute(0,'covalente');
+    await page.locator('[data-action=reveal]').click();
+    await page.locator('[data-action=begin]').click();
+    await distribute(2,'ionica');await distribute(0,'covalente');
+    await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
+    await capture('18-mesa-conquista-horizontal');
+    await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card:disabled').count(),5);
+    await capture('19-mesa-CH4-superior');
+    await page.locator('[data-action=close]').click();
+    for(const count of [2,3,5,6]){
+      await go('mesa-teste.html');
+      await page.locator('#mt-count').selectOption(String(count));
+      await page.locator('[data-action=start]').click();
+      await page.locator('[data-action=begin]').click();
+      assert.equal(await page.locator('.mt-seat').count(),count);
+      await capture('20-mesa-'+count+'-jogadores');
+    }
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });
