@@ -287,3 +287,5 @@
 .mt-pile-dialog[open],.mt-review-dialog[open]{overflow:auto;overscroll-behavior:contain}
 .mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{object-fit:contain;image-rendering:auto}
 @media(max-width:800px){.mt-distribution-dialog .mt-pile-enlarged img{height:min(34dvh,260px)}.mt-distribution-dialog[open]{max-height:94dvh}.mt-recipient-panel>button[data-action=give-pile]{min-height:48px}.mt-review-dialog .mt-pile-enlarged img{height:min(55dvh,440px)}}
+
+.mt-turn-owner{font-weight:750;color:#663950;border:1px solid #b9916f;border-radius:12px;padding:4px 9px;background:#fff4e2;white-space:normal}.mt-seat[data-recipient=true] .mt-player{box-shadow:0 0 0 3px #e0a74e,0 0 18px #efc67c99}.mt-seat[data-recipient=true] .mt-player::after{content:'Destinatário';grid-column:1/-1;font-size:.6rem;text-align:center;font-weight:700}.mt-toolbar [role=status]{flex:1}@media(max-width:800px){.mt-toolbar .mt-turn-owner{flex:0 1 auto;font-size:.68rem}.mt-toolbar [role=status]{flex:1 1 35%}}

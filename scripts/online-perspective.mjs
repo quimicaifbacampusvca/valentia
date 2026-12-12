@@ -8,12 +8,15 @@ const out='perspective-captures',base='http://127.0.0.1:8000/';
 await fs.mkdir(out,{recursive:true});
 const browser=await firefox.launch({headless:true});
 const trace=[],fixture=process.env.VALENTIA_GUIDED_FIXTURE==='1';
+const totals=p=>Object.values(p.zones).flat().length+Object.values(p.wins).flatMap(w=>w?.cards??[]).length;
+const owned=(p,uid)=>Object.values(p.zones).flat().concat(Object.values(p.wins).flatMap(w=>w?.cards??[])).some(c=>c.uid===uid);
 try{
  for(const guestDesktop of [true,false]){
   const tag=guestDesktop?'convidado-desktop':'anfitriao-desktop';
-  const contexts=await Promise.all([0,1].map(i=>browser.newContext({viewport:(i===1)===guestDesktop?{width:1440,height:900}:{width:390,height:844}})));
+  const contexts=await Promise.all([0,1].map(i=>browser.newContext({viewport:(i===1)===guestDesktop?{width:1440,height:900}:{width:390,height:844},recordVideo:{dir:out+'/raw',size:(i===1)===guestDesktop?{width:1440,height:900}:{width:390,height:844}}})));
   const pages=await Promise.all(contexts.map(c=>c.newPage()));
   let state=null,room=null;
+  const deliveries=[0,0],decisions=[0,0],completed=[0,0];
   if(fixture)for(let i=0;i<2;i++){const uid='perspectiva-'+i;await pages[i].route('**/auth/v1/signup',r=>r.fulfill({json:{access_token:uid,expires_in:3600}}));await pages[i].route('**/functions/v1/valentia-room',async r=>{const {action,payload,revision}=r.request().postDataJSON();try{if(action==='create')room={code:'AB12345678',revision:0,members:[{uid,name:payload.name}],state:null};else if(action!=='read'){if(action!=='join'&&revision!==room.revision)return r.fulfill({status:409,json:{error:'Revisão desatualizada'}});if(change(room,uid,action,payload,deck,recipes))room.revision++;}await r.fulfill({json:project(room,uid)});}catch(e){await r.fulfill({status:400,json:{error:e.message}});}});}
   async function sync(i,{settle=true}={}){
    await pages[i].bringToFront();
@@ -44,10 +47,15 @@ try{
    await pages[1].goto(base+'online.html#sala='+state.code);await pages[1].locator('#name').fill('CI Perspectiva B');await action(1,'join','#entry-submit',true);
    await action(0,'start','#begin');assert.equal(state.state.protocol,'arena-v2');
    await views('inicio');
-   for(let turn=1;turn<=2;turn++){
+   for(let turn=1;turn<=4;turn++){
     const actor=state.state.active;
-    for(const [phase,next,owner] of [['hidden','open',actor],['open','reveal',1-actor]]){
+    assert.equal(actor,(turn-1)%2,'Alternância do jogador ativo');assert.equal(state.state.turn,turn);
+    // Cada participante toma as duas decisões; invertemos a origem por rodada.
+    const hiddenOwner=turn<=2?1-actor:actor,openOwner=1-hiddenOwner;
+    for(const [phase,next,owner] of [['hidden','open',hiddenOwner],['open','reveal',openOwner]]){
      assert.equal(state.state.phase,phase);
+     const before=state.state.players.map(totals);const oldIds=new Set(Object.values(state.state.players[owner].zones).flat().concat(Object.values(state.state.players[owner].wins).flatMap(w=>w?.cards??[])).map(c=>c.uid));
+     const expectedCard=phase==='open'?state.state.open:fixture?room.state.deck.at(-1):null;
      const spectator=1-actor;await sync(spectator);
      if(fixture&&phase==='hidden'){
       const modal=pages[spectator].locator('#mt-pile-dialog[open]');await modal.waitFor();
@@ -64,7 +72,9 @@ try{
      if(fixture&&phase==='hidden')assert.equal(await pages[actor].locator('#mt-pile-dialog img').getAttribute('src'),room.state.deck.at(-1).frontUrl);
      assert.equal(await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').getAttribute('aria-pressed'),'true');
      await pages[actor].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-consulta.png'});
-     await action(actor,'arena-give',selector);
+     await action(actor,'arena-give',selector);decisions[actor]++;
+     const delivered=state.state.pending?.card??expectedCard??Object.values(state.state.players[owner].zones).flat().concat(Object.values(state.state.players[owner].wins).flatMap(w=>w?.cards??[])).find(c=>!oldIds.has(c.uid));
+     if(state.state.pending)assert.equal(state.state.pending.target,owner,'Destinatário deve ser o assento selecionado');
      if(fixture)for(let i=0;i<2;i++){
       await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor({timeout:20000});
       const event=room.state.motions.filter(e=>e.kind==='give').at(-1);assert.equal(await modal.locator('img').getAttribute('src'),event.legs[0].frontUrl);assert.match(await modal.textContent(),new RegExp(room.state.players[owner].name));
@@ -82,11 +92,24 @@ try{
       else await action(owner,'arena-return','[data-action=return]');
      }
      assert.equal(state.state.phase,next);
+     deliveries[owner]++;
+     const after=state.state.players.map(totals);
+     assert.equal(after[1-owner],before[1-owner],'Carta não pode cair na bancada do outro participante');
+     assert.ok(after[owner]===before[owner]+1||/Estouro por duplicidade/.test(state.state.message),'Carta incorporada ou estouro legítimo');
+     if(delivered?.uid&&after[owner]===before[owner]+1)assert.ok(owned(state.state.players[owner],delivered.uid),'UID precisa pertencer ao destinatário');
+     trace.push({tag,kind:'entrega',turn,round:Math.ceil(turn/2),actor,source:phase,recipient:owner,before,after,uid:delivered?.uid});
+     for(let i=0;i<2;i++){
+      await sync(i);const p=pages[i];assert.equal(await p.locator('.mt-bottom').getAttribute('data-seat'),String(i));
+      const seat=p.locator('.mt-seat[data-seat="'+owner+'"]');assert.ok(await seat.count());
+      if(delivered?.uid&&after[owner]===before[owner]+1)assert.equal(await seat.locator('[data-card-uid="'+delivered.uid+'"]').count(),1,'Carta renderizada na bancada certa em ambos os clientes');
+      await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-entregue-'+i+'.png',fullPage:true});
+     }
     }
-    await action(actor,'arena-reveal','[data-action=reveal]');if(fixture)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),room.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);
+    await action(actor,'arena-reveal','[data-action=reveal]');if(fixture)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),room.state.open.frontUrl);await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
     await views('apos-turno'+turn);
    }
-  }finally{await Promise.all(contexts.map(c=>c.close()));}
+    assert.deepEqual(decisions,[4,4]);assert.deepEqual(deliveries,[4,4]);assert.deepEqual(completed,[2,2]);assert.equal(state.state.turn,5);assert.equal(state.state.active,0);trace.push({tag,kind:'resumo',decisions,deliveries,completed,nextRound:3,counts:state.state.players.map(totals)});
+  }finally{const videos=pages.map(p=>p.video());await Promise.all(contexts.map(c=>c.close()));await Promise.all(videos.map((v,i)=>v.saveAs(out+'/'+tag+'-jogador-'+(i+1)+'.webm')));}
  }
 }finally{await fs.writeFile(out+'/trace.json',JSON.stringify(trace,null,2));await browser.close();}
-console.log('PASS perspectiva e montes reais, desktop e mobile com papéis invertidos');
+console.log('PASS alternância: duas rodadas, quatro decisões e quatro entregas por jogador, desktop e mobile com papéis invertidos');
