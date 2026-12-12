@@ -282,3 +282,8 @@
 .mt-review-copy button{min-height:44px}
 .mt-distribute{min-height:44px}.mt-piles{gap:10px}
 @media(max-width:800px){.mt-toolbar strong{flex-basis:100%;text-align:center}.mt-toolbar [role=status]{flex:1;text-align:left}.mt-piles{gap:5px}.mt-pile small{font-size:.52rem;white-space:normal}.mt-review-dialog[open]{max-height:94dvh}.mt-review-layout{grid-template-columns:1fr}.mt-review-dialog .mt-pile-enlarged img{height:min(50dvh,390px)}.mt-review-copy{gap:7px;text-align:center}.mt-distribute{width:min(100%,320px)}}
+
+/* A imagem oficial permanece sem recorte; o painel permite rolagem em telas baixas. */
+.mt-pile-dialog[open],.mt-review-dialog[open]{overflow:auto;overscroll-behavior:contain}
+.mt-pile-dialog .mt-pile-enlarged img,.mt-review-dialog .mt-pile-enlarged img{object-fit:contain;image-rendering:auto}
+@media(max-width:800px){.mt-distribution-dialog .mt-pile-enlarged img{height:min(34dvh,260px)}.mt-distribution-dialog[open]{max-height:94dvh}.mt-recipient-panel>button[data-action=give-pile]{min-height:48px}.mt-review-dialog .mt-pile-enlarged img{height:min(55dvh,440px)}}

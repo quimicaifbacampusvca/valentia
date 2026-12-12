@@ -1,3 +1,4 @@
+import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
 import { chromium } from 'playwright';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
@@ -75,15 +76,16 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('4');
     await capture('03-preparacao-local');
     await page.locator('[data-action=start]').click();
-    await page.locator('[data-action=begin]').click();
+    await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await page.locator('.mt-table').waitFor();
     await capture('04-arena-local');
     if (width <= 800) {
       await page.locator('.mt-player').first().click();
       await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
-    await page.locator('[data-action=give]').click();
-    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click();
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('05-turno-local');
     await go('online.html');
     await page.locator('#create-mode').waitFor();
@@ -119,12 +121,13 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('4');
     await page.locator('[data-action=start]').click();
     await capture('14-mesa-passagem');
-    await page.locator('[data-action=begin]').click();
+    await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
     assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
     await capture('15-mesa-experimental');
-    await page.locator('[data-action=give]').click();
-    if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click();
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('16-mesa-distribuicao');
     await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
     await page.locator('.mt-organizer').waitFor();
@@ -149,11 +152,11 @@ for (const [name, width, height] of [
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
     await page.locator('[data-action=start]').click();
     async function distribute(target,type){
-      await page.locator('#mt-target').selectOption(String(target));
-      await page.locator('[data-action=give]').click();
-      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+      await page.locator(await chooseRecipient(page,target)).click();await settlePresentation(page);
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click(); await settlePresentation(page);
     }
-    await page.locator('[data-action=begin]').click();
+    await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(0,'covalente');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-stack:not(.mt-won)').click();
     await page.locator('[data-action=geometry]').click();
@@ -161,17 +164,19 @@ for (const [name, width, height] of [
     assert.equal(await page.locator('.mt-bond').count(),1);
     await capture('17a-mesa-montagem-parcial');
     await page.locator('[data-action=close]').click();
-    await page.locator('[data-action=reveal]').click();
-    await page.locator('[data-action=begin]').click();
+    await page.locator('[data-action=reveal]').click();await settlePresentation(page);
+    await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(0,'covalente');await distribute(0,'covalente');
-    await page.locator('[data-action=reveal]').click();
-    await page.locator('[data-action=begin]').click();
+    await page.locator('[data-action=reveal]').click();await settlePresentation(page);
+    await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(2,'ionica');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
     assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
-    await assertHorizontal(page,0,'covalente',5,{fresh:true});
+    await assertHorizontal(page,0,'covalente',5);
     await capture('18-mesa-conquista-horizontal');
     await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
     await page.locator('.mt-player-detail[open]').waitFor();
@@ -190,7 +195,8 @@ for (const [name, width, height] of [
       await go('mesa-teste.html');
       await page.locator('#mt-count').selectOption(String(count));
       await page.locator('[data-action=start]').click();
-      await page.locator('[data-action=begin]').click();
+      await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       assert.equal(await page.locator('.mt-seat').count(),count);
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
       assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
@@ -213,10 +219,11 @@ for (const [name, width, height] of [
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rolls);
     await page.locator('[data-action=start]').click();
     for(let i=0;i<plan.length;i+=2){
-      await page.locator('[data-action=begin]').click();
+      await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       await distribute(plan[i].owner,plan[i].type);
       await distribute(plan[i+1].owner,plan[i+1].type);
-      if(i+2<plan.length)await page.locator('[data-action=reveal]').click();
+      if(i+2<plan.length)await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
     await capture('21-mesa-seis-preenchida');
@@ -242,9 +249,10 @@ for (const [name, width, height] of [
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},fanRng);
     await page.locator('[data-action=start]').click();
     for(let i=0;i<fanPlan.length;i+=2){
-      await page.locator('[data-action=begin]').click();
+      await settlePresentation(page);await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       for(const [,owner] of fanPlan.slice(i,Math.min(i+2,5)))await distribute(owner,'ionica');
-      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();}
+      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();await settlePresentation(page);}
     }
     const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
     assert.equal(await fan.locator('.mt-fan-card').count(),5);

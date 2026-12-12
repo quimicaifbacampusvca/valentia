@@ -27,7 +27,7 @@ jobs:
         run: |
           python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          node scripts/firefox-partidas.mjs
+          if [ "$VALENTIA_LIVE" = 1 ]; then node scripts/online-perspective.mjs; else node scripts/firefox-partidas.mjs; fi
       - name: Vídeos MP4 em 2x e sequência de vitória
         if: always()
         run: |
@@ -47,5 +47,7 @@ jobs:
         if: always()
         with:
           name: valentia-firefox-${{ matrix.mode }}
-          path: firefox-captures/
+          path: |
+            firefox-captures/
+            perspective-captures/
           if-no-files-found: warn
