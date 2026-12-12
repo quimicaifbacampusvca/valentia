@@ -1,4 +1,6 @@
 # Valentia — direção de arte
+
+> Registro histórico da concepção. As artes oficiais WebP já estão em assets/cartas/ (98 registros); a estrutura efetiva está em [contrato v1](catalogo-oficial.md). Os caminhos e estados de produção abaixo refletem o protótipo anterior.
 Aprovado: referência pastel, fundo orgânico suave, tipografia elegante, sete famílias, Lewis central, sem distribuição por camadas e sem Libras.
 Verso: cor de família e marcas de valência; não mostra símbolo, Z ou variante específica. Padrões adicionais de comportamento ainda a definir: não revelar identidade por combinação de pistas.
 Frente: Z, símbolo, nome, família, Lewis e conexões validadas. Não usar cor como único identificador.

@@ -3,8 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test",
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 8000 --directory dist",
+    "format": "npx --yes prettier@3.6.2 --write '*.html' 'src/**/*.{js,css}' 'scripts/*.mjs' 'tests/*.js' 'supabase/functions/**/*.{js,ts}' 'data/*.json' package.json",
+    "format:check": "npx --yes prettier@3.6.2 --check '*.html' 'src/**/*.{js,css}' 'scripts/*.mjs' 'tests/*.js' 'supabase/functions/**/*.{js,ts}' 'data/*.json' package.json"
   }
 }
