@@ -1,3 +1,4 @@
+import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
 import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending} from './domain/mesa-teste.js';
@@ -77,6 +78,7 @@ function render(){
   const positions=seatPositions(state.players.length);
   const seats=positions.map((pos,k)=>{const i=k;return seat(state.players[i],i,pos);}).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Turno '+state.turn+'</strong><span role="status">'+esc(state.message)+'</span><small>'+state.deck.length+' no monte</small></div><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles"><div class="mt-pile mt-deck">'+img(state.deck.at(-1),true)+'<small>Fechada</small></div><div class="mt-pile">'+img(state.open)+'<small>Aberta</small></div><div class="mt-pile">'+img(state.discard.at(-1))+'<small>Descarte '+state.discard.length+'</small></div></div></section></div></div><div class="mt-action">'+controls()+'</div>'+activeDock()+detail();
+  if(state.phase==='finished')mountVictory(root,state,undefined,{mode:'mesa-local'});
   const dialog=root.querySelector('#mt-detail');
   if(dialog){dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();inspected=null;selected=null;render();});}
 }

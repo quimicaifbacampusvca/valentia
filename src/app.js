@@ -1,3 +1,4 @@
+import {mountVictory} from './ui/victory-view.js';
 import { start, draw, claim, endTurn, TYPES } from './engine.js';
 import { arrangeMatch, arrangePreparation } from './workspace.js';
 const root = document.querySelector('#app');
@@ -137,6 +138,7 @@ function setup() {
 function render() {
   root.innerHTML = renderLocalMatch(s, selected, msg, recipes, card, TYPES, labels);
   arrangeMatch(root);
+  if(s.phase==='finished')mountVictory(root,s,c=>card(c),{mode:'local'});
   const on = (id, fn) => {
     const el = document.getElementById(id);
     if (el) el.onclick = fn;

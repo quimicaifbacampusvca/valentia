@@ -1,3 +1,4 @@
+import {mountVictory} from './ui/victory-view.js';
 import { rpc, configured } from './online-client.js';
 import { arrangeMatch, arrangePreparation } from './workspace.js';
 import { roomCodeFrom, invitationUrl } from './room-invite.js';
@@ -168,6 +169,7 @@ function render() {
     playing = s && s.phase !== 'finished';
   root.innerHTML = renderOnlineMatch(room, selection, notice, card, labels);
   if (s && playing) arrangeMatch(root, { online: true });
+  if(s?.phase==='finished')mountVictory(root,s,c=>card(c),{mode:'online'});
   const on = (id, fn) => {
     const b = document.getElementById(id);
     if (b) b.onclick = fn;

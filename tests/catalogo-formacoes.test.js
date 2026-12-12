@@ -11,7 +11,7 @@ test('catálogo de triagem: IDs, estequiometria e limites',()=>{
  const unique=new Set();
  for(const r of data.entradas){
   assert.ok(!unique.has(r.id));unique.add(r.id);assert.equal(r.homologado,false);assert.ok(r.cartas>=2&&r.cartas<=5);assert.equal(r.nos.length,r.cartas);
-  const expected={};for(const [,s,n] of r.formula.matchAll(/([A-Z][a-z]?)(\\d*)/g))expected[s]=(expected[s]??0)+Number(n||1);
+  const expected={};for(const [,s,n] of r.formula.matchAll(/([A-Z][a-z]?)(\d*)/g))expected[s]=(expected[s]??0)+Number(n||1);
   const actual={};for(const n of r.nos){actual[n.simbolo]=(actual[n.simbolo]??0)+1;assert.ok(n.ids_candidatos.length);for(const id of n.ids_candidatos){const c=byId.get(id);assert.equal(c.simbolo,n.simbolo);assert.ok(c.abordagens.includes(r.categoria));}}
   assert.deepEqual(actual,expected);
   if(r.categoria==='ionica'){assert.equal(r.nos.reduce((s,n)=>s+n.carga,0),0);for(const n of r.nos){let net=0;for(const e of r.transferencias_modelo){if(e.de===n.posicao_estrutura)net+=e.eletrons;if(e.para===n.posicao_estrutura)net-=e.eletrons;}assert.equal(net,n.carga);}}
