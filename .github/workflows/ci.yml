@@ -1,9 +1,9 @@
 name: Testes Valentia
 on:
   pull_request:
-    branches: [main]
+    branches: [main, desenvolvimento]
   push:
-    branches: [desenvolvimento]
+    branches: [desenvolvimento, multiplayer-online]
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,5 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: node --check src/app.js
+
+      - run: node --check src/online.js && node --check src/online-client.js
