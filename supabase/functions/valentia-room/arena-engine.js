@@ -2,6 +2,15 @@
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
 const MAX = 5;
+// Histórico público limitado; nenhuma identidade do monte ainda fechado é publicada.
+export function recordMotion(s,kind,legs){
+  if(!legs.length)return;
+  s.motionSeq=(s.motionSeq??0)+1;
+  s.motions=[...(s.motions??[]),{seq:s.motionSeq,turn:s.turn,kind,legs:legs.map(({card,from,to,back=false})=>({uid:card.uid,frontUrl:card.frontUrl,backUrl:card.backUrl,name:card.nome,from,to,back}))}].slice(-64);
+}
+const bank=(owner,type,index)=>({kind:'group',owner,type,index});
+const pending=owner=>({kind:'recipient',owner});
+const pile=kind=>({kind});
 export const RECIPES = [
   ['ionica', 'NaCl', [['011-02'], ['017-01','017-02','017-03','017-04']]],
   ['ionica', 'MgO', [['012-02','012-03'], ['008-02','008-03']]],
@@ -46,7 +55,7 @@ export function makeDeck(catalog,n,random=Math.random) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random) {
   const deck=makeDeck(catalog,n,random);
-  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
+  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
 }
 function take(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];}
@@ -76,6 +85,7 @@ export function give(s,target,random=Math.random){
   if(phase==='open')s.open=null;
   s.pending={card:c,target,next:phase==='hidden'?'open':'reveal'};
   s.phase='recipient';s.message='Destinatário: '+s.players[target].name+'.';
+  recordMotion(s,'give',[{card:c,from:pile(phase),to:pending(target),back:phase==='hidden'}]);
   const options=destinations(s);
   // A carta aberta exige confirmação, inclusive quando só há uma categoria.
   // O destinatário tem oportunidade de gerenciar suas formações antes de incorporá-la.
@@ -89,19 +99,19 @@ export function destinations(s){
 export function place(s,t) {
   if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');
   const {card,target,next}=s.pending;
-  const p=s.players[target];p.zones[t].push(card);if(next==='open')s.closedRecipient=target;s.pending=null;s.phase=next;
+  const p=s.players[target];const index=p.zones[t].length;p.zones[t].push(card);recordMotion(s,'place',[{card,from:pending(target),to:bank(target,t,index)}]);if(next==='open')s.closedRecipient=target;s.pending=null;s.phase=next;
   s.message='Carta incorporada.';evaluate(s,p,t);finishIfWon(s);
 }
 // Só para permitir continuação do ensaio quando todas as zonas autorizadas estão cheias.
 // Não descarta conquistas nem inventa um estouro químico.
 export function returnPending(s){
   if(s.phase!=='recipient'||destinations(s).length)throw Error('Há destino disponível.');
-  const {card,next}=s.pending;s.deck.unshift(card);s.pending=null;s.phase=next;
+  const {card,target,next}=s.pending;recordMotion(s,'return',[{card,from:pending(target),to:pile('hidden'),back:true}]);s.deck.unshift(card);s.pending=null;s.phase=next;
   s.message='Sem espaço: carta devolvida ao fundo (regra provisória de teste).';
 }
 export function reveal(s,random=Math.random){
   if(s.phase!=='reveal')throw Error('Distribua as duas cartas antes.');
-  s.closedRecipient=null;s.open=take(s,random);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
+  s.closedRecipient=null;s.open=take(s,random);if(s.open)recordMotion(s,'reveal',[{card:s.open,from:pile('hidden'),to:pile('open'),back:true}]);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
   s.message='Passe o dispositivo ao próximo jogador.';
 }
 // Somente durante a decisão/alocação da carta aberta: destinatário que
@@ -119,15 +129,15 @@ export function move(s,owner,from,uid,to,swapUid=null,position=null){
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
   if(from===to){
     if(!Number.isInteger(position)||position<0||position>=a.length)throw Error('Posição indisponível.');
-    [a[i],a[position]]=[a[position],a[i]];s.message='Ordem reorganizada.';return;
+    const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';return;
   }
   if(swapUid!==null){
     const j=b.findIndex(x=>x.uid===swapUid),d=b[j];
     if(!d||!d.abordagens.includes(from))throw Error('Troca incompatível.');
-    a[i]=d;b[j]=c;
+    a[i]=d;b[j]=c;recordMotion(s,'swap',[{card:c,from:bank(owner,from,i),to:bank(owner,to,j)},{card:d,from:bank(owner,to,j),to:bank(owner,from,i)}]);
   }else{
     if(b.length>=MAX)throw Error('Sem espaço.');
-    a.splice(i,1);b.splice(Number.isInteger(position)?Math.max(0,Math.min(position,b.length)):b.length,0,c);
+    const j=Number.isInteger(position)?Math.max(0,Math.min(position,b.length)):b.length;a.splice(i,1);b.splice(j,0,c);recordMotion(s,'move',[{card:c,from:bank(owner,from,i),to:bank(owner,to,j)}]);
   }
   s.message='Movimentação realizada.';evaluate(s,p,from);evaluate(s,p,to);finishIfWon(s);
 }

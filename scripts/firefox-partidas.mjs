@@ -179,7 +179,7 @@ async function online(){
     }
     if(i===2&&room.state.phase==='open'){
       await sync(a);assert.equal(room.state.closedRecipient,0);
-      const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações do destinatário fora do turno');await sync(actor);
+      const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações do destinatário fora do turno');await sync(actor);const last=room.state.motionSeq;assert.ok(room.state.motions.some(e=>e.kind==='move'));for(const rec of [a,b]){await sync(rec);await rec.page.waitForFunction(seq=>Number(document.querySelector('#mesa')?.dataset.motionPlayed)>=seq,last,{timeout:20000});await rec.page.screenshot({path:out+'/'+rec.name+'-realocacoes-confirmadas.png'});}
     }
     await pause(actor.page,650);
    }

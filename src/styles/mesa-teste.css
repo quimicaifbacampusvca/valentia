@@ -253,3 +253,22 @@
 .mt-pile-dialog select,.mt-pile-dialog button.primary{min-height:44px;width:100%}
 .mt-seat[data-self=true] .mt-player-name{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:800px){.mesa-body #app[data-room-phase]:not([data-room-phase="lobby"]){padding:4px}.mt-pile-button{max-height:92px}.mt-action .mt-pending.mt-pile-button{width:44px;height:78px}}
+
+/* Modal responsivo e trilhas dos movimentos confirmados. */
+.mt-distribution-dialog[open]{width:min(94vw,850px)}
+.mt-distribution-layout{display:grid;gap:14px}
+.mt-distribution-dialog .mt-distribution-layout{grid-template-columns:minmax(120px,1fr) minmax(0,1.7fr);align-items:center}
+.mt-recipient-panel{display:grid;gap:10px;min-width:0}
+.mt-recipient-panel h3{margin:0;font-size:1rem}
+.mt-recipient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mt-recipient{display:grid;gap:6px;text-align:left;min-width:0;padding:9px;background:#fffaf3;color:#663950;border:1px solid #c9ab8d}
+.mt-recipient[aria-pressed=true]{background:#ead8cb!important;color:#663950!important;border:2px solid #663950;padding:8px}
+.mt-recipient-name{display:flex;align-items:center;gap:6px;min-width:0}
+.mt-recipient-name strong{font-size:.82rem;overflow-wrap:anywhere}
+.mt-recipient-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;font-size:.65rem}
+.mt-recipient-stats span{padding:4px 2px;text-align:center;background:#f5ede1;border-radius:4px;color:#663950}
+.mt-seat[data-eligible=true] .mt-player{outline:2px solid #648564;outline-offset:2px}
+.mt-motion-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.mt-motion-card{position:absolute;top:0;left:0;width:clamp(32px,5vw,78px);aspect-ratio:9/16;object-fit:contain;filter:drop-shadow(0 4px 6px #38262688);will-change:transform}
+.mt-motion-label{position:absolute;left:50%;top:clamp(75px,13vh,120px);transform:translateX(-50%);max-width:90vw;padding:6px 12px;border-radius:16px;background:#663950f2;color:#fffaf3;font-size:clamp(.72rem,1.1vw,.95rem);text-align:center;box-shadow:0 2px 8px #392b3344}
+@media(max-width:800px){.mt-distribution-dialog[open]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:88dvh;border-radius:18px 18px 0 0}.mt-distribution-dialog .mt-distribution-layout{grid-template-columns:1fr}.mt-distribution-dialog .mt-pile-enlarged img{height:min(22dvh,150px)}.mt-recipient-grid{gap:5px}.mt-recipient{padding:6px}.mt-recipient[aria-pressed=true]{padding:5px}}

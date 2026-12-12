@@ -49,7 +49,7 @@ try{
      assert.equal(await pages[spectator].locator('[data-action=give-pile]').count(),0);
      await pages[spectator].locator('[data-action=close-pile]').click();
      await sync(actor);await pages[actor].locator('[data-action=pile][data-pile="'+phase+'"]').click();
-     await pages[actor].locator('#mt-pile-target').selectOption(String(owner));
+     await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').click();assert.equal(await pages[actor].locator('[data-action=choose-recipient][data-owner="'+owner+'"]').getAttribute('aria-pressed'),'true');
      await pages[actor].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-consulta.png'});
      await action(actor,'arena-give','[data-action=give-pile]');
      if(state.state.phase==='recipient'){

@@ -51,3 +51,24 @@ test('servidor restringe realocação aos destinatários e fecha janela antes de
  change(room,'a','arena-reveal',{},[],[]);assert.equal(s.turn,2);assert.equal(s.active,1);assert.equal(s.phase,'hidden');assert.equal(s.closedRecipient,null);
  assert.deepEqual(all().map(x=>x.uid).sort(),initialIds,'Nenhuma carta criada, perdida ou duplicada durante a rodada');
 });
+
+test('eventos públicos numerados registram entrega, alocação, realocação e revelação',()=>{
+ const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state;s.deck.push(s.open);const extract=id=>s.deck.splice(s.deck.findIndex(c=>c.id===id),1)[0];const c=extract('012-01');s.open=extract('001-02');s.deck.push(c);
+ assert.deepEqual(project(room,'b').state.motions,[]);
+ change(room,'a','arena-give',{target:1},[],[]);
+ change(room,'b','arena-place',{type:'ionica'},[],[]);
+ const before=s.motionSeq;
+ assert.throws(()=>change(room,'a','arena-move',{from:'ionica',uid:c.uid,to:'metalica'},[],[]));
+ assert.equal(s.motionSeq,before);
+ change(room,'b','arena-move',{from:'ionica',uid:c.uid,to:'metalica'},[],[]);
+ change(room,'a','arena-give',{target:0},[],[]);change(room,'a','arena-place',{type:'covalente'},[],[]);change(room,'a','arena-reveal',{},[],[]);
+ const a=project(room,'a').state,b=project(room,'b').state;
+ assert.deepEqual(a.motions,b.motions);
+ assert.deepEqual(a.motions.map(e=>e.kind),['give','place','move','give','place','reveal']);
+ assert.deepEqual(a.motions.map(e=>e.seq),[1,2,3,4,5,6]);
+ assert.equal(a.motions[0].legs[0].from.kind,'hidden');assert.equal(a.motions[0].legs[0].to.owner,1);
+ assert.equal(a.motions[2].legs[0].uid,c.uid);assert.equal(a.motions[2].legs[0].from.type,'ionica');assert.equal(a.motions[2].legs[0].to.type,'metalica');
+ assert.deepEqual(Object.keys(b.hint),['backUrl']);assert.equal(b.deck,undefined);
+});
