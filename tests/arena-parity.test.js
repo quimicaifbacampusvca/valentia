@@ -109,3 +109,23 @@ test('duas rodadas completas: alternância 0,1,0,1 e entregas cruzadas com propr
 });
 
 test('modelos e encaixes idênticos cliente/servidor',()=>{for(const f of ['formation-models.js','formation-matcher.js'])assert.equal(fs.readFileSync(new URL('../src/domain/'+f,import.meta.url),'utf8'),fs.readFileSync(new URL('../supabase/functions/valentia-room/'+f,import.meta.url),'utf8'));});
+
+test('online: ligações por posição, sobra preservada e duplicidade sem reutilizar cartas',()=>{
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state,p=s.players[1],extract=id=>{
+   if(s.open?.id===id){const c=s.open;s.open=null;return c;}
+   const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,id);return s.deck.splice(i,1)[0];
+ };
+ s.deck.push(s.open);s.open=null;
+ const old=[extract('001-02'),extract('009-01')];p.wins.covalente={label:'HF',cards:old};
+ const group=['001-02','001-03','008-01','001-04'].map(extract);
+ p.zones.covalente=group.slice(0,-1);s.open=group.at(-1);s.phase='open';
+ const all=()=>[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])].map(c=>c.uid).sort();
+ const before=all();change(room,'a','arena-give',{target:1},[],[]);
+ assert.throws(()=>change(room,'a','arena-place',{type:'covalente'},[],[]));
+ change(room,'b','arena-place',{type:'covalente'},[],[]);
+ assert.equal(p.wins.covalente,null);assert.deepEqual(p.zones.covalente,[group[0]]);assert.deepEqual(s.discard.map(c=>c.uid).sort(),[...old,...group.slice(1)].map(c=>c.uid).sort());
+ assert.deepEqual(all(),before);assert.deepEqual(project(room,'a').state.players,project(room,'b').state.players);
+ assert.equal(project(room,'a').state.motions.at(-1).kind,'burst');
+});
