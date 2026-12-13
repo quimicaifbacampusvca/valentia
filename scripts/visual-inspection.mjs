@@ -10,6 +10,12 @@ const base = 'http://127.0.0.1:8000/';
 const out = 'visual-captures';
 await fs.mkdir(out, { recursive: true });
 const findings = [];
+// Continuar a diagnosticar todas as telas nas nove resoluções, mas guardar
+// apenas as 96 evidências representativas. IDs e cenários permanecem iguais.
+const coreShots=new Set(['05-turno-local','17-mesa-consulta-superior','17c-validar-metano','18-mesa-conquista-horizontal','20-mesa-2-jogadores','21-mesa-seis-preenchida','22-mesa-seis-consulta','23-mesa-leque-quatro-cartas']);
+const extraShots=new Set(['02-menu','10-arena-online-fixture','14-mesa-passagem','17b-adiar-ligacao','19-mesa-CH4-superior','24-mesa-saturacao']);
+const playerShots=new Set(['20-mesa-3-jogadores','20-mesa-4-jogadores','20-mesa-5-jogadores']);
+const shouldSave=(viewport,label)=>process.env.VALENTIA_FULL_CAPTURES==='1'||coreShots.has(label)||(['desktop','mobile','mobile-horizontal'].includes(viewport)&&extraShots.has(label))||(['desktop','mobile'].includes(viewport)&&playerShots.has(label));
 for (const [name, width, height] of [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
@@ -57,8 +63,9 @@ for (const [name, width, height] of [
         .filter((i) => !i.getAttribute('src') || !i.complete || i.naturalWidth === 0)
         .map((i) => i.getAttribute('src') || i.id || '(imagem sem src)'),
     }));
-    await page.screenshot({ path: out + '/' + name + '-' + label + '.png', fullPage: true });
-    findings.push({ viewport: name, screen: label, ...result, errors: [...errors] });
+    const saved=shouldSave(name,label);
+    if(saved)await page.screenshot({ path: out + '/' + name + '-' + label + '.png', fullPage: true, animations:'disabled' });
+    findings.push({ viewport: name, screen: label, saved, ...result, errors: [...errors] });
     errors = [];
   };
   const go = async (path) => {
@@ -69,6 +76,7 @@ for (const [name, width, height] of [
     await capture('01-inicio');
     await page.locator('#menu-open').click();
     await page.locator('#game-menu[open]').waitFor();
+    await page.locator('#game-menu').evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{})));});
     await capture('02-menu');
     await page.keyboard.press('Escape');
     await page.locator('#game-menu').waitFor({ state: 'hidden' });
