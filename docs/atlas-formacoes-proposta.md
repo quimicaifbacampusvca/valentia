@@ -34,3 +34,5 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Mobile vertical: uma formação por vez, sem faixa de rolagem horizontal; setas anterior/próximo com indicador de posição, controles compactos de filtro e detalhes, cartas ampliáveis.
 - Agrupar variantes válidas sob a mesma fórmula/modelo; permitir navegar entre variantes sem duplicar a formação no catálogo principal. Usar as artes e os encaixes reais homologados.
 - Preservar a estrutura da arena e a biblioteca existente. Implementação e inspeção visual ainda pendentes.
+
+- Ajuste aprovado: o texto central entre as setas é o nome do composto/espécie (por exemplo, Água), com o contador em linha secundária; Rede metálica para a regra metálica. Não usar o rótulo genérico Formações nessa posição.

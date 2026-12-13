@@ -6,7 +6,7 @@
       content="width=device-width,initial-scale=1" /><title>Valentia — Formações</title
     ><link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" /><link
       rel="stylesheet"
-      href="src/style.css" /><link rel="stylesheet" href="src/styles/learning.css" /></head
+      href="src/style.css" /><link rel="stylesheet" href="src/styles/learning.css" /><link rel="stylesheet" href="src/styles/atlas.css" /></head
   ><body
     ><header class="nav-header"
       ><a href="index.html" class="nav-control nav-back" aria-label="Voltar ao início"
@@ -24,7 +24,7 @@
           <path d="M19 12H5m7-7-7 7 7 7" /></svg></a
       ><div class="nav-title"
         ><img class="brand-logo" src="assets/brand/valentia.svg" alt="Valentia" /><p
-          >Formações</p
+          >Atlas de Formações</p
         ></div
       ><button
         type="button"
@@ -128,7 +128,27 @@
           ></nav
         ></dialog
       ></header
-    ><main id="app" class="learning-main">
-<section class="panel"><h1>Formações</h1><p>Catálogo de modelos de ligação do Valentia. Consulte os exemplos de encaixe e a disponibilidade em um baralho único de 98 variantes.</p><p class="muted">Modelos didáticos em revisão: uma montagem aceita pelo motor não comprova a existência ou estabilidade de uma substância. O baralho único está em validação no PR12.</p><div class="formation-filters"><label>Tipo <select id="formation-type"><option value="">Todos</option><option value="ionica">Iônica</option><option value="covalente">Covalente</option><option value="metalica">Metálica</option></select></label><label>Buscar <input id="formation-search" type="search" placeholder="Fórmula ou elemento"></label><label><input id="formation-available" type="checkbox"> Apenas montáveis no baralho único</label></div><p id="formation-status" role="status">Carregando modelos…</p><div id="formation-results" class="formation-results"></div><nav class="formation-pagination" aria-label="Páginas de formações"><button id="formation-prev" disabled>Anterior</button><span id="formation-page"></span><button id="formation-next" disabled>Próxima</button></nav></section></main>
+    ><main id="app" class="learning-main atlas-main">
+ <section class="panel atlas-panel" aria-label="Atlas de Formações">
+  <div class="atlas-filters"><label>Tipo <select id="formation-type"><option value="">Todos</option><option value="ionica">Iônica</option><option value="covalente">Covalente</option><option value="metalica">Metálica</option></select></label><label class="atlas-search">Buscar <input id="formation-search" type="search" placeholder="Nome, fórmula ou elemento"></label></div>
+  <p id="formation-status" role="status" class="muted">Carregando modelos…</p>
+  <div class="atlas-workspace">
+   <nav id="formation-results" aria-label="Escolher formação" class="atlas-list"></nav>
+   <article class="atlas-detail" id="atlas-detail" hidden>
+    <div class="atlas-heading"><h1 id="atlas-formula"></h1><span id="atlas-kind"></span></div>
+    <div id="atlas-stage" class="atlas-stage"></div>
+    <nav class="atlas-nav" aria-label="Navegação entre formações">
+     <button id="formation-prev" aria-label="Formação anterior" disabled>‹</button>
+     <div class="atlas-current"><strong id="atlas-name"></strong><small id="formation-page" aria-live="polite"></small></div>
+     <button id="formation-next" aria-label="Próxima formação" disabled>›</button>
+    </nav>
+    <nav class="atlas-variants" aria-label="Variantes da formação"><button id="variant-prev" aria-label="Variante anterior">‹</button><span id="variant-page"></span><button id="variant-next" aria-label="Próxima variante">›</button></nav>
+    <details class="atlas-info"><summary>Detalhes químicos</summary><p id="atlas-explanation"></p><p id="atlas-cards"></p><p class="muted">Modelo didático do jogo; não comprova geometria molecular, fase ou estabilidade da espécie real.</p></details>
+   </article>
+  </div>
+  <p id="atlas-empty" hidden>Nenhuma formação montável corresponde aos filtros.</p>
+ </section>
+ <dialog id="atlas-zoom" aria-labelledby="atlas-zoom-title"><div class="atlas-zoom-heading"><strong id="atlas-zoom-title"></strong><button id="atlas-zoom-close" aria-label="Fechar ampliação">×</button></div><img id="atlas-zoom-image" alt=""><p><a id="atlas-library-link">Consultar carta na biblioteca</a></p></dialog>
+</main>
     <script type="module" src="src/navigation.js"></script><script type="module" src="src/formations-library.js"></script></body
 ></html>

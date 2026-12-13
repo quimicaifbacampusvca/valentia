@@ -1,56 +1,59 @@
 import {loadCatalog} from './catalog-library.js';
-import {MODELS,compatibleNode,solveModel,modelSlotOrders} from './domain/formation-matcher.js';
-import {match} from './domain/mesa-teste.js';
+import {buildAtlas,labels,normalizeQuery} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
-const labels={ionica:'Iônica',covalente:'Covalente',metalica:'Metálica'};
-const norm=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).toLowerCase().trim();
-function witness(model,pool){
- const candidates=model.nodes.map((_,i)=>pool.filter(c=>compatibleNode(model,i,c)));
- const order=candidates.map((_,i)=>i).sort((a,b)=>candidates[a].length-candidates[b].length),used=new Set(),chosen=[];
- function search(k){
-  if(k===order.length){
-   const solved=solveModel(model,chosen);if(!solved)return null;
-   for(const slot of modelSlotOrders(model)){
-    const cards=slot.map(i=>solved.cards[i]);const result=match(model.type,cards);
-    if(result?.modelId===model.id)return result;
-   }return null;
-  }
-  for(const c of candidates[order[k]]){if(used.has(c.uid))continue;used.add(c.uid);chosen.push(c);const r=search(k+1);if(r)return r;chosen.pop();used.delete(c.uid);}return null;
- }return search(0);
-}
-const makePool=(catalog,n)=>catalog.filter(c=>c.abordagens.length).flatMap(c=>Array.from({length:n},(_,i)=>({...c,uid:c.id+'@'+(i+1)})));
-function entry(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
-async function init(){
- const catalog=await loadCatalog(fetch);
- // Mesma elegibilidade didática usada no ensaio de 98; não muda o motor.
- const normalized=catalog.map(c=>c.id==='087-01'&&!c.abordagens.length?{...c,abordagens:['ionica','metalica']}:c);
- const single=makePool(normalized,1),double=makePool(normalized,2);
- const rows=MODELS.map(m=>{const one=witness(m,single);const more=one?null:witness(m,double);return {model:m,one,more};});
- const metals=single.filter(c=>c.abordagens.includes('metalica')).slice(0,5);
- rows.push({model:{id:'metal-rule',label:'Rede metálica',type:'metalica',nodes:metals.map(c=>({symbol:c.simbolo}))},one:match('metalica',metals),more:null});
- let page=0;const size=12;
- function render(){
-  const term=norm(el('formation-search').value),type=el('formation-type').value,available=el('formation-available').checked;
-  const filtered=rows.filter(r=>(!type||r.model.type===type)&&(!available||r.one)&&(!term||norm(r.model.label).includes(term)||r.model.nodes.some(n=>norm(n.symbol)===term)));
-  const pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);
-  el('formation-status').textContent=filtered.length+' resultados · '+rows.filter(r=>r.one).length+' montáveis entre '+rows.length+' entradas (inclui regra metálica)';
-  el('formation-results').replaceChildren();
-  for(const r of filtered.slice(page*size,(page+1)*size)){
-   const d=entry('details',null,'formation-entry'),head=entry('summary'),status=r.one?'Montável com variantes únicas':r.more?'Exemplo requer cópias adicionais':'Sem encaixe encontrado';
-   d.dataset.modelId=r.model.id;
-   head.append(entry('strong',r.model.label),entry('small',labels[r.model.type]+' · '+status));d.append(head);
-   const body=entry('div',null,'formation-example'),example=r.one||r.more;
-   if(example){body.append(entry('p','Exemplo de ordem das cartas no jogo:'));
-    const images=entry('div',null,'formation-cards');
-    for(const c of example.cards){const a=entry('a');a.href='baralho.html?carta='+encodeURIComponent(c.id);const img=entry('img');img.src=c.frontUrl;img.alt=c.nome+' — variante '+c.id;img.loading='lazy';a.append(img);images.append(a);}body.append(images);
-    if(r.model.type==='metalica')body.append(entry('p','A regra didática exige cinco cartas elegíveis para a conquista metálica; não representa uma molécula.'));
-   }else body.append(entry('p','Nenhum exemplo encontrado com uma ou duas instâncias por variante. Não significa que a substância seja quimicamente impossível.'));
-   d.append(body);el('formation-results').append(d);
-  }
-  el('formation-page').textContent=(page+1)+' / '+pages;el('formation-prev').disabled=page===0;el('formation-next').disabled=page+1>=pages;
+const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
+function zoom(card){el('atlas-zoom-title').textContent=card.nome+' · '+card.classe;el('atlas-zoom-image').src=card.frontUrl;el('atlas-zoom-image').alt=card.nome;el('atlas-library-link').href='baralho.html?carta='+encodeURIComponent(card.id);el('atlas-zoom').showModal();}
+function draw(result,type){
+ const metallic=type==='metalica',layout=metallic?result.cards.map((_,i)=>({x:i%3,y:Math.floor(i/3),angle:0})):result.layout;
+ const pitch=180,w=92,h=164,points=layout.map(p=>({x:p.x*pitch,y:p.y*pitch,angle:p.angle}));
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y),minX=Math.min(...xs)-98,minY=Math.min(...ys)-98,width=Math.max(...xs)-minX+98,height=Math.max(...ys)-minY+98;
+ const stage=svg('svg',{viewBox:[minX,minY,width,height].join(' '),class:'atlas-geometry',role:'group','aria-label':'Encaixe das cartas homologado pelo motor'});
+ if(!metallic)for(const [i,j,order] of result.edges){
+  const a=points[i],b=points[j],dx=Math.sign(b.x-a.x),dy=Math.sign(b.y-a.y);
+  const extent=(p)=>dx?(p.angle%180===0?w/2:h/2):(p.angle%180===0?h/2:w/2);
+  for(let k=0;k<order;k++){const off=(k-(order-1)/2)*5;stage.append(svg('line',{x1:a.x+dx*extent(a)-dy*off,y1:a.y+dy*extent(a)+dx*off,x2:b.x-dx*extent(b)-dy*off,y2:b.y-dy*extent(b)+dx*off,class:'atlas-bond'}));}
  }
- for(const id of ['formation-search','formation-type','formation-available'])el(id).addEventListener('input',()=>{page=0;render();});
- el('formation-prev').addEventListener('click',()=>{page--;render();});el('formation-next').addEventListener('click',()=>{page++;render();});
- render();el('formation-results').dataset.ready='true';
+ result.cards.forEach((c,i)=>{
+  const p=points[i],g=svg('g',{transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+')',tabindex:0,role:'button','aria-label':'Ampliar '+c.nome+' '+c.classe,'data-card-id':c.id,'data-angle':p.angle,class:'atlas-card'});
+  const im=svg('image',{href:c.frontUrl,x:-w/2,y:-h/2,width:w,height:h});g.append(im);
+  const title=svg('title');title.textContent=c.nome+' · '+c.classe;g.append(title);
+  g.addEventListener('click',()=>zoom(c));g.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();zoom(c);}});stage.append(g);
+ });
+ el('atlas-stage').replaceChildren(stage);
+}
+async function init(){
+ const catalog=await loadCatalog(fetch),rows=buildAtlas(catalog);
+ let filtered=[],index=0,variant=0;
+ const type=el('formation-type'),search=el('formation-search'),list=el('formation-results');
+ function detail(){
+  const row=filtered[index];el('atlas-detail').hidden=!row;el('atlas-empty').hidden=!!row;
+  if(!row){el('atlas-stage').replaceChildren();return;}
+  const r=row.at(variant);if(!r)throw Error('Variante indisponível');
+  el('atlas-formula').textContent=row.model.label;el('atlas-kind').textContent=labels[row.model.type];el('atlas-name').textContent=row.name;
+  el('formation-page').textContent=(index+1)+' / '+filtered.length;
+  el('formation-prev').disabled=index===0;el('formation-next').disabled=index===filtered.length-1;
+  el('variant-page').textContent='Variante '+(variant+1).toLocaleString('pt-BR')+' / '+row.count.toLocaleString('pt-BR');
+  el('variant-prev').disabled=variant===0;el('variant-next').disabled=variant===row.count-1;
+  el('atlas-explanation').textContent=row.model.type==='metalica'?'Conjunto de cinco cartas metálicas elegíveis, conforme a regra atual do motor. Representa deslocalização eletrônica, não uma molécula.':row.model.type==='ionica'?'Modelo didático de transferência eletrônica e atração entre íons de cargas opostas.':'Modelo didático de compartilhamento de pares eletrônicos, com ordens de ligação validadas pelo motor.';
+  el('atlas-cards').textContent=r.cards.map(c=>c.nome+' ('+c.id+')').join(' · ');
+  draw(r,row.model.type);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  const active=list.children[index];if(active&&list.clientHeight&&active.offsetTop-list.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop;
+ }
+ function filter(){
+  const q=normalizeQuery(search.value);
+  filtered=rows.filter(r=>(!type.value||r.model.type===type.value)&&(!q||normalizeQuery(r.name).includes(q)||normalizeQuery(r.model.label).includes(q)||r.symbols.some(s=>normalizeQuery(s)===q||catalog.some(c=>c.simbolo===s&&normalizeQuery(c.nome)===q))));
+  index=variant=0;list.replaceChildren();
+  for(const [i,row] of filtered.entries()){
+   const b=document.createElement('button'),f=document.createElement('strong'),n=document.createElement('small');b.type='button';b.className='atlas-entry';b.dataset.modelId=row.model.id;f.textContent=row.model.label;n.textContent=row.name;b.append(f,n);b.onclick=()=>{index=i;variant=0;detail();};list.append(b);
+  }
+  el('formation-status').textContent=filtered.length+' formações montáveis';detail();
+ }
+ for(const item of [type,search])item.addEventListener('input',filter);
+ el('formation-prev').onclick=()=>{if(index>0){index--;variant=0;detail();}};
+ el('formation-next').onclick=()=>{if(index+1<filtered.length){index++;variant=0;detail();}};
+ el('variant-prev').onclick=()=>{if(variant>0){variant--;detail();}};
+ el('variant-next').onclick=()=>{if(variant+1<filtered[index].count){variant++;detail();}};
+ el('atlas-zoom-close').onclick=()=>el('atlas-zoom').close();
+ filter();list.dataset.ready='true';
 }
 init().catch(e=>{el('formation-status').textContent='Não foi possível carregar as formações.';console.error(e);});
