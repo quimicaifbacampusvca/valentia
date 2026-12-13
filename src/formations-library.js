@@ -37,6 +37,7 @@ async function init(){
   el('formation-results').replaceChildren();
   for(const r of filtered.slice(page*size,(page+1)*size)){
    const d=entry('details',null,'formation-entry'),head=entry('summary'),status=r.one?'Montável com variantes únicas':r.more?'Exemplo requer cópias adicionais':'Sem encaixe encontrado';
+   d.dataset.modelId=r.model.id;
    head.append(entry('strong',r.model.label),entry('small',labels[r.model.type]+' · '+status));d.append(head);
    const body=entry('div',null,'formation-example'),example=r.one||r.more;
    if(example){body.append(entry('p','Exemplo de ordem das cartas no jogo:'));

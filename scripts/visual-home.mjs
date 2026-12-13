@@ -102,13 +102,17 @@ for(const [name,width,height] of sizes){
    }else if(target==='formacoes.html'){
     await page.locator('#formation-results[data-ready=true]').waitFor({timeout:30000});
     await page.locator('#formation-search').fill('H2O');
-    const row=page.locator('.formation-entry').filter({hasText:'H₂O'});await row.waitFor();await row.locator('summary').click();
+    const exactFormula=f=>page.locator('.formation-entry').filter({has:page.getByText(f,{exact:true,selector:'summary strong'})});
+    const row=exactFormula('H₂O');await row.waitFor();assert.equal(await row.count(),1);await row.locator('summary').click();
     assert.equal(await row.locator('.formation-cards img').count(),3);
     await page.locator('#formation-search').fill('CH4');
-    assert.ok((await page.locator('.formation-entry').innerText()).includes('cópias adicionais'));
-    await page.locator('#formation-search').fill('H2O');await page.locator('.formation-entry summary').click();
+    const methane=exactFormula('CH₄');await methane.waitFor();assert.equal(await methane.count(),1);assert.ok((await methane.innerText()).includes('cópias adicionais'));
+    await page.locator('#formation-available').check();assert.equal(await methane.count(),0,'CH4 não pode aparecer no filtro de baralho único');await page.locator('#formation-available').uncheck();
+    await page.locator('#formation-search').fill('H2O');await row.locator('summary').click();
    }else await page.locator('h1').waitFor();
-   await page.evaluate(()=>window.scrollTo(0,0));
+   const stray=await page.locator('body').evaluate(el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean));
+   assert.deepEqual(stray,[],'Texto solto no corpo da página');
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await capture('03-'+(target.split('#')[1]||target.replace('.html','')),name==='desktop'||name==='mobile');
   }
  }catch(e){findings.push({viewport:name,error:e.message});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}
