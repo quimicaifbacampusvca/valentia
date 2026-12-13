@@ -93,7 +93,7 @@ for (const [name, width, height] of [
       await page.locator('.mt-player').first().click();
       await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
-    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('05-turno-local');
     await go('online.html');
@@ -142,7 +142,7 @@ for (const [name, width, height] of [
     assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
     assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
     await capture('15-mesa-experimental');
-    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('16-mesa-distribuicao');
     await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
