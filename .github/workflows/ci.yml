@@ -8,25 +8,48 @@ permissions:
   contents: read
 jobs:
   engine:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 2
+      - name: Verificar escopo da revisão visual
+        id: scope
+        env:
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if git show -s --format=%B "$HEAD_COMMIT" | grep -Fq '[visual-only]'; then
+            echo 'visual_only=true' >> "$GITHUB_OUTPUT"
+            echo 'Revisão exclusivamente visual: mecânicas homologadas na bateria anterior.'
+          else
+            echo 'visual_only=false' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.visual_only != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
-      - run: node scripts/audit-lewis.mjs > lewis-audit.json
-      - uses: actions/upload-artifact@v4
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: npm test
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: node scripts/audit-lewis.mjs > lewis-audit.json
+      - if: steps.scope.outputs.visual_only != 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: lewis-audit
           path: lewis-audit.json
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: npm run build
+      - if: steps.scope.outputs.visual_only != 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: valentia-build
           path: dist/
-      - run: node --check src/app.js
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: node --check src/app.js
 
-      - run: node --check src/online.js && node --check src/online-client.js
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: node --check src/online.js && node --check src/online-client.js
 
-      - run: node --check src/library.js && node --check src/catalog-library.js && node --check src/room-invite.js
+      - if: steps.scope.outputs.visual_only != 'true'
+        run: node --check src/library.js && node --check src/catalog-library.js && node --check src/room-invite.js

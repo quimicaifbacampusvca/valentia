@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   partida:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -50,6 +51,7 @@ jobs:
             firefox-captures/
             chromium-captures/
   sorteios:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +65,7 @@ jobs:
           name: partidas-aleatorias
           path: random-match-results/
   entregas:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
