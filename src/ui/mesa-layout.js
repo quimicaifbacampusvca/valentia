@@ -111,3 +111,19 @@ export function viewerSeats(count,viewer=0){
 export function fixedSeat(position){
  const seat=FIXED_SEATS.find(s=>s.position===position);if(!seat)throw Error('Posição fixa inválida.');return seat;
 }
+
+// Vista responsiva de celular vertical. A ponta inferior pertence ao
+// observador (online) ou ao participante com o dispositivo (local).
+// Percorrer o anel dos assentos físicos conserva a ordem, inclusive vazios.
+export const PORTRAIT_SEATS=Object.freeze([
+ {position:'bottom',x:50,y:88,angle:0},
+ {position:'right-lower',x:83,y:64,angle:-90},
+ {position:'right-upper',x:83,y:36,angle:-90},
+ {position:'top',x:50,y:12,angle:180},
+ {position:'left-upper',x:17,y:36,angle:90},
+ {position:'left-lower',x:17,y:64,angle:90},
+].map(Object.freeze));
+export function portraitSeat(slot,anchorSlot){
+ if(!Number.isInteger(slot)||slot<1||slot>6||!Number.isInteger(anchorSlot)||anchorSlot<1||anchorSlot>6)throw Error('Assento de celular inválido.');
+ return PORTRAIT_SEATS[(slot-anchorSlot+6)%6];
+}

@@ -10,7 +10,7 @@ const sizes=[['desktop',1440,900],['mobile',390,844],['compacto',320,568],['tabl
 const kinds=['hidden','open','discard'];
 // Estado de teste visual construído com as 98 variantes únicas; conquistas
 // passam pelo motor, sem criar cópias. Não é uma simulação de partidas.
-function fixture(n,mode){
+function fixture(n,mode,viewer=0){
  const s=start(catalog,n,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=null;
  const take=predicate=>{const i=s.deck.findIndex(predicate);assert.ok(i>=0,'Estoque insuficiente: '+mode);return s.deck.splice(i,1)[0];};
  const winners=mode==='formacoes'?0:mode==='uma-conquista'?1:mode==='duas-conquistas'?2:n;
@@ -33,7 +33,7 @@ function fixture(n,mode){
  s.protocol='arena-v2';s.phase='open';s.turn=3;s.active=0;
  const all=[...s.deck,s.open,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])];
  assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);
- return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},'0').state;
+ return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},String(viewer)).state;
 }
 // Medir os cartões efetivamente projetados, inclusive a orientação horizontal
 // da conquista. Sobreposição dentro do mesmo leque é intencional.
@@ -47,7 +47,7 @@ async function measure(page){
   const piles=slots.map((e,i)=>({kind:e.dataset.pile,empty:e.disabled,visible:getComputedStyle(e).visibility==='visible'&&(!e.disabled||getComputedStyle(e.querySelector('.mt-empty')).visibility==='visible'),...rect(e),quad:quads[i]}));
   const groups=cards.map((e,i)=>({owner:e.closest('.mt-seat').dataset.seat,group:e.closest('.mt-stack'),quad:quads[slots.length+i]}));
   const gap=(a,b)=>polygonGap(a.quad,b.quad),min=xs=>xs.length?Math.min(...xs):null;
-  const seats=[...document.querySelectorAll('.mt-seat,.mt-reserved')].map(e=>({slot:Number(e.dataset.fixedSlot),owner:e.dataset.seat??null,...rect(e)})).sort((a,b)=>a.slot-b.slot);
+  const seats=[...document.querySelectorAll('.mt-seat,.mt-reserved')].map(e=>({slot:Number(e.dataset.fixedSlot),owner:e.dataset.seat??null,portrait:e.dataset.portraitSeat,...rect(e)})).sort((a,b)=>a.slot-b.slot);
   const cardSizes=quads.slice(slots.length).map(q=>Math.min(...q.map((p,i)=>Math.hypot(p.x-q[(i+1)%q.length].x,p.y-q[(i+1)%q.length].y))));
   const markers=[...document.querySelectorAll('.mt-fixed-shell .mt-marker')].map(e=>{const score=e.querySelector('.mt-score'),r=score?.getBoundingClientRect();return {owner:Number(e.dataset.markerOwner),score:Number(score?.dataset.score),visible:!!r&&r.width>0&&r.height>0&&getComputedStyle(score).visibility==='visible',font:score?parseFloat(getComputedStyle(score).fontSize):0};});
   const cardsLoaded=cards.every(e=>{const im=e.querySelector('img'),r=im?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&im.complete&&im.naturalWidth>0});
@@ -80,7 +80,9 @@ for(const [name,width,height] of sizes){
    const expectedCards=s.players.reduce((sum,p)=>sum+Object.values(p.zones).flat().length+Object.values(p.wins).flatMap(w=>w?.cards??[]).length,0);
    const compact=width<=800||(width<=950&&height<=500);
    const minEdge=compact?12:24; // piso de miniatura; leitura integral exige ampliação.
-   const legible=base.cardsLoaded&&base.cardCount===expectedCards&&base.minCardEdge>=minEdge&&base.summaries.every(m=>m.visible&&m.font>=11&&!m.clipped)&&scoreOK;
+   const portrait=width<=800&&height>=width;
+   const legible=base.cardsLoaded&&base.cardCount===expectedCards&&base.minCardEdge>=minEdge&&base.summaries.every(m=>portrait?!m.visible:m.visible&&m.font>=11&&!m.clipped)&&scoreOK;
+   if(portrait){assert.equal(base.seats.find(p=>p.owner==='0').portrait,'bottom');assert.equal(new Set(base.seats.map(p=>p.portrait)).size,6);}
    const geomOK=legible&&base.allQuads&&base.seats.length===6&&base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
    if(planned||(!geomOK&&mode==='mesa-cheia'))await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
    let stable=true;const occupancy=[];let savedOccupancyFailure=false;
@@ -111,4 +113,30 @@ for(const [name,width,height] of sizes){
  }
  await ctx.close();
 }
-await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify({cases:results.length,passed:results.filter(r=>r.ok).length,slotChecks:results.reduce((n,r)=>n+(r.occupancy?.length??0),0),failures:results.filter(r=>!r.ok).map(({occupancy,...r})=>({...r,failedMasks:occupancy?.filter(x=>!x.ok).map(x=>x.mask)}))}));if(results.some(r=>!r.ok))process.exitCode=1;
+// Conferir todos os observadores reais no celular, não só o jogador 1.
+const portraitChecks=[];
+const portraitCtx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
+const portraitPage=await portraitCtx.newPage();
+for(let n=2;n<=6;n++)for(let viewer=0;viewer<n;viewer++){
+ try{
+  const state=fixture(n,'mesa-cheia',viewer);
+  await portraitPage.goto('http://127.0.0.1:8000/mesa-teste.html');
+  await portraitPage.evaluate(async ({state,viewer})=>{const old=document.querySelector('#mesa'),root=document.createElement('main');root.id='mesa';old.replaceWith(root);const {mountArena}=await import('/src/arena.js');window.__geometryArena=mountArena(root,{online:true,seat:viewer,initial:state,send:async()=>false});},{state,viewer});
+  await portraitPage.locator('.mt-table').waitFor();
+  const actual=await portraitPage.evaluate(()=>{const slots=[...document.querySelectorAll('.mt-seat,.mt-reserved')],seats=slots.map(e=>{const r=e.getBoundingClientRect();const mat=e.querySelector('.mt-mat');const m=mat?new DOMMatrixReadOnly(getComputedStyle(mat).transform):null;return {slot:Number(e.dataset.fixedSlot),owner:e.dataset.seat??null,position:e.dataset.portraitSeat,x:r.x+r.width/2,y:r.y+r.height/2,angle:m?Math.round(Math.atan2(m.b,m.a)*180/Math.PI):null};});return {seats,table:document.querySelector('.mt-plane').getBoundingClientRect().toJSON()};});
+  const mine=actual.seats.find(s=>s.owner===String(viewer));assert.equal(mine.position,'bottom');assert.equal(mine.angle,0);assert.equal(new Set(actual.seats.map(s=>s.position)).size,6);
+  const t=actual.table;assert.ok(mine.y>t.top+t.height*.75&&Math.abs(mine.x-(t.left+t.width/2))<3,'Ponta curta inferior');
+  const angles={bottom:0,'right-lower':-90,'right-upper':-90,top:180,'left-upper':90,'left-lower':90};
+  for(const s of actual.seats.filter(s=>s.owner!==null)){assert.equal(Math.abs(s.angle),Math.abs(angles[s.position]));if(s.position!=='top')assert.equal(s.angle,angles[s.position]);}
+  assert.equal(await portraitPage.locator('.mt-dock').getAttribute('data-dock-owner'),String(viewer));
+  await portraitPage.locator('[data-action="dock-next"]').click();
+  const next=(viewer+1)%n;assert.equal(await portraitPage.locator('.mt-dock').getAttribute('data-dock-owner'),String(next));
+  assert.equal(await portraitPage.locator('.mt-dock-expanded .mt-dock-cards img').count(),Object.values(state.players[next].zones).flat().length+Object.values(state.players[next].wins).flatMap(w=>w?.cards??[]).length);
+  await portraitPage.locator('[data-action="dock-prev"]').click();assert.equal(await portraitPage.locator('.mt-dock').getAttribute('data-dock-owner'),String(viewer));
+  assert.equal(await portraitPage.locator('.mt-seat[data-portrait-seat="bottom"]').getAttribute('data-seat'),String(viewer));
+  if(n===6){await portraitPage.locator('[data-action="toggle-dock"]').click();await portraitPage.screenshot({path:out+'/mobile-6j-observador-'+(viewer+1)+'.png',fullPage:true});}
+  portraitChecks.push({n,viewer,ok:true});
+ }catch(e){portraitChecks.push({n,viewer,ok:false,error:e.message});}
+}
+await portraitCtx.close();await fs.writeFile(out+'/relatorio-mobile-observadores.json',JSON.stringify(portraitChecks,null,2));console.log(JSON.stringify({portraitChecks:portraitChecks.length,portraitPassed:portraitChecks.filter(r=>r.ok).length,portraitFailures:portraitChecks.filter(r=>!r.ok)}));
+await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify({cases:results.length,passed:results.filter(r=>r.ok).length,slotChecks:results.reduce((n,r)=>n+(r.occupancy?.length??0),0),failures:results.filter(r=>!r.ok).map(({occupancy,...r})=>({...r,failedMasks:occupancy?.filter(x=>!x.ok).map(x=>x.mask)}))}));if(results.some(r=>!r.ok)||portraitChecks.some(r=>!r.ok))process.exitCode=1;
