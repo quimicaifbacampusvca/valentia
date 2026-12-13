@@ -15,7 +15,8 @@ test('excesso de proporção iônica comprovado antes da saturação, sem destru
  assert.equal(s.motions.at(-1).kind,'excess-electronic');
 });
 test('dueto e octeto: excesso demonstrável não é mera falta de ligação',()=>{
- assert.equal(classifyFormation('covalente',cards(['001-02','001-03','001-04'])).kind,'excess-electronic');
+ assert.equal(classifyFormation('covalente',cards(['001-02','001-03','001-04'])).kind,'incomplete','Três H ainda podem integrar NH3 e outras formações');
+ assert.equal(classifyFormation('covalente',cards(['001-02','017-01','009-01'])).kind,'excess-electronic','H, Cl e F não podem formar uma única estrutura conectada respeitando suas capacidades');
  assert.equal(classifyFormation('covalente',cards(['008-01','001-02','001-03'])).kind,'conquest');
  assert.equal(classifyFormation('covalente',cards(['008-01','001-02'])).kind,'incomplete');
  assert.equal(classifyFormation('ionica',cards(['017-01','009-01','035-01'])).kind,'incomplete');
@@ -43,4 +44,17 @@ test('reciclagem antes da consulta privada, sem usar cartas públicas ou conquis
  const before=s.open.uid;begin(s,()=>.5);assert.equal(s.phase,'hidden');assert.equal(s.deck.length,2);assert.equal(s.discard.length,0);assert.equal(s.recycles,1);assert.equal(s.open.uid,before);
  const t=start(catalog,2);t.deck=[];t.discard=[];begin(t);assert.equal(t.phase,'open');
  const u=start(catalog,2);u.deck=[];u.discard=[];u.open=null;begin(u);assert.equal(u.phase,'finished');assert.equal(u.winner,null);
+});
+
+test('vitória em qualquer uma das seis ordens de conquista, somente na terceira categoria',()=>{
+ const sequences=[['metalica','ionica','covalente'],['metalica','covalente','ionica'],['ionica','metalica','covalente'],['ionica','covalente','metalica'],['covalente','metalica','ionica'],['covalente','ionica','metalica']];
+ const formations={metalica:['003-01','012-01','020-01','013-01','019-01'],ionica:['011-02','017-01'],covalente:['001-02','009-01']};
+ for(const sequence of sequences){
+  const s=start(catalog,2);begin(s);const p=s.players[0];
+  for(let i=0;i<sequence.length;i++){
+   const t=sequence[i],group=cards(formations[t]);p.zones[t]=group.slice(0,-1);s.phase='open';s.open=group.at(-1);
+   give(s,0);place(s,t);assert.equal(Object.values(p.wins).filter(Boolean).length,i+1);
+   assert.equal(s.phase==='finished',i===2);assert.equal(s.winner,i===2?0:null);
+  }
+ }
 });
