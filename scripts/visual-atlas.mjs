@@ -3,7 +3,7 @@ const out='atlas-capturas';await fs.mkdir(out,{recursive:true});const browser=aw
 for(const [name,width,height] of [['fullhd',1920,1080],['notebook',1366,768],['desktop',1440,900],['mobile',390,844],['compacto',320,568],['horizontal',844,390]]){
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
-  await page.goto('http://127.0.0.1:8000/formacoes.html');await page.locator('#formation-results[data-ready=true]').waitFor();
+  await page.goto('http://127.0.0.1:8000/formacoes.html');await page.locator('#formation-results[data-ready=true]').waitFor({state:'attached'});await page.locator('#atlas-detail').waitFor({state:'visible'});
   for(const [kind,query] of [['covalente','H2O'],['ionica','NaCl'],['metalica','']]){
    await page.locator('#formation-type').selectOption(kind);await page.locator('#formation-search').fill(query);
    await page.locator('.atlas-card').first().waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
@@ -17,4 +17,4 @@ for(const [name,width,height] of [['fullhd',1920,1080],['notebook',1366,768],['d
   await page.locator('#formation-search').fill('');const before=await page.locator('#atlas-name').textContent();await page.locator('#formation-next').click();assert.notEqual(await page.locator('#atlas-name').textContent(),before);assert.deepEqual(errors,[]);report.push({name,width,height,ok:true});
  }catch(e){report.push({name,width,height,ok:false,error:String(e),errors});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}finally{await page.close();}
 }
-await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(report,null,2));if(report.some(r=>!r.ok))process.exitCode=1;
+await browser.close();console.log(JSON.stringify(report,null,2));await fs.writeFile(out+'/relatorio.json',JSON.stringify(report,null,2));if(report.some(r=>!r.ok))process.exitCode=1;
