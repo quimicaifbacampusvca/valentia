@@ -1,4 +1,4 @@
-import {matchModels} from './formation-matcher.js';
+import {matchModels,electronicExcess} from './formation-matcher.js';
 // Motor isolado da arena experimental. Não é homologação química definitiva.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
@@ -59,35 +59,54 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize=null}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
+  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
 }
-function take(s,random=Math.random){
-  if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];}
-  return s.deck.pop()??null;
+function refill(s,random=Math.random){
+  if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}
 }
+function take(s,random=Math.random){refill(s,random);return s.deck.pop()??null;}
 function finishIfWon(s){
   const i=s.players.findIndex(p=>TYPES.every(t=>p.wins[t]));
   if(i>=0){s.winner=i;s.phase='finished';s.message=s.players[i].name+' venceu!';}
 }
+// Ordem: formação válida (incluindo exceções) > excesso comprovável >
+// saturação > formação incompleta. A duplicidade depende da conquista anterior.
+export function classifyFormation(type,cards){
+  if(!TYPES.includes(type)||cards.some(c=>!c.abordagens?.includes(type))||new Set(cards.map(c=>c.uid)).size!==cards.length)throw Error('Formação inválida.');
+  const formed=match(type,cards);if(formed)return {kind:'conquest',formed};
+  if(type==='metalica'&&cards.length>MAX)return {kind:'excess-metallic'};
+  const excess=electronicExcess(type,cards);if(excess)return {kind:'excess-electronic',excess};
+  if(cards.length>=MAX)return {kind:'saturation'};
+  return {kind:'incomplete'};
+}
 function evaluate(s,p,t) {
-  const formed=match(t,p.zones[t]);
-  if(!formed){
-    // Saturação aprovada: cinco cartas sem montagem válida, somente a zona
-    // em formação vai ao descarte. A conquista anterior permanece intacta.
-    if(p.zones[t].length===MAX){const cards=p.zones[t];p.zones[t]=[];s.discard.push(...cards);const owner=s.players.indexOf(p);recordMotion(s,'saturation',cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})));s.message='Saturação: '+LABELS[t]+' sem formação válida.';}
+  const result=classifyFormation(t,p.zones[t]),owner=s.players.indexOf(p);
+  if(result.kind==='incomplete')return;
+  if(result.kind!=='conquest'){
+    const cards=p.zones[t];p.zones[t]=[];s.discard.push(...cards);
+    recordMotion(s,result.kind,cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})));
+    s.message=result.kind==='saturation'?'Saturação: '+LABELS[t]+' sem formação válida.':result.kind==='excess-metallic'?'Estouro: limite metálico excedido.':'Estouro: excesso eletrônico em '+LABELS[t]+' ('+result.excess.label+').';
     return;
   }
+  const formed=result.formed;
   p.zones[t]=[];
   if(p.wins[t]){
-    const owner=s.players.indexOf(p),previous=p.wins[t].cards;
+    const previous=p.wins[t].cards;
     s.discard.push(...previous,...formed.cards);
-    recordMotion(s,'burst', [...previous.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})),...formed.cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')}))]);
+    recordMotion(s,'burst',[...previous.map((card,index)=>({card,from:{kind:'conquest',owner,type:t,index},to:pile('discard')})),...formed.cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')}))]);
     p.wins[t]=null;s.message='Estouro por duplicidade: '+LABELS[t]+'.';
   }else{
     p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
   }
 }
-export function begin(s){if(s.phase!=='handoff')throw Error('Fase incorreta.');s.closedRecipient=null;s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
+export function begin(s,random=Math.random){
+  if(s.phase!=='handoff')throw Error('Fase incorreta.');
+  s.closedRecipient=null;
+  refill(s,random);
+  if(s.deck.length){s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
+  else if(s.open){s.phase='open';s.message='Monte sem cartas; distribua a carta aberta.';}
+  else{s.phase='finished';s.winner=null;s.message='Partida encerrada sem vencedor: não há cartas disponíveis no monte, descarte ou mesa.';}
+}
 export function give(s,target,random=Math.random){
   if(!['hidden','open'].includes(s.phase)||!s.players[target])throw Error('Distribuição inválida.');
   const phase=s.phase;
@@ -105,7 +124,7 @@ export function give(s,target,random=Math.random){
 export function destinations(s){
   if(!s.pending)return [];
   const {card,target}=s.pending;
-  return card.abordagens.filter(t=>s.players[target].zones[t].length<MAX);
+  return card.abordagens.filter(t=>s.players[target].zones[t].length<MAX||(t==='metalica'&&s.players[target].zones[t].length===MAX));
 }
 export function place(s,t) {
   if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
 import {MODELS,compatibleNode,solveModel} from '../src/domain/formation-matcher.js';
-import {TYPES,RECIPES,start,begin,give,place,reveal,move,canMove,destinations,returnPending,match,makeDeck} from '../src/domain/mesa-teste.js';
+import {TYPES,RECIPES,start,begin,give,place,reveal,move,canMove,destinations,returnPending,match,makeDeck,classifyFormation} from '../src/domain/mesa-teste.js';
 const [nRaw='4',composition='single',casesRaw='1000']=process.argv.slice(2),n=Number(nRaw),cases=Number(casesRaw);
 assert.ok(Number.isInteger(n)&&n>=2&&n<=6&&Number.isInteger(cases)&&cases>0);
 assert.ok(['single','reinforced','double'].includes(composition));
@@ -26,8 +26,9 @@ function potential(t,cards){
  if(cache.size<150000)cache.set(key,best);return best;
 }
 function zoneValue(p,t,cards){
- const f=match(t,cards);if(f)return p.wins[t]?-150:130;
- if(cards.length===5)return -18;
+ const result=classifyFormation(t,cards);
+ if(result.kind==='conquest')return p.wins[t]?-150:130;
+ if(result.kind!=='incomplete')return -18;
  return potential(t,cards)-(p.wins[t]?cards.length*4:0);
 }
 function allocateValue(p,t,c){return zoneValue(p,t,[...p.zones[t],c])-zoneValue(p,t,p.zones[t]);}
@@ -58,21 +59,22 @@ const results=[],formationCounts={};
 for(let seed=1;seed<=cases;seed++){
  const policy=seed%2?'estrategica':'referencia',tactical=policy==='estrategica';
  const random=rng(seed*1009+n),decision=rng(seed*5039+n),s=start(catalog,n,random,{deckSize:composition});
- const original=new Set([...s.deck,s.open].map(c=>c.uid));let returns=0,bursts=0,saturations=0,allocations=0,turns=0,moves=0,deliveries=0,reciclagens=0,seen=0,peak=0;
+ const original=new Set([...s.deck,s.open].map(c=>c.uid));let returns=0,bursts=0,saturations=0,excessElectronic=0,excessMetallic=0,voluntaryBursts=0,allocations=0,turns=0,moves=0,deliveries=0,reciclagens=0,seen=0,peak=0;
  const achieved=new Set();
  const check=()=>{
   const cards=[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])]))];
   assert.equal(cards.length,original.size);assert.equal(new Set(cards.map(c=>c.uid)).size,original.size);assert.ok(cards.every(c=>original.has(c.uid)));
-  for(const e of s.motions)if(e.seq>seen){if(e.kind==='burst')bursts++;if(e.kind==='saturation')saturations++;if(e.kind==='place')allocations++;if(e.kind==='give')deliveries++;if(e.kind==='return')returns++;if(e.kind==='move'||e.kind==='swap')moves++;}
+  for(const e of s.motions)if(e.seq>seen){if(e.kind==='burst')bursts++;if(e.kind==='saturation')saturations++;if(e.kind==='excess-electronic')excessElectronic++;if(e.kind==='excess-metallic')excessMetallic++;if(e.kind==='place')allocations++;if(e.kind==='give')deliveries++;if(e.kind==='return')returns++;if(e.kind==='move'||e.kind==='swap')moves++;}
   seen=s.motionSeq;for(let i=0;i<n;i++)for(const t of TYPES){const w=s.players[i].wins[t];if(w){const k=i+':'+t+':'+w.cards.map(c=>c.uid).sort().join(',');if(!achieved.has(k)){achieved.add(k);formationCounts[t+':'+w.label]=(formationCounts[t+':'+w.label]??0)+1;}}}
   peak=Math.max(peak,...s.players.map(p=>TYPES.filter(t=>p.wins[t]).length));
  };
  let reason='limite';
  while(s.phase!=='finished'&&turns<300){
   if(!s.deck.length&&!s.discard.length&&!s.open){reason='esgotamento';break;}
-  begin(s);turns++;
+  begin(s,random);turns++;if(s.phase==='finished'){reason='esgotamento';break;}
   for(const kind of ['hidden','open']){
    if(s.phase==='finished')break;
+   if(s.phase!==kind)continue;
    if(tactical&&kind==='open'&&s.closedRecipient!==null){improve(s,s.closedRecipient);check();if(s.phase==='finished')break;}
    const actor=s.active,c=kind==='hidden'?s.deck.at(-1):s.open;
    let target=actor;
@@ -97,15 +99,21 @@ for(let seed=1;seed<=cases;seed++){
     else{
      const p=s.players[target],pending=s.pending.card;
      if(tactical)opts.sort((a,b)=>allocateValue(p,b,pending)-allocateValue(p,a,pending));
-     place(s,tactical?opts[0]:opts[Math.floor(decision()*opts.length)]);
+     let choice=tactical?opts[0]:opts[Math.floor(decision()*opts.length)];
+     // Exercitar estouro voluntário sem criar ação de descarte livre. Em
+     // parte dos cenários estratégicos, aceitar a duplicidade para reciclar.
+     const selfBurst=opts.find(t=>p.wins[t]&&match(t,[...p.zones[t],pending]));
+     if(tactical&&target===actor&&selfBurst&&decision()<.20){choice=selfBurst;voluntaryBursts++;}
+     place(s,choice);
     }
     check();
    }
   }
   if(s.phase==='reveal'){const prev=s.active,before=s.deck.length,discard=s.discard.length;reveal(s,random);if(!before&&discard)reciclagens++;assert.equal(s.active,(prev+1)%n);check();}
  }
- if(s.phase==='finished')reason='vitoria';
- results.push({seed,policy,turns,rounds:Math.ceil(turns/n),winner:s.winner,reason,returns,bursts,saturations,allocations,moves,deliveries,reciclagens,peak});
+ if(s.phase==='finished')reason=Number.isInteger(s.winner)?'vitoria':'esgotamento';
+ const winningForms=reason==='vitoria'?Object.fromEntries(TYPES.map(t=>[t,{label:s.players[s.winner].wins[t].label,ids:s.players[s.winner].wins[t].cards.map(c=>c.id)}])):null;
+ results.push({seed,policy,turns,rounds:Math.ceil(turns/n),winner:s.winner,reason,returns,bursts,saturations,excessElectronic,excessMetallic,voluntaryBursts,allocations,moves,deliveries,reciclagens:s.recycles??reciclagens,peak,winningForms});
  if(seed%100===0)console.log(n,composition,seed,'/',cases);
 }
 // Viabilidade estrutural por estoque: não confundir fórmula possível com
@@ -124,7 +132,7 @@ for(const m of MODELS){
 }
 const pct=(a,b)=>b?100*a/b:0,quantile=(xs,p)=>{const a=[...xs].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*p))]:null;};
 const summary=['referencia','estrategica','total'].map(policy=>{const rows=results.filter(r=>policy==='total'||r.policy===policy),wins=rows.filter(r=>r.reason==='vitoria'),t=wins.map(r=>r.turns);
- const sum=k=>rows.reduce((s,r)=>s+r[k],0);return {policy,n:rows.length,wins:wins.length,winPct:pct(wins.length,rows.length),limits:rows.filter(r=>r.reason==='limite').length,exhausted:rows.filter(r=>r.reason==='esgotamento').length,turnsP50:quantile(t,.5),turnsP90:quantile(t,.9),turnsAllP50:quantile(rows.map(r=>r.turns),.5),seatWins:Array.from({length:n},(_,i)=>wins.filter(r=>r.winner===i).length),saturations:sum('saturations'),bursts:sum('bursts'),moves:sum('moves'),returns:sum('returns'),reciclagens:sum('reciclagens'),deliveries:sum('deliveries'),meanPeak:rows.reduce((a,r)=>a+r.peak,0)/rows.length};});
-const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; encaixes conservadores; regras de excesso anterior à saturação não modeladas',cap:300,summary,formationCounts,viability,results};
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0);return {policy,n:rows.length,wins:wins.length,winPct:pct(wins.length,rows.length),limits:rows.filter(r=>r.reason==='limite').length,exhausted:rows.filter(r=>r.reason==='esgotamento').length,turnsP50:quantile(t,.5),turnsP90:quantile(t,.9),turnsAllP50:quantile(rows.map(r=>r.turns),.5),seatWins:Array.from({length:n},(_,i)=>wins.filter(r=>r.winner===i).length),saturations:sum('saturations'),bursts:sum('bursts'),excessElectronic:sum('excessElectronic'),excessMetallic:sum('excessMetallic'),voluntaryBursts:sum('voluntaryBursts'),distinctWinningPairs:new Set(wins.map(r=>r.winningForms.ionica.label+'|'+r.winningForms.covalente.label)).size,moves:sum('moves'),returns:sum('returns'),reciclagens:sum('reciclagens'),deliveries:sum('deliveries'),meanPeak:rows.reduce((a,r)=>a+r.peak,0)/rows.length};});
+const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; encaixes conservadores; excesso comprovável pelo modelo, saturação e duplicidade',cap:300,summary,formationCounts,viability,results};
 const dir='deck-sim-results';await fs.mkdir(dir,{recursive:true});await fs.writeFile(dir+'/'+n+'-'+composition+'.json',JSON.stringify(report));
 console.log(JSON.stringify({players:n,cards:cardCount,summary,possible:viability.filter(r=>r.possible).length},null,2));

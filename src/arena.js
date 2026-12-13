@@ -13,7 +13,7 @@ const winKey=(owner,type,cards)=>owner+':'+type+':'+cards.map(c=>c.uid).sort().j
 const guided=()=>!online||state?.presentationVersion===1;
 const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncPresentation();},onIdle(){
  if(disposed||!state)return;
- if(state.phase==='finished'&&!review&&!root.querySelector('.ve-dialog')&&!victoryTimer){render();return;}
+ if(state.phase==='finished'&&Number.isInteger(state.winner)&&!review&&!root.querySelector('.ve-dialog')&&!victoryTimer){render();return;}
  if(state.phase==='handoff'&&!online&&!review&&root.querySelector('.mt-table')){render();return;}
  if(review||pileView||inspected)return;
  if(state.phase==='recipient'&&(!online||state.pending.target===mySeat)&&pendingPromptUid!==state.pending.card.uid){pendingPromptUid=state.pending.card.uid;pileView='pending';render();return;}
@@ -52,7 +52,7 @@ function controls(){
   if(online&&state.active!==mySeat&&state.phase!=='finished')return '<strong>Vez de '+esc(state.players[state.active].name)+'</strong>';
   if(state.phase==='handoff')return '<button class="primary" data-action="begin">Iniciar próxima jogada</button>';
   if(state.phase==='reveal')return '<button class="primary" data-action="reveal">Revelar próxima e passar vez</button>';
-  if(state.phase==='finished')return '<strong>'+esc(state.players[state.winner].name)+' venceu!</strong>';
+  if(state.phase==='finished')return '<strong>'+(Number.isInteger(state.winner)?esc(state.players[state.winner].name)+' venceu!':esc(state.message))+'</strong>';
   return '<button class="primary mt-distribute" data-action="open-distribution">'+(state.phase==='hidden'?'1 · Escolher destinatário':'2 · Escolher destinatário')+'</button>';
 }
 function movement(){return '';}
@@ -170,7 +170,7 @@ function render(){
   root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Ordem dos montes">Fechada · Aberta · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
   syncPresentation();
   const pd=root.querySelector('#mt-pile-dialog');if(pd){pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault(); pileView=null;render();});}
-  if(state.phase==='finished'&&!review&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){
+  if(state.phase==='finished'&&Number.isInteger(state.winner)&&!review&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){
     const show=()=>{victoryTimer=null;if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
     if(newWins.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)victoryTimer=setTimeout(show,680);
     else show();

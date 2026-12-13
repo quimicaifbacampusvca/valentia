@@ -54,3 +54,49 @@ export function matchModels(type,cards){
  for(const m of candidates){const result=solveModel(m,ordered);if(result){const {cards:assigned,...meta}=result;const hit={...meta,indices:assigned.map(c=>ordered.indexOf(c))};if(cache.size<100000)cache.set(key,hit);return result;}}
  if(cache.size<100000)cache.set(key,null);return null;
 }
+
+/* Estouro só quando demonstrado no modelo didático autorizado.
+ * Uma lista incompleta de fórmulas ou encaixe inexistente, isoladamente,
+ * não autoriza descarte antecipado. Toda continuação por composição é
+ * preservada, inclusive aquelas cujo encaixe ainda não foi homologado. */
+const counts=xs=>{const out={};for(const x of xs)out[x]=(out[x]??0)+1;return out;};
+const compositions=MODELS.map(m=>({m,counts:counts(m.nodes.map(n=>n.symbol))}));
+const continuationCache=new Map();
+function hasContinuation(type,cards){
+ const key=type+':'+signature(cards.map(c=>c.simbolo));
+ if(continuationCache.has(key))return continuationCache.get(key);
+ const need=counts(cards.map(c=>c.simbolo));
+ const possible=compositions.some(({m,counts:have})=>m.type===type&&m.nodes.length>=cards.length&&Object.entries(need).every(([symbol,n])=>(have[symbol]??0)>=n));
+ if(continuationCache.size<100000)continuationCache.set(key,possible);return possible;
+}
+const maxCovalent=new Map();
+for(const m of MODELS.filter(m=>m.type==='covalente'))for(let i=0;i<m.nodes.length;i++){
+ const symbol=m.nodes[i].symbol,degree=m.edges.filter(e=>e[0]===i||e[1]===i).reduce((n,e)=>n+e[2],0);
+ maxCovalent.set(symbol,Math.max(maxCovalent.get(symbol)??0,degree));
+}
+export function electronicExcess(type,cards){
+ if(!['ionica','covalente'].includes(type)||cards.length<3||cards.length>5||cards.some(c=>!c.simbolo||!c.abordagens?.includes(type))||hasContinuation(type,cards))return null;
+ const symbols=new Set(cards.map(c=>c.simbolo));
+ // Para uma estrutura conectada de n átomos são necessárias ao menos n−1
+ // conexões. O limite conservador usa todas as exceções autorizadas.
+ if(type==='covalente'){
+  if(cards.some(c=>!maxCovalent.has(c.simbolo)))return null;
+  const capacity=cards.reduce((n,c)=>n+maxCovalent.get(c.simbolo),0);
+  if(capacity>=2*(cards.length-1))return null;
+ }else if(symbols.size!==2)return null;
+ // Exigir uma subformação efetivamente montável. Não confundir combinação
+ // incompatível, deficiência de elétrons ou ausência de dados com excesso.
+ for(let mask=1;mask<(1<<cards.length)-1;mask++){
+  const subset=cards.filter((_,i)=>mask&(1<<i));if(subset.length<2)continue;
+  if(type==='ionica'&&new Set(subset.map(c=>c.simbolo)).size!==2)continue;
+  const found=matchModels(type,subset);if(!found)continue;
+  if(type==='covalente')return {modelId:found.modelId,label:found.label,reason:'capacidade-de-conectividade'};
+  const model=MODELS.find(m=>m.id===found.modelId);
+  const charges=new Map();
+  for(const node of model.nodes){if(!charges.has(node.symbol))charges.set(node.symbol,new Set());charges.get(node.symbol).add(node.charge);}
+  if([...charges.values()].some(v=>v.size!==1)||cards.some(c=>!charges.has(c.simbolo)))continue;
+  const q=cards.reduce((n,c)=>n+[...charges.get(c.simbolo)][0],0);
+  if(q!==0)return {modelId:found.modelId,label:found.label,reason:'proporcao-ionica-excedida',charge:q};
+ }
+ return null;
+}

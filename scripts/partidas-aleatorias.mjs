@@ -12,9 +12,10 @@ for(let n=2;n<=6;n++)for(let seed=1;seed<=30;seed++){
  const check=()=>{const cards=[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])]))];assert.equal(cards.length,initial);assert.equal(new Set(cards.map(c=>c.uid)).size,initial);};
  const score=(p,c,t)=>{const z=p.zones[t];return (match(t,[...z,c])?(p.wins[t]?-100:100):0)+(p.wins[t]?-15:0)+(t==='metalica'?6:0)-z.length;};
  while(s.phase!=='finished'&&turns<300){
-  begin(s);turns++;
+  begin(s,random);turns++;if(s.phase==='finished')break;
   for(const kind of ['hidden','open']){
    if(s.phase==='finished')break;
+   if(s.phase!==kind)continue;
    const actor=s.active;
    // Fechada: estratégia não lê o topo privado do motor antes de distribuir.
    let target=actor;
@@ -26,7 +27,7 @@ for(let n=2;n<=6;n++)for(let seed=1;seed<=30;seed++){
   }
   if(s.phase==='reveal'){const prev=s.active;reveal(s,random);assert.equal(s.active,(prev+1)%n);check();}
  }
- result.push({players:n,seed,turns,winner:s.winner,finished:s.phase==='finished',returns,bursts,allocations});
+ result.push({players:n,seed,turns,winner:s.winner,finished:s.phase==='finished'&&Number.isInteger(s.winner),returns,bursts,allocations});
 }
 await fs.mkdir('random-match-results',{recursive:true});
 await fs.writeFile('random-match-results/report.json',JSON.stringify({policy:'Heurística simples; sem realocação; sorteio independente; limite 300 jogadas; não mede minutos humanos',cases:result},null,2));

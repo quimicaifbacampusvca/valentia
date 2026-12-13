@@ -4,8 +4,9 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
  let seen=0,queue=[],running=false,disposed=false,layer=null,generation=0;
  const point=endpoint=>{
   let el;
-  if(endpoint.kind==='group'){
-   const g=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] .mt-group[data-type="'+endpoint.type+'"]');
+  if(endpoint.kind==='group'||endpoint.kind==='conquest'){
+   const groupClass=endpoint.kind==='conquest'?'.mt-conquest':'.mt-group';
+   const g=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] '+groupClass+'[data-type="'+endpoint.type+'"]');
    el=g?.querySelector('[data-card-index="'+endpoint.index+'"]')??g;
   }else if(endpoint.kind==='recipient')el=root.querySelector('.mt-seat[data-seat="'+endpoint.owner+'"] .mt-delivery-anchor');
   else el=root.querySelector('[data-action="pile"][data-pile="'+endpoint.kind+'"]');
@@ -25,7 +26,8 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
     queue.shift();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!layer){layer=document.createElement('div');layer.className='mt-motion-layer';layer.setAttribute('aria-hidden','true');document.body.append(layer);}
-    const message=event.kind==='reorder'?'Ordem reorganizada · '+state.players[event.legs[0].from.owner].name:event.kind==='swap'?'Troca de cartas · '+state.players[event.legs[0].from.owner].name:label(event.legs[0].from,state)+' → '+label(event.legs[0].to,state);
+    const special={saturation:'Saturação · formação descartada','excess-electronic':'Estouro por excesso eletrônico','excess-metallic':'Estouro por excesso de metais',burst:'Estouro por duplicidade · ponto perdido'};
+    const message=special[event.kind]??(event.kind==='reorder'?'Ordem reorganizada · '+state.players[event.legs[0].from.owner].name:event.kind==='swap'?'Troca de cartas · '+state.players[event.legs[0].from.owner].name:label(event.legs[0].from,state)+' → '+label(event.legs[0].to,state));
     const status=root.querySelector('.mt-event-status');if(status)status.textContent=message;
     const publicFlight=['give','reveal'].includes(event.kind);
     root.dataset.motionPlaying=String(event.seq);root.dataset.motionKind=event.kind;
@@ -48,7 +50,7 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
  }
  return {
   busy(){return running||queue.length>0;},
-  capture(state){const result=new Map();if(!state)return result;for(const kind of ['hidden','open','discard']){const e={kind};const p=point(e);if(p)result.set(JSON.stringify(e),p);}for(let owner=0;owner<state.players.length;owner++){const e={kind:'recipient',owner};const p=point(e);if(p)result.set(JSON.stringify(e),p);for(const type of ['metalica','ionica','covalente'])for(let index=0;index<5;index++){const e={kind:'group',owner,type,index};const p=point(e);if(p)result.set(JSON.stringify(e),p);}}return result;},
+  capture(state){const result=new Map();if(!state)return result;for(const kind of ['hidden','open','discard']){const e={kind};const p=point(e);if(p)result.set(JSON.stringify(e),p);}for(let owner=0;owner<state.players.length;owner++){const e={kind:'recipient',owner};const p=point(e);if(p)result.set(JSON.stringify(e),p);for(const type of ['metalica','ionica','covalente'])for(let index=0;index<5;index++){for(const kind of ['group','conquest']){const e={kind,owner,type,index};const p=point(e);if(p)result.set(JSON.stringify(e),p);}}}return result;},
   sync(state,anchors){if(!state)return;for(const event of state.motions??[])if(event.seq>seen)queue.push({event,state,anchors});seen=Math.max(seen,state.motionSeq??0);void play();},
   reset(seq=0){generation++;seen=seq;queue=[];delete root.dataset.motionPlaying;root.dataset.motionPlayed=String(seq);layer?.remove();layer=null;},
   dispose(){disposed=true;queue=[];layer?.remove();layer=null;}
