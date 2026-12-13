@@ -582,3 +582,49 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  .mt-table .mt-pile-button{max-width:8.2cqw}
  .mt-handoff{margin:12px auto;padding:16px}
 }
+
+/* PR12 — zonas de conquista, formação e montes independentes.
+   O centro nunca quebra em segunda linha, nem cresce com o descarte. */
+.mt-table .mt-center{top:50%;width:clamp(70px,29%,320px)}
+.mt-table .mt-piles{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-auto-flow:column;align-items:center;justify-items:center;
+ gap:clamp(4px,1.25cqw,15px);width:100%;min-width:0;
+}
+.mt-table .mt-piles:has(>.mt-pile:not(:has(button:disabled))):not(:has(>.mt-pile:not(:has(button:disabled))~.mt-pile:not(:has(button:disabled)))){grid-template-columns:minmax(0,1fr)}
+.mt-table .mt-piles:has(>.mt-pile:not(:has(button:disabled))~.mt-pile:not(:has(button:disabled))):not(:has(>.mt-pile:not(:has(button:disabled))~.mt-pile:not(:has(button:disabled))~.mt-pile:not(:has(button:disabled)))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mt-table .mt-pile{width:100%;min-width:0;display:grid;place-items:center}
+.mt-table .mt-pile:has(.mt-pile-button:disabled){display:none}
+.mt-table .mt-pile-button{width:min(100%,4.6cqw,72px);min-width:0;max-width:none;max-height:none;height:auto;aspect-ratio:9/16}
+.mt-table .mt-pile-button img{width:100%;height:100%;max-width:100%;max-height:none}
+.mt-table .mt-seat .mt-mat{gap:clamp(5px,1.05cqw,13px)}
+/* Em dois lugares, a conquista fica na faixa externa do dono; as montagens
+   ficam na faixa interna. Reduzir somente o grupo que precisa de duas filas. */
+.mt-table[data-players="2"] .mt-seat:is(.mt-top,.mt-bottom){
+ width:60%;--card-w:clamp(20px,4.5cqw,64px);
+}
+.mt-table[data-players="2"] .mt-seat.mt-top{top:24%}
+.mt-table[data-players="2"] .mt-seat.mt-bottom{top:76%}
+.mt-table[data-players="2"] .mt-seat:has(.mt-won){--card-w:clamp(18px,3.15cqw,44px)}
+.mt-table[data-players="2"] .mt-seat:has(.mt-won):not(:has(.mt-build .mt-stack)){--card-w:clamp(20px,4.1cqw,57px)}
+.mt-table[data-players="2"] .mt-seat:has(.mt-won) .mt-build:has(.mt-stack){align-items:end}
+.mt-table[data-players="2"] .mt-seat:has(.mt-won) .mt-build:not(:has(.mt-stack)){display:none}
+.mt-table[data-players="2"] .mt-seat .mt-won .mt-fan{--won-step:.24;--won-span:calc(1 + (var(--n) - 1)*var(--won-step))}
+.mt-table[data-players="2"] .mt-seat .mt-won .mt-fan-card{top:calc(var(--i)*var(--won-step)*100%/var(--won-span))}
+@media(max-width:800px) and (orientation:portrait){
+ .mt-table .mt-center{width:49%}
+ .mt-table .mt-pile-button{width:min(100%,9cqw,48px)}
+ .mt-table[data-players="2"] .mt-seat:is(.mt-top,.mt-bottom){width:74%;--card-w:clamp(18px,7.1cqw,47px)}
+ .mt-table[data-players="2"] .mt-seat.mt-top{top:21%}
+ .mt-table[data-players="2"] .mt-seat.mt-bottom{top:79%}
+ .mt-table[data-players="2"] .mt-seat:has(.mt-won){--card-w:clamp(16px,5.5cqw,38px)}
+ .mt-table[data-players="2"] .mt-seat:has(.mt-won):not(:has(.mt-build .mt-stack)){--card-w:clamp(18px,6.5cqw,43px)}
+}
+@media(max-width:950px) and (orientation:landscape) and (max-height:500px){
+ .mt-table .mt-center{width:30%}
+ .mt-table .mt-pile-button{width:min(100%,4.5cqw,37px)}
+ .mt-table[data-players="2"] .mt-seat:is(.mt-top,.mt-bottom){width:57%;--card-w:clamp(15px,3.9cqw,32px)}
+ .mt-table[data-players="2"] .mt-seat:has(.mt-won){--card-w:clamp(12px,2.6cqw,22px)}
+ .mt-table[data-players="2"] .mt-seat:has(.mt-won):not(:has(.mt-build .mt-stack)){--card-w:clamp(15px,3.4cqw,28px)}
+ .mt-table .mt-seat .mt-mat{gap:5px}
+}

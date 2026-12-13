@@ -12,3 +12,6 @@ Todas as cartas destinadas ao descarte (saturação, excesso eletrônico/metáli
 
 ## Animação de retirada do monte
 Prévia automática no turno: verso desloca do monte até a consulta privada e vira (850 ms), uma vez por turno; decisões bloqueadas apenas durante essa apresentação, fechamento disponível. Somente o jogador ativo recebe a frente privada. A entrega/revelação pública existente (1850 ms) começa pelo verso quando a origem é o monte fechado e vira no centro antes do deslocamento final. Sem nova compra ou alteração de estado; acessibilidade respeita movimento reduzido. Verificação unitária e espera de apresentação atualizadas; inspeção em navegador ainda necessária.
+
+## Separação espacial de montes e conquistas
+Relato em partida online de dois jogadores: montes centrais sobrepostos e conquista próxima da borda. Fixar grade de 1–3 colunas, largura limitada por tamanho da mesa e duas faixas por assento (formações e conquistas), com respiro e redução adaptativa apenas quando coexistem. Preservar ângulos e proporção das artes. Bateria específica de 18 imagens nas nove resoluções: conquista de um jogador e duas faixas ocupadas em ambos, três montes, usando estado de teste com cartas únicas. Medir distância entre montes, montes e formações/conquistas e entre faixas do mesmo jogador. Sem alteração de regras ou geração de vídeo. Homologação visual pendente.
