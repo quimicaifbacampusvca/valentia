@@ -22,6 +22,11 @@ const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncP
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
 let previousAnchors=null;
+// Perspectiva visual móvel local: muda somente na passagem de dispositivo.
+// Manter a vista anterior durante a animação de revelação/encerramento.
+let localViewer=0;
+const mobilePerspective=()=>matchMedia('(max-width:800px), (max-width:950px) and (orientation:landscape) and (max-height:500px)').matches;
+const boardViewer=()=>online?mySeat:mobilePerspective()?localViewer:0;
 const canEdit=owner=>canMove(state,owner)&&(!online||owner===mySeat);
 function update(next){if(disposed)return;previousAnchors=motion.capture(state);const changed=state?.phase!==next.phase||state?.turn!==next.turn;const publicEvent=(next.motions??[]).some(e=>e.seq>(state?.motionSeq??0)&&['give','reveal'].includes(e.kind));const newMotion=(next.motionSeq??0)>(state?.motionSeq??0);state=next;if(publicEvent||(newMotion&&root.querySelector('dialog[open]'))){pileView=null;inspected=null;selected=null;destination=null;geometry=false;zoomUid=null;}if(changed){pileView=null;target=null;pendingPromptUid=null;if(inspected&&!inspected.locked&&state.phase==='recipient'&&state.pending?.target===mySeat){inspected=null;geometry=false;destination=null;}}if(selected&&(!canEdit(selected.owner)||!state.players[selected.owner]?.zones[selected.type].some(c=>c.uid===selected.uid)))selected=null;render();}
 
@@ -177,7 +182,7 @@ function render(){
   knownWins=currentWins;
   if(state.phase==='finished'){inspected=null;selected=null;destination=null;geometry=false;}
   
-  const places=viewerSeats(state.players.length,online?mySeat:0);
+  const places=viewerSeats(state.players.length,boardViewer());
   const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
   const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Ordem dos montes">Fechada · Aberta · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
@@ -252,8 +257,8 @@ const handleClick=async e=>{
       const payload=a==='place'?{type:b.dataset.type}:{};
       if(submitting)return;submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;
     }
-    if(a==='start'){motion.reset();reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
-    else if(a==='begin')begin(state);
+    if(a==='start'){localViewer=0;motion.reset();reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
+    else if(a==='begin'){begin(state);localViewer=state.active;}
     else if(a==='place')place(state,b.dataset.type);
     else if(a==='return')returnPending(state);
     else if(a==='reveal'){reveal(state);target=state.active;inspected=null;destination=null;geometry=false;}

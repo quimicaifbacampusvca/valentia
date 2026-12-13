@@ -21,6 +21,7 @@ for (const [name, width, height] of [
   ['notebook',1366,768],
   ['desktop-fullhd',1920,1080],
 ]) {
+  const mobilePerspective=width<=800||(width<=950&&width>height&&height<=500);
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   let errors = [];
@@ -202,7 +203,8 @@ for (const [name, width, height] of [
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(2,'ionica');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
-    assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
+    const activeOwner=await page.locator('.mt-seat.mt-active').getAttribute('data-seat');
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?activeOwner:'0','Perspectiva local inferior conforme dispositivo');
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
     await assertHorizontal(page,0,'covalente',5);
@@ -266,6 +268,8 @@ for (const [name, width, height] of [
       if(i+2<plan.length)await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?await page.locator('.mt-seat.mt-active').getAttribute('data-seat'):'0');
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),await page.locator('.mt-marker-bottom').getAttribute('data-marker-owner'));
     await capture('21-mesa-seis-preenchida');
     await page.locator('.mt-marker[data-marker-owner="5"] .mt-player').click();
     assert.equal(await page.locator('.mt-public-cards img').count(),3);
