@@ -484,7 +484,8 @@
 .mt-public-group:not(:has(.mt-public-cards img:nth-child(2))) .mt-public-cards{grid-template-columns:minmax(0,1fr)}
 .mt-public-group .mt-public-cards img{max-height:clamp(60px,24dvh,148px)}
 @media(min-width:951px),(min-width:801px) and (min-height:501px){
- .mt-plane{height:108%;width:94%;top:50%}
+ /* Reserva geométrica para a expansão da borda próxima na perspectiva de 45°. */
+ .mt-plane{height:108%;width:86%;top:50%}
 }
 @media(max-width:800px),(max-width:950px) and (orientation:landscape) and (max-height:500px){
  .mt-board-shell{--marker-rail:clamp(48px,12vw,86px);width:min(100%,760px);gap:3px}
@@ -512,7 +513,8 @@
 }
 @media(max-width:800px) and (orientation:portrait){
  .mt-board-shell{width:min(100%,calc(520px + 2*var(--marker-rail)))}
- .mt-board-shell>.mt-table{aspect-ratio:.76}
+ /* Proporção vertical já homologada; manter os trilhos externos. */
+ .mt-board-shell>.mt-table{aspect-ratio:.72}
  .mt-table .mt-seat.mt-bottom{width:68%}
  .mt-table[data-players="6"] .mt-seat:not(.mt-bottom){width:29%}
  .mt-table .mt-center{width:40%}
