@@ -50,3 +50,12 @@ test('mesmo destinatário nas duas cartas e devolução da fechada',()=>{
  const t=start(catalog,2);begin(t);t.deck.push(card('001-02',999));t.players[1].zones.covalente=Array.from({length:5},(_,i)=>card('001-03',i));
  give(t,1);assert.equal(t.phase,'recipient');assert.deepEqual(destinations(t),[]);returnPending(t);assert.equal(t.phase,'open');assert.ok(!canMove(t,1));
 });
+
+test('saturação descarta cinco cartas inválidas, preserva conquista e conserva UIDs',()=>{
+ const s=start(catalog,2),p=s.players[0];begin(s);
+ const previous=[card('011-02',101),card('017-01',101)];p.wins.ionica={label:'NaCl',cards:previous};
+ p.zones.ionica=['017-01','017-02','009-01','035-01'].map((id,i)=>card(id,100+i));
+ s.deck.push(card('053-01',100));give(s,0);place(s,'ionica');
+ assert.equal(p.zones.ionica.length,0);assert.equal(s.discard.length,5);assert.deepEqual(p.wins.ionica.cards,previous);
+ assert.ok(s.motions.some(e=>e.kind==='saturation'));assert.equal(new Set(s.discard.map(c=>c.uid)).size,5);
+});

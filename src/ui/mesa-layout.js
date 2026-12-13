@@ -53,6 +53,7 @@ export function groupLayout(type,cards){
     });
     return {label:complete?label:'Possibilidade: '+label,formed:complete,suggested:!complete,items,edges};
   };
+  if(formed?.layout)return {label:formed.label,formed:true,suggested:false,items:formed.cards.map((card,i)=>({card,...formed.layout[i]})),edges:formed.edges};
   if(formed)return make(formed.label,formed.cards,true,formed.cards.map((_,i)=>i));
   if(type==='metalica'&&cards.length&&cards.every(c=>c.abordagens.includes(type)))return make('Rede metálica',cards,false,cards.map((_,i)=>i));
   if(cards.length&&cards.every(c=>c.abordagens.includes(type))){

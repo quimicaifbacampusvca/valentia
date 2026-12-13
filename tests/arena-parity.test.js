@@ -107,3 +107,5 @@ test('duas rodadas completas: alternância 0,1,0,1 e entregas cruzadas com propr
  assert.deepEqual(s.players.map(p=>p.zones.metalica.length),[4,4]);
  for(const uid of uids)assert.deepEqual(project(room,uid).state.players,s.players);
 });
+
+test('modelos e encaixes idênticos cliente/servidor',()=>{for(const f of ['formation-models.js','formation-matcher.js'])assert.equal(fs.readFileSync(new URL('../src/domain/'+f,import.meta.url),'utf8'),fs.readFileSync(new URL('../supabase/functions/valentia-room/'+f,import.meta.url),'utf8'));});

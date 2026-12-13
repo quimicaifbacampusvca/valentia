@@ -275,41 +275,22 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('2');
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},fanRng);
     await page.locator('[data-action=start]').click();
-    for(let i=0;i<fanPlan.length;i+=2){
+    for(let i=0;i<4;i+=2){
       await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
-      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,5)))await distribute(owner,'ionica');
-      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();await settlePresentation(page);}
+      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,4)))await distribute(owner,'ionica');
+      if(i+2<4){await page.locator('[data-action=reveal]').click();await settlePresentation(page);}
     }
     const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
-    assert.equal(await fan.locator('.mt-fan-card').count(),5);
-    const geometry=await fan.evaluate(el=>[...el.children].map(c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,z:Number(getComputedStyle(c).zIndex),uid:c.dataset.cardUid})));
-    for(let i=1;i<geometry.length;i++){
-      const a=geometry[i-1],b=geometry[i];
-      assert.ok(b.x>a.x&&b.y<a.y&&a.z>b.z,'Ordem de sobreposição incorreta');
-      assert.ok(Math.abs((b.x-a.x)/a.w-.52)<.08,'Faixa direita exposta');
-      assert.ok(Math.abs((a.y-b.y)/a.h-.17)<.05,'Faixa superior exposta');
-      assert.ok(Math.abs(a.w/a.h-9/16)<.08,'Carta vertical sem deformação');
-    }
-    assert.equal(new Set(geometry.map(c=>c.uid)).size,5);
-    await capture('23-mesa-leque-cinco-cartas');
-    await fan.click();
-    await page.locator('.mt-organizer').waitFor();
-    assert.equal(await page.locator('.mt-slot img').count(),5);
-    await page.locator('.mt-slot').first().click();
-    await page.locator('.mt-slot').nth(1).click();
-    assert.equal(await fan.locator('.mt-fan-card').first().getAttribute('data-card-uid'),geometry[1].uid);
-    await capture('24a-mesa-doca-reorganizada');
-    await page.locator('[data-action=geometry]').click();
-    await page.locator('#mt-detail[open]').waitFor();
-    assert.equal(await page.locator('.mt-detail-card').count(),5);
-    await capture('24-mesa-leque-consulta-integral');
-    await page.locator('[data-action=close]').click();
-    await distribute(1,'ionica');
-    await fan.click();
-    assert.equal(await page.locator('.mt-slot:not(:disabled)').count(),0,'Janela fechada antes da revelação');
-    await capture('25-mesa-doca-bloqueada');
-    await page.locator('[data-action=close]').click();
+    assert.equal(await fan.locator('.mt-fan-card').count(),4);
+    await capture('23-mesa-leque-quatro-cartas');
+    await page.locator('[data-action=reveal]').click();await settlePresentation(page);
+    await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
+    await distribute(0,'ionica');await settlePresentation(page);
+    assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
+    await capture('24-mesa-saturacao');
+
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });

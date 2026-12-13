@@ -1,3 +1,4 @@
+import {matchModels} from './formation-matcher.js';
 // Motor isolado da arena experimental. Não é homologação química definitiva.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
@@ -23,7 +24,7 @@ export const RECIPES = [
   ['covalente', 'H₂O₂', [['001-02','001-03','001-04'], ['008-01'], ['008-01'], ['001-02','001-03','001-04']]],
 ];
 export function match(type, cards) {
-  if (!TYPES.includes(type) || cards.some(c=>!c.abordagens.includes(type))) return null;
+  if (!TYPES.includes(type) || new Set(cards.map(c=>c.uid)).size!==cards.length || cards.some(c=>!c.abordagens.includes(type))) return null;
   if (type === 'metalica') return cards.length===5 ? {label:'Rede metálica', cards:[...cards]} : null;
   for (const [kind,label,slots] of RECIPES) {
     if (kind!==type || slots.length!==cards.length) continue;
@@ -38,23 +39,26 @@ export function match(type, cards) {
     const ordered=assign(0,cards);
     if(ordered) return {label,cards:ordered};
   }
-  return null;
+  return matchModels(type,cards);
 }
 export function shuffle(cards, random=Math.random) {
   const a=[...cards];
   for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-export function makeDeck(catalog,n,random=Math.random) {
+export function makeDeck(catalog,n,random=Math.random,{deckSize=null}={}) {
   if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
   // Reserva provisória por jogador: H adicional para CH4, N triplo adicional para N2.
   const base=catalog.filter(c=>c.abordagens.length);
-  const copies=base.flatMap(c=>Array.from({length:n*( ['001-02','007-04','008-01'].includes(c.id)?2:1)},(_,i)=>({...c,uid:c.id+'@'+(i+1)})));
+  const reinforced=['001-02','007-04','008-01'];
+  const count=c=>deckSize==='single'?1:deckSize==='reinforced'?1+Number(reinforced.includes(c.id)):deckSize==='double'?2:n*(reinforced.includes(c.id)?2:1);
+  if(deckSize!==null&&!['single','reinforced','double'].includes(deckSize))throw Error('Composição de baralho inválida.');
+  const copies=base.flatMap(c=>Array.from({length:count(c)},(_,i)=>({...c,uid:c.id+'@'+(i+1)})));
   return shuffle(copies,random);
 }
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
-export function start(catalog,n,random=Math.random) {
-  const deck=makeDeck(catalog,n,random);
+export function start(catalog,n,random=Math.random,options={}) {
+  const deck=makeDeck(catalog,n,random,options);
   return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,turn:1,message:'Confirme o jogador da vez.'};
 }
 function take(s,random=Math.random){
@@ -67,10 +71,17 @@ function finishIfWon(s){
 }
 function evaluate(s,p,t) {
   const formed=match(t,p.zones[t]);
-  if(!formed) return;
+  if(!formed){
+    // Saturação aprovada: cinco cartas sem montagem válida, somente a zona
+    // em formação vai ao descarte. A conquista anterior permanece intacta.
+    if(p.zones[t].length===MAX){const cards=p.zones[t];p.zones[t]=[];s.discard.push(...cards);const owner=s.players.indexOf(p);recordMotion(s,'saturation',cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})));s.message='Saturação: '+LABELS[t]+' sem formação válida.';}
+    return;
+  }
   p.zones[t]=[];
   if(p.wins[t]){
-    s.discard.push(...p.wins[t].cards,...formed.cards);
+    const owner=s.players.indexOf(p),previous=p.wins[t].cards;
+    s.discard.push(...previous,...formed.cards);
+    recordMotion(s,'burst', [...previous.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})),...formed.cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')}))]);
     p.wins[t]=null;s.message='Estouro por duplicidade: '+LABELS[t]+'.';
   }else{
     p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
