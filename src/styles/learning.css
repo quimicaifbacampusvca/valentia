@@ -12,3 +12,17 @@
 .learning-card-guide{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr);align-items:start;gap:18px}
 .learning-card-guide img{width:100%;height:auto;border-radius:6px}
 @media(max-width:400px){.learning-card-guide{grid-template-columns:minmax(0,1fr)}.learning-card-guide img{width:min(100%,125px)}}
+
+.learning-main .formation-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.formation-filters label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.formation-filters input[type=search]{max-width:100%;padding:9px;border-radius:8px;border:1px solid #cbb2a1;font:inherit;color:inherit}
+.formation-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;align-items:start}
+.formation-entry{padding:12px;border:1px solid #cbb2a1;border-radius:9px;background:#f8eee5;min-width:0}
+.formation-entry summary{cursor:pointer;min-height:44px}
+.formation-entry summary strong{font:700 22px Georgia,serif}
+.formation-entry summary small{display:block;margin-top:4px}
+.formation-example p{font-size:13px}
+.formation-cards{display:flex;gap:4px;flex-wrap:wrap}
+.formation-cards a{width:clamp(42px,18%,74px)}
+.formation-cards img{width:100%;height:auto;border-radius:4px}
+.formation-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}

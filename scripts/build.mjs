@@ -12,6 +12,7 @@ const pages = [
   'baralho.html',
   'regras.html',
   'aprendizagem.html',
+  'formacoes.html',
   'mesa-teste.html',
 ];
 

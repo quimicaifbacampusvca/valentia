@@ -26,7 +26,7 @@ for(const [name,width,height] of sizes){
   await page.locator('.lobby-play').waitFor();
   assert.equal(await page.locator('.lobby-play').getAttribute('href'),'jogar.html');
   const links=page.locator('.lobby-shortcuts a');
-  const targets=['aprendizagem.html#quimica','aprendizagem.html#cartas','aprendizagem.html#laboratorio','regras.html'];
+  const targets=['aprendizagem.html#quimica','formacoes.html','aprendizagem.html#laboratorio','regras.html'];
   assert.deepEqual(await links.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),targets);
   const columns=await page.locator('.lobby-shortcuts').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\s+/).length);
   const horizontal=width>=600&&width<=1050&&width>height&&height<=550;
@@ -51,6 +51,9 @@ for(const [name,width,height] of sizes){
   assert.ok(heroInfo.texture,'Textura WebP aprovada não carregada: '+heroInfo.bg);
   assert.deepEqual(heroInfo.stray,[],'Texto solto no painel Jogar');
   assert.ok(heroInfo.cards.every(c=>c.loaded&&c.visible&&c.inside),'Cartas do painel invisíveis, quebradas ou fora do contorno: '+JSON.stringify(heroInfo.cards));
+  const cardsLayout=await links.evaluateAll(els=>els.map(e=>{const a=e.querySelector('.shortcut-art').getBoundingClientRect(),c=e.querySelector('.shortcut-copy').getBoundingClientRect(),r=e.getBoundingClientRect();return {bg:getComputedStyle(e).backgroundImage,align:getComputedStyle(e.querySelector('.shortcut-copy')).textAlign,artHeight:a.height,height:r.height,gap:c.top-a.bottom};}));
+  assert.ok(cardsLayout.every(c=>c.bg.includes('atalho-')&&c.align==='left'),'Textura e alinhamento dos atalhos');
+  if(width>1050)assert.ok(cardsLayout.every(c=>c.artHeight>=c.height*.45&&c.gap<20),'Área ilustrativa deve preencher a altura disponível');
   const heroHeight=heroInfo.rect.h;
   const toggle=page.locator('#preview-toggle'),preview=page.locator('#deck-preview');
   const compact=await toggle.isVisible();
@@ -96,8 +99,17 @@ for(const [name,width,height] of sizes){
    await page.waitForURL('**/'+target);
    if(target.includes('#')){const section=page.locator('#'+target.split('#')[1]);await section.waitFor();
     if(target.endsWith('#laboratorio')){await section.locator('summary').first().click();assert.ok(await section.locator('details').first().getAttribute('open')!==null);}
+   }else if(target==='formacoes.html'){
+    await page.locator('#formation-results[data-ready=true]').waitFor({timeout:30000});
+    await page.locator('#formation-search').fill('H2O');
+    const row=page.locator('.formation-entry').filter({hasText:'H₂O'});await row.waitFor();await row.locator('summary').click();
+    assert.equal(await row.locator('.formation-cards img').count(),3);
+    await page.locator('#formation-search').fill('CH4');
+    assert.ok((await page.locator('.formation-entry').innerText()).includes('cópias adicionais'));
+    await page.locator('#formation-search').fill('H2O');await page.locator('.formation-entry summary').click();
    }else await page.locator('h1').waitFor();
-   await capture('03-'+(target.split('#')[1]||'regras'),name==='desktop'||name==='mobile');
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await capture('03-'+(target.split('#')[1]||target.replace('.html','')),name==='desktop'||name==='mobile');
   }
  }catch(e){findings.push({viewport:name,error:e.message});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}
  await context.close();
