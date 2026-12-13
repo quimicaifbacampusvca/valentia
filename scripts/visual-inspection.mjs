@@ -164,7 +164,7 @@ for (const [name, width, height] of [
     await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('16-mesa-distribuicao');
-    await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
+    await page.locator('.mt-bottom-left .mt-stack:not(.mt-won)').first().click();
     await page.locator('.mt-organizer').waitFor();
     const side=await page.locator('.mt-organizer').boundingBox(),board=await page.locator('.mt-board-area').boundingBox();assert.ok(width>800?side.x>=board.x+board.width-2:side.y>=board.y+board.height-2);
     await capture('17-mesa-consulta-superior');
@@ -175,7 +175,7 @@ for (const [name, width, height] of [
     const {makeDeck}=await import('../src/domain/mesa-teste.js');
     const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
     const unshuffled=makeDeck(cat,4,()=>0.999999);
-    const wanted=['001-02@1','006-01@1','001-02@2','001-02@3','001-02@4','011-02@1','017-01@1'];
+    const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@1'];
     const a=[...unshuffled], rng=[];
     for(let i=a.length-1;i>0;i--){
       const uid=wanted[a.length-1-i];
@@ -186,16 +186,16 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('4');
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
     await page.locator('[data-action=start]').click();
-    let buildingMethane=true,checkedDefer=false;
+    let buildingWater=true,checkedDefer=false;
     async function distribute(target,type){
       await page.locator(await chooseRecipient(page,target)).click();await settlePresentation(page);
       if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();await settlePresentation(page);
-      if(buildingMethane&&target===0&&type==='covalente'&&await page.locator('[data-action=claim]').count()){
-        const methane=page.locator('[data-action=claim]').filter({hasText:'CH₄'});
-        if(await methane.count()){
+      if(buildingWater&&target===0&&type==='covalente'&&await page.locator('[data-action=claim]').count()){
+        const water=page.locator('[data-action=claim]').filter({hasText:'H₂O'});
+        if(await water.count()){
           assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),0,'Não atribuir ponto sem confirmação');
-          await capture('17c-validar-metano');
-          await methane.click();await settlePresentation(page);buildingMethane=false;
+          await capture('17c-validar-agua');
+          await water.click();await settlePresentation(page);buildingWater=false;
         }else{
           assert.ok(await page.locator('[data-action=defer]').isEnabled());
           if(!checkedDefer){await capture('17b-adiar-ligacao');checkedDefer=true;}
@@ -219,33 +219,33 @@ for (const [name, width, height] of [
     await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
-    await distribute(2,'ionica');await distribute(0,'covalente');
+    await distribute(2,'ionica');await distribute(2,'ionica');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
     const activeOwner=await page.locator('.mt-seat.mt-active').getAttribute('data-seat');
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?activeOwner:'0','Perspectiva local inferior conforme dispositivo');
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),'0','Assento físico fixo em todos os dispositivos');
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
-    await assertHorizontal(page,0,'covalente',5);
+    await assertHorizontal(page,0,'covalente',3);
     await capture('18-mesa-conquista-horizontal');
     await page.locator('.mt-marker[data-marker-owner="0"] .mt-player').click();
     await page.locator('.mt-player-detail[open]').waitFor();
-    assert.equal(await page.locator('.mt-public-cards img').count(),5);
+    assert.equal(await page.locator('.mt-public-cards img').count(),4);
     await capture('18a-mesa-cartas-adversario');
     await page.locator('[data-action=close]').click();
     await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
-    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
-    assert.equal(await page.locator('#mt-detail .mt-detail-card[data-action="zoom-card"]:enabled').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),3);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card[data-action="zoom-card"]:enabled').count(),3);
     assert.equal(await page.locator('#mt-detail [data-action="slot"], #mt-detail [data-card]').count(),0,'Conquista permite consulta, não edição');
-    assert.equal(await page.locator('.mt-bond').count(),4);
-    await capture('19-mesa-CH4-superior');
+    assert.equal(await page.locator('.mt-bond').count(),2);
+    await capture('19-mesa-H2O-superior');
     await page.locator('#mt-detail .mt-detail-card').first().click();
     await page.locator('.mt-card-zoom[open] img').waitFor();
     assert.ok(await page.locator('.mt-card-zoom img').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&getComputedStyle(img).transform==='none';}));
     await capture('19a-carta-conquistada-ampliada');
     await page.locator('[data-action=zoom-back]').click();
-    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),3);
     await page.locator('[data-action=close]').click();
-    const stableWin=await assertHorizontal(page,0,'covalente',5);
+    const stableWin=await assertHorizontal(page,0,'covalente',3);
     assert.equal(await stableWin.evaluate(el=>el.classList.contains('mt-new-win')),false,'Consulta não reanima conquista');
     for(const count of [2,3,4,5,6]){
       await go('mesa-teste.html');
@@ -263,11 +263,12 @@ for (const [name, width, height] of [
       await capture('20-mesa-'+count+'-jogadores');
     }
     // Seis assentos preenchidos por ações reais, com três categorias por pessoa.
-    const plan=Array.from({length:6},(_,i)=>[
-      {owner:i,type:'metalica',uid:'012-01@'+(i+1)},
-      {owner:i,type:'ionica',uid:'011-02@'+(i+1)},
-      {owner:i,type:'covalente',uid:'001-02@'+(i+1)}
-    ]).flat();
+    const used=new Set();
+    const plan=Array.from({length:6},(_,owner)=>['metalica','ionica','covalente'].map(type=>{
+      const card=cat.find(c=>c.abordagens.includes(type)&&!used.has(c.id));
+      assert.ok(card,'Carta única disponível: '+type);used.add(card.id);
+      return {owner,type,uid:card.id+'@1'};
+    })).flat();
     const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1].uid,x.uid]:[]);
     const pile=makeDeck(cat,6,()=>.999999),rolls=[];
     for(let i=pile.length-1;i>0;i--){
@@ -286,8 +287,8 @@ for (const [name, width, height] of [
       if(i+2<plan.length)await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?await page.locator('.mt-seat.mt-active').getAttribute('data-seat'):'0');
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),await page.locator('.mt-marker-bottom').getAttribute('data-marker-owner'));
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),'0');
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),await page.locator('.mt-marker-bottom-left').getAttribute('data-marker-owner'));
     await capture('21-mesa-seis-preenchida');
     await page.locator('.mt-marker[data-marker-owner="5"] .mt-player').click();
     assert.equal(await page.locator('.mt-public-cards img').count(),3);
@@ -324,7 +325,15 @@ for (const [name, width, height] of [
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(0,'ionica');await settlePresentation(page);
     assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
+    const discard=page.locator('[data-action="pile"][data-pile="discard"]');
+    const discardImg=discard.locator('img');
+    const expectedBack=cat.find(c=>c.id==='053-01').backUrl;
+    assert.equal(await discardImg.getAttribute('src'),expectedBack,'Monte de descarte com o verso');
+    assert.equal(await discardImg.getAttribute('alt'),'Verso da carta');
     await capture('24-mesa-saturacao');
+    await discard.click();
+    assert.equal(await page.locator('#mt-pile-dialog .mt-pile-enlarged img').getAttribute('src'),expectedBack,'Consulta do descarte não revela a frente');
+    await page.locator('[data-action=close-pile]').click();
 
   } catch (e) {
     findings.push({ viewport: name, error: e.message });

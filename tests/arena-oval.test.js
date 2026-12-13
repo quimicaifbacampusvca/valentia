@@ -1,12 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ovalSeat,viewerSeats} from '../src/ui/mesa-layout.js';
-test('oval: 2 a 6, todos os observadores, ordem, ângulos e extremos',()=>{
- for(let n=2;n<=6;n++)for(let v=0;v<n;v++)for(const mobile of [false,true]){
-  const seats=viewerSeats(n,v),points=seats.map(s=>ovalSeat(n,s.position,mobile));
-  assert.equal(seats[0].owner,v);assert.equal(points[0].x,50);assert.equal(points[0].angle,0);
-  assert.equal(points[0].y,Math.max(...points.map(p=>p.y)));
-  assert.equal(new Set(points.map(p=>p.x+','+p.y)).size,n);
-  for(const p of points)assert.ok(p.x>0&&p.x<100&&p.y>0&&p.y<100&&Math.abs(p.angle)<=180);
+import {FIXED_SEATS,fixedSeat,viewerSeats,portraitSeat,PORTRAIT_SEATS} from '../src/ui/mesa-layout.js';
+test('seis posições retangulares aprovadas, sequência e ocupação estáveis',()=>{
+ assert.deepEqual(FIXED_SEATS.map(s=>s.position),['bottom-left','bottom-right','right','top-right','top-left','left']);
+ assert.deepEqual(FIXED_SEATS.map(s=>s.angle),[0,0,-90,180,180,90]);
+ const occupancy={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+ for(let n=2;n<=6;n++)for(let v=0;v<n;v++){const seats=viewerSeats(n,v);assert.deepEqual(seats.map(s=>s.slot),occupancy[n]);assert.deepEqual(seats,viewerSeats(n,0));for(const s of seats)assert.equal(fixedSeat(s.position).slot,s.slot);}
+});
+
+test('celular: todos os observadores, ordem circular e assento local na ponta inferior',()=>{
+ assert.deepEqual(PORTRAIT_SEATS.map(s=>s.position),['bottom','right-lower','right-upper','top','left-upper','left-lower']);
+ assert.deepEqual(PORTRAIT_SEATS.map(s=>s.angle),[0,-90,-90,180,90,90]);
+ for(let n=2;n<=6;n++)for(let owner=0;owner<n;owner++){
+  const slots=viewerSeats(n,owner);const anchor=slots[owner].slot;
+  assert.equal(portraitSeat(anchor,anchor).position,'bottom');
+  assert.equal(new Set(slots.map(s=>portraitSeat(s.slot,anchor).position)).size,n);
+  assert.deepEqual(slots,viewerSeats(n,0));
+  assert.equal(new Set(FIXED_SEATS.map(s=>portraitSeat(s.slot,anchor).position)).size,6);
  }
 });

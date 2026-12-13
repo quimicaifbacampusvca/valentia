@@ -5,8 +5,18 @@ import {loadCatalog} from '../src/catalog-library.js';
 import {start,begin,give,place,reveal,move,match,makeDeck,destinations,canMove,returnPending} from '../src/domain/mesa-teste.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
 const card=(id,n)=>({...catalog.find(c=>c.id===id),uid:id+'@'+n});
-test('baralho proporcional e instâncias únicas',()=>{
- for(let n=2;n<=6;n++){const d=makeDeck(catalog,n);assert.equal(d.length,100*n);assert.equal(new Set(d.map(c=>c.uid)).size,d.length);assert.equal(d.filter(c=>c.simbolo==='H').length,4*n);}
+test('baralho único de 98 cartas para 2 a 6 jogadores, sem variantes duplicadas',()=>{
+ for(let n=2;n<=6;n++){
+  const d=makeDeck(catalog,n);assert.equal(d.length,98);
+  assert.equal(new Set(d.map(c=>c.uid)).size,98);assert.equal(new Set(d.map(c=>c.id)).size,98);
+  assert.deepEqual(d.map(c=>c.id).sort(),catalog.map(c=>c.id).sort());
+  assert.equal(d.filter(c=>c.simbolo==='H').length,3);
+  assert.deepEqual(d.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
+  const s=start(catalog,n,Math.random,{manualClaims:true});
+  assert.equal(s.deck.length,97);assert.ok(s.open);assert.equal(new Set([...s.deck,s.open].map(c=>c.uid)).size,98);
+  assert.equal(makeDeck(catalog,n,Math.random,{deckSize:'reinforced'}).length,101);
+  assert.equal(makeDeck(catalog,n,Math.random,{deckSize:'double'}).length,196);
+ }
 });
 test('turno: fechada, aberta, revelação, passagem',()=>{
  const s=start(catalog,2);s.deck.push(card('001-02',999));s.open=card('001-03',999);

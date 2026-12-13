@@ -6,7 +6,7 @@ const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.r
 const card=(id,i)=>({...catalog.find(c=>c.id===id),uid:String(i)});
 import {groupLayout,seatPositions,seatAngles,groupScene,viewerSeats} from '../src/ui/mesa-layout.js';
 test('lugares únicos, perspectiva inferior fixa para 2 a 6',()=>{
- for(let n=2;n<=6;n++){const a=seatPositions(n);assert.equal(a.length,n);assert.equal(a[0],'bottom');assert.equal(new Set(a).size,n);}
+ for(let n=2;n<=6;n++){const a=seatPositions(n);assert.equal(a.length,n);assert.equal(a[0],'bottom-left');assert.equal(new Set(a).size,n);}
 });
 test('CH4: quatro direções e instâncias preservadas',()=>{
  const cards=['006-01','001-02','001-02','001-03','001-04'].map(card);
@@ -20,7 +20,7 @@ test('grupo incompleto não inventa uma receita',()=>{
  assert.equal(groupLayout('covalente',[c]).formed,false);
 });
 
-test('orientação local das cartas e nenhuma ligação presumida',()=>{assert.equal(seatAngles.left,90);assert.equal(seatAngles.right,-90);assert.equal(seatAngles.top,180);assert.equal(seatAngles.bottom,0);assert.deepEqual(groupLayout('covalente',[{id:'006-01',uid:'1',abordagens:['covalente']}]).edges,[]);});
+test('orientação local das cartas e nenhuma ligação presumida',()=>{assert.equal(seatAngles.left,90);assert.equal(seatAngles.right,-90);assert.equal(seatAngles['top-left'],180);assert.equal(seatAngles['bottom-left'],0);assert.deepEqual(groupLayout('covalente',[{id:'006-01',uid:'1',abordagens:['covalente']}]).edges,[]);});
 
 test('montagem parcial sugere posições sem atribuir ponto',()=>{
  const cards=['006-01','001-02','001-03'].map(card);
@@ -37,4 +37,4 @@ test('cenas preservam proporção e não sobrepõem cartas rotacionadas',()=>{
  }
 });
 
-test('perspectiva individual de todos os jogadores de 2 a 6 sem trocar IDs',()=>{for(let n=2;n<=6;n++)for(let viewer=0;viewer<n;viewer++){const seats=viewerSeats(n,viewer);assert.deepEqual(seats[0],{position:'bottom',owner:viewer});assert.equal(new Set(seats.map(x=>x.owner)).size,n);assert.deepEqual(seats.map(x=>x.position),seatPositions(n));assert.deepEqual(seats.map(x=>x.owner),Array.from({length:n},(_,i)=>(viewer+i)%n));}});
+test('todos os observadores veem os mesmos donos nas posições fixas',()=>{for(let n=2;n<=6;n++)for(let viewer=0;viewer<n;viewer++){const seats=viewerSeats(n,viewer);assert.deepEqual(seats,viewerSeats(n,0));assert.deepEqual(seats.map(x=>x.position),seatPositions(n));assert.deepEqual(seats.map(x=>x.owner),Array.from({length:n},(_,i)=>i));}});
