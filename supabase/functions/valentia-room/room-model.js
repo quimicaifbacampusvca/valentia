@@ -12,7 +12,7 @@ export function project(room, uid) {
     seat,
     host: room.members[0].uid === uid,
     members: room.members.map((m) => m.name),
-    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,...(s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.at(-1)??null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
+    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,manualClaims:s.manualClaims===true,claimReview:s.claimReview??null,...(s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.at(-1)??null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
       ? {
           active: s.active,
           phase: s.phase,
@@ -38,7 +38,7 @@ export function change(room, uid, action, payload, deck, recipes) {
   if (action === 'start') {
     if (seat !== 0 || room.state || room.members.length < 2)
       throw Error('Somente o anfitrião pode iniciar com 2 a 6 pessoas.');
-    room.state = payload.protocol==='arena-v2'?arena.start(arenaCatalog,room.members.length):start(deck,room.members.length);
+    room.state = payload.protocol==='arena-v2'?arena.start(arenaCatalog,room.members.length,Math.random,{manualClaims:payload.manualClaims===true}):start(deck,room.members.length);
     if(payload.protocol==='arena-v2'){room.state.protocol='arena-v2';arena.begin(room.state);}
     room.state.players.forEach((p, i) => (p.name = room.members[i].name));
     return true;
@@ -46,6 +46,8 @@ export function change(room, uid, action, payload, deck, recipes) {
   if(room.state?.protocol==='arena-v2'){
     const s=room.state;
     if(s.phase==='finished')throw Error('Partida encerrada.');
+    if(action==='arena-claim'){arena.confirmClaim(s,seat,payload.type,payload.uids);return true;}
+    if(action==='arena-defer'){arena.deferClaim(s,seat);return true;}
     if(action==='arena-move'){arena.move(s,seat,payload.from,payload.uid,payload.to,payload.swapUid??null,payload.position??null);return true;}
     if(action==='arena-place'||action==='arena-return'){
       if(s.pending?.target!==seat)throw Error('Apenas destinatário.');

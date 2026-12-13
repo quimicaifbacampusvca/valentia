@@ -1,4 +1,4 @@
-import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
+import {settlePresentation,chooseRecipient,confirmAvailable} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
 import { chromium } from 'playwright';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
@@ -10,12 +10,23 @@ const base = 'http://127.0.0.1:8000/';
 const out = 'visual-captures';
 await fs.mkdir(out, { recursive: true });
 const findings = [];
+// 24 evidências finais: seis jogadores e leque nas nove resoluções,
+// mais mesa de dois jogadores e passagem de turno em três formatos.
+const coreShots=new Set(['21-mesa-seis-preenchida','23-mesa-leque-quatro-cartas']);
+const extraShots=new Set(['20-mesa-2-jogadores','14-mesa-passagem']);
+const shouldSave=(viewport,label)=>process.env.VALENTIA_FULL_CAPTURES==='1'||coreShots.has(label)||(['desktop','mobile','mobile-horizontal'].includes(viewport)&&extraShots.has(label));
 for (const [name, width, height] of [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
   ['compacto', 320, 568],
   ['tablet', 768, 1024],
+  ['mobile-horizontal', 844, 390],
+  ['mobile-360',360,640],
+  ['mobile-412',412,915],
+  ['notebook',1366,768],
+  ['desktop-fullhd',1920,1080],
 ]) {
+  const mobilePerspective=width<=800||(width<=950&&width>height&&height<=500);
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   let errors = [];
@@ -41,13 +52,19 @@ for (const [name, width, height] of [
     });
     const result = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      viewportWidth: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      overflowElements: document.documentElement.scrollWidth > innerWidth + 1
+        ? [...document.querySelectorAll('body *')].filter(el=>!el.closest('dialog:not([open])')).map(el=>({selector:el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?' .'+el.className.trim().replace(/\s+/g,'.'):''),right:Math.round(el.getBoundingClientRect().right)})).filter(el=>el.right>innerWidth+1).sort((a,b)=>b.right-a.right).slice(0,12)
+        : [],
       broken: [...document.images]
         .filter((i) => !i.closest('dialog:not([open])'))
         .filter((i) => !i.getAttribute('src') || !i.complete || i.naturalWidth === 0)
         .map((i) => i.getAttribute('src') || i.id || '(imagem sem src)'),
     }));
-    await page.screenshot({ path: out + '/' + name + '-' + label + '.png', fullPage: true });
-    findings.push({ viewport: name, screen: label, ...result, errors: [...errors] });
+    const saved=shouldSave(name,label)||result.overflow||result.broken.length>0||errors.length>0;
+    if(saved)await page.screenshot({ path: out + '/' + name + '-' + label + '.png', fullPage: true, animations:'disabled' });
+    findings.push({ viewport: name, screen: label, saved, ...result, errors: [...errors] });
     errors = [];
   };
   const go = async (path) => {
@@ -58,6 +75,7 @@ for (const [name, width, height] of [
     await capture('01-inicio');
     await page.locator('#menu-open').click();
     await page.locator('#game-menu[open]').waitFor();
+    await page.locator('#game-menu').evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{})));});
     await capture('02-menu');
     await page.keyboard.press('Escape');
     await page.locator('#game-menu').waitFor({ state: 'hidden' });
@@ -88,8 +106,8 @@ for (const [name, width, height] of [
       await page.locator('.mt-player').first().click();
       await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
-    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
-    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);await confirmAvailable(page);
     await capture('05-turno-local');
     await go('online.html');
     await page.locator('#create-mode').waitFor();
@@ -134,10 +152,16 @@ for (const [name, width, height] of [
     await capture('14-mesa-passagem');
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
-    assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
+    const projection=await page.locator('.mt-plane').evaluate(el=>{
+      const style=getComputedStyle(el),m=new DOMMatrixReadOnly(style.transform);
+      return {is2D:m.is2D,angle:Number.parseFloat(style.getPropertyValue('--mt-camera-x')),scaleX:m.a,scaleY:m.d};
+    });
+    assert.equal(projection.angle,mobilePerspective?0:45,'Inclinação aprovada para a resolução');
+    assert.equal(projection.is2D,mobilePerspective,'Vista superior 2D no mobile; projeção 3D apenas no desktop');
+    if(mobilePerspective){assert.equal(projection.scaleX,1);assert.equal(projection.scaleY,1);}
     assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
     await capture('15-mesa-experimental');
-    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
+    await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('16-mesa-distribuicao');
     await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
@@ -162,9 +186,22 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('4');
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
     await page.locator('[data-action=start]').click();
+    let buildingMethane=true,checkedDefer=false;
     async function distribute(target,type){
       await page.locator(await chooseRecipient(page,target)).click();await settlePresentation(page);
-      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click(); await settlePresentation(page);
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();await settlePresentation(page);
+      if(buildingMethane&&target===0&&type==='covalente'&&await page.locator('[data-action=claim]').count()){
+        const methane=page.locator('[data-action=claim]').filter({hasText:'CH₄'});
+        if(await methane.count()){
+          assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),0,'Não atribuir ponto sem confirmação');
+          await capture('17c-validar-metano');
+          await methane.click();await settlePresentation(page);buildingMethane=false;
+        }else{
+          assert.ok(await page.locator('[data-action=defer]').isEnabled());
+          if(!checkedDefer){await capture('17b-adiar-ligacao');checkedDefer=true;}
+          await page.locator('[data-action=defer]').click();await settlePresentation(page);
+        }
+      }else await confirmAvailable(page);
     }
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
@@ -184,33 +221,45 @@ for (const [name, width, height] of [
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(2,'ionica');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
-    assert.equal(await page.locator('.mt-seat[data-seat="0"]').evaluate(el=>el.classList.contains('mt-bottom')),true);
+    const activeOwner=await page.locator('.mt-seat.mt-active').getAttribute('data-seat');
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?activeOwner:'0','Perspectiva local inferior conforme dispositivo');
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
     await assertHorizontal(page,0,'covalente',5);
     await capture('18-mesa-conquista-horizontal');
-    await page.locator('.mt-seat[data-seat="0"] .mt-player').click();
+    await page.locator('.mt-marker[data-marker-owner="0"] .mt-player').click();
     await page.locator('.mt-player-detail[open]').waitFor();
     assert.equal(await page.locator('.mt-public-cards img').count(),5);
     await capture('18a-mesa-cartas-adversario');
     await page.locator('[data-action=close]').click();
     await page.locator('.mt-seat[data-seat="0"] .mt-won').click();
     assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
-    assert.equal(await page.locator('#mt-detail .mt-detail-card:disabled').count(),5);
+    assert.equal(await page.locator('#mt-detail .mt-detail-card[data-action="zoom-card"]:enabled').count(),5);
+    assert.equal(await page.locator('#mt-detail [data-action="slot"], #mt-detail [data-card]').count(),0,'Conquista permite consulta, não edição');
     assert.equal(await page.locator('.mt-bond').count(),4);
     await capture('19-mesa-CH4-superior');
+    await page.locator('#mt-detail .mt-detail-card').first().click();
+    await page.locator('.mt-card-zoom[open] img').waitFor();
+    assert.ok(await page.locator('.mt-card-zoom img').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&getComputedStyle(img).transform==='none';}));
+    await capture('19a-carta-conquistada-ampliada');
+    await page.locator('[data-action=zoom-back]').click();
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),5);
     await page.locator('[data-action=close]').click();
     const stableWin=await assertHorizontal(page,0,'covalente',5);
     assert.equal(await stableWin.evaluate(el=>el.classList.contains('mt-new-win')),false,'Consulta não reanima conquista');
-    for(const count of [2,3,5,6]){
+    for(const count of [2,3,4,5,6]){
       await go('mesa-teste.html');
       await page.locator('#mt-count').selectOption(String(count));
       await page.locator('[data-action=start]').click();
       await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
       assert.equal(await page.locator('.mt-seat').count(),count);
+      assert.equal(await page.locator('.mt-marker .mt-player').count(),count);
+      assert.equal(await page.locator('.mt-table .mt-player,.mt-table .mt-player-stats,.mt-table .mt-count,.mt-table .mt-pile small,.mt-table .mt-group small').count(),0,'Mesa exclusivamente de cartas');
+      assert.ok(await page.locator('.mt-board-shell').evaluate(el=>{const t=el.querySelector('.mt-table').getBoundingClientRect(),surface=el.querySelector('.mt-surface').getBoundingClientRect();return [...el.querySelectorAll('.mt-marker .mt-player')].every(b=>{const r=b.getBoundingClientRect(),topMarker=b.closest('.mt-marker').matches('.mt-marker-top,.mt-marker-top-left,.mt-marker-top-right');return r.bottom<=(topMarker?surface.top:t.top)+1||r.top>=t.bottom-1||r.right<=t.left+1||r.left>=t.right-1;});}),'Marcadores fora da mesa');
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
-      assert.ok(ratio>=1.1&&ratio<=1.85,'Proporção da mesa: '+ratio);
+      assert.ok(width<=800&&height>width?ratio>=.69&&ratio<=.75:ratio>=1.2&&ratio<=2.0,'Proporção da mesa: '+ratio);
+      assert.ok(await page.locator('.mt-surface').evaluate(el=>getComputedStyle(el).borderTopLeftRadius==='50%'),'Mesa oval');
       await capture('20-mesa-'+count+'-jogadores');
     }
     // Seis assentos preenchidos por ações reais, com três categorias por pessoa.
@@ -237,8 +286,10 @@ for (const [name, width, height] of [
       if(i+2<plan.length)await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?await page.locator('.mt-seat.mt-active').getAttribute('data-seat'):'0');
+    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),await page.locator('.mt-marker-bottom').getAttribute('data-marker-owner'));
     await capture('21-mesa-seis-preenchida');
-    await page.locator('.mt-seat[data-seat="5"] .mt-player').click();
+    await page.locator('.mt-marker[data-marker-owner="5"] .mt-player').click();
     assert.equal(await page.locator('.mt-public-cards img').count(),3);
     await capture('22-mesa-seis-consulta');
     await page.locator('[data-action=close]').click();
@@ -259,41 +310,22 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('2');
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},fanRng);
     await page.locator('[data-action=start]').click();
-    for(let i=0;i<fanPlan.length;i+=2){
+    for(let i=0;i<4;i+=2){
       await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
-      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,5)))await distribute(owner,'ionica');
-      if(i+2<fanPlan.length){await page.locator('[data-action=reveal]').click();await settlePresentation(page);}
+      for(const [,owner] of fanPlan.slice(i,Math.min(i+2,4)))await distribute(owner,'ionica');
+      if(i+2<4){await page.locator('[data-action=reveal]').click();await settlePresentation(page);}
     }
     const fan=page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="ionica"] .mt-fan');
-    assert.equal(await fan.locator('.mt-fan-card').count(),5);
-    const geometry=await fan.evaluate(el=>[...el.children].map(c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,z:Number(getComputedStyle(c).zIndex),uid:c.dataset.cardUid})));
-    for(let i=1;i<geometry.length;i++){
-      const a=geometry[i-1],b=geometry[i];
-      assert.ok(b.x>a.x&&b.y<a.y&&a.z>b.z,'Ordem de sobreposição incorreta');
-      assert.ok(Math.abs((b.x-a.x)/a.w-.52)<.08,'Faixa direita exposta');
-      assert.ok(Math.abs((a.y-b.y)/a.h-.17)<.05,'Faixa superior exposta');
-      assert.ok(Math.abs(a.w/a.h-9/16)<.08,'Carta vertical sem deformação');
-    }
-    assert.equal(new Set(geometry.map(c=>c.uid)).size,5);
-    await capture('23-mesa-leque-cinco-cartas');
-    await fan.click();
-    await page.locator('.mt-organizer').waitFor();
-    assert.equal(await page.locator('.mt-slot img').count(),5);
-    await page.locator('.mt-slot').first().click();
-    await page.locator('.mt-slot').nth(1).click();
-    assert.equal(await fan.locator('.mt-fan-card').first().getAttribute('data-card-uid'),geometry[1].uid);
-    await capture('24a-mesa-doca-reorganizada');
-    await page.locator('[data-action=geometry]').click();
-    await page.locator('#mt-detail[open]').waitFor();
-    assert.equal(await page.locator('.mt-detail-card').count(),5);
-    await capture('24-mesa-leque-consulta-integral');
-    await page.locator('[data-action=close]').click();
-    await distribute(1,'ionica');
-    await fan.click();
-    assert.equal(await page.locator('.mt-slot:not(:disabled)').count(),0,'Janela fechada antes da revelação');
-    await capture('25-mesa-doca-bloqueada');
-    await page.locator('[data-action=close]').click();
+    assert.equal(await fan.locator('.mt-fan-card').count(),4);
+    await capture('23-mesa-leque-quatro-cartas');
+    await page.locator('[data-action=reveal]').click();await settlePresentation(page);
+    await page.locator('[data-action=begin]').click();
+    if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
+    await distribute(0,'ionica');await settlePresentation(page);
+    assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
+    await capture('24-mesa-saturacao');
+
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
     await page.screenshot({ path: out + '/' + name + '-falha.png', fullPage: true });

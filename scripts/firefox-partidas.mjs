@@ -1,6 +1,6 @@
-import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
+import {settlePresentation,chooseRecipient,confirmAvailable} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
-import {firefox} from 'playwright';
+import {firefox,chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
@@ -9,9 +9,9 @@ import {change,project} from '../supabase/functions/valentia-room/room-model.js'
 import {arenaCatalog} from '../supabase/functions/valentia-room/arena-catalog.js';
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 
-const base='http://127.0.0.1:8000/',out='firefox-captures';
+const base='http://127.0.0.1:8000/',out=process.env.VALENTIA_BROWSER==='chromium'?'chromium-captures':'firefox-captures';
 await fs.mkdir(out,{recursive:true});
-const browser=await firefox.launch({headless:true});
+const browser=await (process.env.VALENTIA_BROWSER==='chromium'?chromium:firefox).launch({headless:true});
 const failures=[];
 const errors=[];
 function rngFor(cards,ids,key){
@@ -49,7 +49,13 @@ async function victory(rec,count,expected){
  await dialog.locator('[data-ve=replay]').click();
  const frames=out+'/'+rec.name+'-vitoria-frames';await fs.mkdir(frames,{recursive:true});
  // Screenshot da página captura o dialog mesmo quando o gravador nativo omite a camada superior.
- for(let i=0;i<24;i++){await page.screenshot({path:frames+'/'+String(i).padStart(3,'0')+'.png'});await pause(page,125);}
+ const times=[],origin=performance.now();
+ for(let i=0;i<72;i++){
+  const wait=i*1000/15-(performance.now()-origin);if(wait>0)await pause(page,wait);
+  times.push((performance.now()-origin)/1000);
+  await dialog.screenshot({path:frames+'/'+String(i).padStart(3,'0')+'.png',animations:'allow'});
+ }
+ await fs.writeFile(frames+'/timestamps.json',JSON.stringify(times));
  await dialog.locator('[data-ve=close]').click();
  await dialog.waitFor({state:'hidden'});
  await page.locator('.ve-reopen').click();
@@ -77,7 +83,7 @@ async function local(viewport,name){
    await page.locator('[data-action=begin]').click();
    for(const [,owner,type] of plan.slice(i,i+2)){
     await page.locator(await chooseRecipient(page,owner)).click();await settlePresentation(page);
-    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();await confirmAvailable(page);
     await settlePresentation(page);await pause(page);
     if(i===2){
       const count=await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count();
@@ -176,6 +182,7 @@ async function online(){
      const receiver=owner===0?a:b;
      await clickAction(receiver,'arena-place','[data-action=place][data-type="'+type+'"]');
     }
+    while(room.state.phase==='claim'){const receiver=room.state.claimReview.owner===0?a:b;await clickAction(receiver,'arena-claim','[data-action=claim] >> nth=0');}
     if(i===2&&room.state.phase==='open'){
       await sync(a);assert.equal(room.state.closedRecipient,0);
       const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações do destinatário fora do turno');await sync(actor);const last=room.state.motionSeq;assert.ok(room.state.motions.some(e=>e.kind==='move'));for(const rec of [a,b]){await sync(rec);await rec.page.waitForFunction(seq=>Number(document.querySelector('#mesa')?.dataset.motionPlayed)>=seq,last,{timeout:20000});await rec.page.screenshot({path:out+'/'+rec.name+'-realocacoes-confirmadas.png'});}
@@ -209,6 +216,6 @@ try{
   ['online-servidor-teste',online]
  ];
  for(const [name,fn] of cases){try{await fn();console.log('PASS '+name);}catch(e){failures.push({name,error:String(e.stack??e)});console.error('FAIL '+name,e);}}
-}finally{await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify({browser:'Firefox',live:process.env.VALENTIA_LIVE==='1',failures,errors},null,2));}
+}finally{await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify({browser:process.env.VALENTIA_BROWSER??'firefox',live:process.env.VALENTIA_LIVE==='1',failures,errors},null,2));}
 assert.deepEqual(errors,[]);
 assert.deepEqual(failures,[]);

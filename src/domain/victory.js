@@ -6,7 +6,7 @@ export function victorySnapshot(state){
   if(!player)return null;
   const groups=VICTORY_TYPES.map(type=>{
     const win=player.wins?.[type]??player.sets?.find(x=>x.recipe.type===type);
-    return win?.cards?.length?{type,label:win.label??win.recipe.label,cards:win.cards.map(c=>({...c}))}:null;
+    return win?.cards?.length?{type,label:win.label??win.recipe.label,cards:win.cards.map(c=>({...c})),...(win.modelId?{modelId:win.modelId,edges:win.edges,charges:win.charges}:{})}:null;
   });
   if(groups.some(g=>!g))return null;
   return {winner:state.winner,name:player.name,groups};
@@ -16,6 +16,9 @@ export function symbol(card){return card.simbolo??card.symbol;}
 export function electronPlan(group){
   const cards=group.cards,syms=cards.map(symbol),edges=[];
   const result={edges,charges:[],mode:group.type};
+  if(group.modelId&&Array.isArray(group.edges)){
+    result.edges=group.edges.map(([from,to,count])=>({from,to,count}));result.charges=group.charges??[];return result;
+  }
   if(group.type==='metalica'){
     for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)if(j===i+1||j===i+3)edges.push({from:i,to:j,count:1});
   }else if(group.type==='ionica'){

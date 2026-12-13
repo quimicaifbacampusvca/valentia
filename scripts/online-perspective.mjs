@@ -59,11 +59,8 @@ try{
      const expectedCard=phase==='open'?state.state.open:fixture?room.state.deck.at(-1):null;
      const spectator=1-actor;await sync(spectator);
      if(guided&&phase==='hidden'){
-      const modal=pages[spectator].locator('#mt-pile-dialog[open]');await modal.waitFor();
-      assert.equal(await modal.locator('img').getAttribute('src'),state.state.hint.backUrl);
-      assert.equal(await modal.locator('[data-action=close-pile]').count(),0);
-      assert.equal(await modal.locator('[data-action=give-pile]').count(),0);
-      await pages[spectator].screenshot({path:out+'/'+tag+'-turno'+turn+'-verso-obrigatorio.png'});
+      assert.equal(await pages[spectator].locator('#mt-pile-dialog[open]').count(),0,'Observador livre');
+      assert.equal(await pages[spectator].locator('.mt-deck img').getAttribute('src'),state.state.hint.backUrl);
      }else{
       await pages[spectator].locator('[data-action=pile][data-pile="'+phase+'"]').click();
       assert.equal(await pages[spectator].locator('[data-action=give-pile]').count(),0);
@@ -76,11 +73,7 @@ try{
      await action(actor,'arena-give',selector);decisions[actor]++;
      const delivered=state.state.pending?.card??expectedCard??Object.values(state.state.players[owner].zones).flat().concat(Object.values(state.state.players[owner].wins).flatMap(w=>w?.cards??[])).find(c=>!oldIds.has(c.uid));
      if(state.state.pending)assert.equal(state.state.pending.target,owner,'Destinatário deve ser o assento selecionado');
-     if(guided)for(let i=0;i<2;i++){
-      await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor({timeout:20000});
-      const event=state.state.motions.filter(e=>e.kind==='give').at(-1);assert.equal(await modal.locator('img').getAttribute('src'),event.legs[0].frontUrl);assert.match(await modal.textContent(),new RegExp(state.state.players[owner].name));
-      assert.equal(await pages[i].locator('#mesa').getAttribute('data-motion-playing'),null,'Modal antes do voo');assert.ok(Number(await modal.getAttribute('data-review-seq'))>Number(await pages[i].locator('#mesa').getAttribute('data-motion-played')),'Evento ainda não reproduzido');await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});await inspectPause(700);await settlePresentation(pages[i]);
-     }
+     if(guided)await Promise.all(pages.map(async(p,i)=>{const event=state.state.motions.filter(e=>e.kind==='give').at(-1);await p.waitForFunction(seq=>Number(document.querySelector('#mesa')?.dataset.motionPlayed)>=seq,event.seq,{timeout:30000});assert.equal(await p.locator('[data-action=ack-review]').count(),0);await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-publica-'+i+'.png'});}));
      if(state.state.phase==='recipient'){
       for(let i=0;i<2;i++){
        await sync(i);if(i!==owner)await pages[i].locator('[data-action=pile][data-pile=pending]').click();const pending=pages[i].locator('#mt-pile-dialog[open] img');await pending.waitFor();
@@ -92,6 +85,7 @@ try{
       if(state.state.options.length)await action(owner,'arena-place','[data-action=place][data-type="'+state.state.options[0]+'"]');
       else await action(owner,'arena-return','[data-action=return]');
      }
+     while(state.state.phase==='claim')await action(state.state.claimReview.owner,'arena-claim','[data-action=claim] >> nth=0');
      assert.equal(state.state.phase,next);
      if(next==='reveal')for(let i=0;i<2;i++){await sync(i);assert.equal(await pages[i].locator('.mt-seat[data-reallocation="true"]').count(),0,'Realocação fechada antes do terceiro lance');}
      deliveries[owner]++;
@@ -107,7 +101,7 @@ try{
       await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-'+phase+'-entregue-'+i+'.png',fullPage:true});
      }
     }
-    await action(actor,'arena-reveal','[data-action=reveal]');if(guided)for(let i=0;i<2;i++){await sync(i,{settle:false});const modal=pages[i].locator('#mt-review-dialog[open]');await modal.waitFor();assert.equal(await modal.locator('img').getAttribute('src'),state.state.open.frontUrl);assert.equal(await pages[i].locator('#mesa').getAttribute('data-presentation-turn'),String(turn));assert.equal(await pages[i].locator('#mesa').getAttribute('data-presentation-step'),'3');await pages[i].screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});await settlePresentation(pages[i]);}assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
+    await action(actor,'arena-reveal','[data-action=reveal]');if(guided)await Promise.all(pages.map(async(p,i)=>{const event=state.state.motions.filter(e=>e.kind==='reveal').at(-1);await p.waitForFunction(seq=>Number(document.querySelector('#mesa')?.dataset.motionPlayed)>=seq,event.seq,{timeout:30000});await p.screenshot({path:out+'/'+tag+'-turno'+turn+'-revelacao-'+i+'.png'});}));assert.equal(state.state.turn,turn+1);assert.equal(state.state.active,1-actor);completed[actor]++;
     await views('apos-turno'+turn);
    }
     assert.deepEqual(decisions,[4,4]);assert.deepEqual(deliveries,[4,4]);assert.deepEqual(completed,[2,2]);assert.equal(state.state.turn,5);assert.equal(state.state.active,0);trace.push({tag,kind:'resumo',decisions,deliveries,completed,nextRound:3,counts:state.state.players.map(totals)});

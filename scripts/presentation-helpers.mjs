@@ -1,12 +1,6 @@
-// Espera a fila de movimentos e confirma cada modal público antes de decidir.
+// Espera as apresentações automáticas; nunca clica para o observador.
 export async function settlePresentation(page){
- for(let attempt=0;attempt<80;attempt++){
-  await page.waitForFunction(()=>{const r=document.querySelector('#mesa');return !r||!!r.querySelector('#mt-review-dialog[open]')||Number(r.dataset.motionPlayed??0)>=Number(r.dataset.motionLatest??0);},null,{timeout:30000});
-  const ack=page.locator('#mt-review-dialog[open] [data-action=ack-review]');
-  if(await ack.count()){await ack.click();continue;}
-  return;
- }
- throw Error('Fila de apresentações não terminou');
+ await page.waitForFunction(()=>{const r=document.querySelector('#mesa');return !r||Number(r.dataset.motionPlayed??0)>=Number(r.dataset.motionLatest??0);},null,{timeout:45000});
 }
 export async function chooseRecipient(page,owner){
  await settlePresentation(page);
@@ -14,4 +8,12 @@ export async function chooseRecipient(page,owner){
  if(!await modal.count())await page.locator('[data-action=open-distribution]').click();
  await page.locator('[data-action=choose-recipient][data-owner="'+owner+'"]').click();
  return '[data-action=give-pile]';
+}
+
+// Uma confirmação é uma ação real do proprietário, nunca um ponto automático.
+export async function confirmAvailable(page){
+ await settlePresentation(page);
+ while(await page.locator('[data-action=claim]').count()){
+  await page.locator('[data-action=claim]').first().click();await settlePresentation(page);
+ }
 }
