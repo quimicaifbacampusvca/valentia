@@ -36,3 +36,10 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Preservar a estrutura da arena e a biblioteca existente. Implementação e inspeção visual ainda pendentes.
 
 - Ajuste aprovado: o texto central entre as setas é o nome do composto/espécie (por exemplo, Água), com o contador em linha secundária; Rede metálica para a regra metálica. Não usar o rótulo genérico Formações nessa posição.
+
+## Duas visualizações da mesma formação
+- Seletor Bancada / Formação do ponto acima da área de cartas, tanto no desktop quanto no mobile. Bancada como estado inicial.
+- Bancada: sequência horizontal das cartas na ordem aceita pelo motor, arte em orientação original (0°), sem linhas de ligação artificiais. Não oferece rotação interativa. A disposição lógica é distinta da geometria de apresentação.
+- Formação do ponto: coordenadas e rotações 0°, 90°, 180° e 270° devolvidas pelo validador para exibir o encaixe visual, preservando as mesmas cartas. Para a rede metálica, agrupamento ilustrativo.
+- Alternar vistas não muda fórmula, variante, filtros, IDs, ordem da bancada nem regras de pontuação. Não alterar o motor ou o backend neste PR.
+- Capturar e testar ambas as vistas em todas as resoluções e tipos de ligação.

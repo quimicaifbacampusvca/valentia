@@ -6,8 +6,17 @@ for(const [name,width,height] of [['fullhd',1920,1080],['notebook',1366,768],['d
   await page.goto('http://127.0.0.1:8000/formacoes.html');await page.locator('#formation-results[data-ready=true]').waitFor({state:'attached'});await page.locator('#atlas-detail').waitFor({state:'visible'});
   for(const [kind,query] of [['covalente','H2O'],['ionica','NaCl'],['metalica','']]){
    await page.locator('#formation-type').selectOption(kind);await page.locator('#formation-search').fill(query);
-   await page.locator('.atlas-card').first().waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
-   await page.screenshot({path:out+'/'+name+'-'+kind+'.png',fullPage:true});
+   await page.locator('#atlas-view-bench').click();await page.locator('.atlas-card').first().waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
+   const bench=await page.locator('.atlas-card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.cardId,angle:c.dataset.angle,y:c.getBoundingClientRect().y})));
+   assert.ok(bench.every(c=>c.angle==='0'&&Math.abs(c.y-bench[0].y)<1));assert.equal(await page.locator('.atlas-bond').count(),0);
+   const pageBefore=await page.locator('#formation-page').textContent(),variantBefore=await page.locator('#variant-page').textContent();
+   await page.screenshot({path:out+'/'+name+'-'+kind+'-bancada.png',fullPage:true});
+   await page.locator('#atlas-view-point').click();assert.equal(await page.locator('#atlas-view-point').getAttribute('aria-pressed'),'true');
+   const point=await page.locator('.atlas-card').evaluateAll(cards=>cards.map(c=>c.dataset.cardId));
+   assert.deepEqual(point,bench.map(c=>c.id));assert.equal(await page.locator('#formation-page').textContent(),pageBefore);assert.equal(await page.locator('#variant-page').textContent(),variantBefore);
+   if(kind!=='metalica')assert.ok(await page.locator('.atlas-bond').count()>0);
+   await page.waitForTimeout(300);
+   await page.screenshot({path:out+'/'+name+'-'+kind+'-ponto.png',fullPage:true});
    const geometry=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,list:getComputedStyle(document.querySelector('#formation-results')).display,assets:[...document.querySelectorAll('.atlas-card image')].map(e=>e.getAttribute('href')),name:document.querySelector('#atlas-name').textContent}));
    assert.equal(geometry.overflow,false);assert.equal(geometry.list==='none',width<=800||(width<=950&&height<=500));assert.ok(geometry.assets.length);assert.ok(geometry.name);for(const path of geometry.assets)assert.ok((await page.request.get('http://127.0.0.1:8000/'+path)).ok());
   }

@@ -3,12 +3,12 @@ import {buildAtlas,labels,normalizeQuery} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
 const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
 function zoom(card){el('atlas-zoom-title').textContent=card.nome+' · '+card.classe;el('atlas-zoom-image').src=card.frontUrl;el('atlas-zoom-image').alt=card.nome;el('atlas-library-link').href='baralho.html?carta='+encodeURIComponent(card.id);el('atlas-zoom').showModal();}
-function draw(result,type){
- const metallic=type==='metalica',layout=metallic?result.cards.map((_,i)=>({x:i%3,y:Math.floor(i/3),angle:0})):result.layout;
- const pitch=180,w=92,h=164,points=layout.map(p=>({x:p.x*pitch,y:p.y*pitch,angle:p.angle}));
+function draw(result,type,view){
+ const metallic=type==='metalica',bench=view==='bench',layout=bench?result.cards.map((_,i)=>({x:i,y:0,angle:0})):metallic?result.cards.map((_,i)=>({x:i%3,y:Math.floor(i/3),angle:0})):result.layout;
+ const pitch=bench?106:180,w=92,h=164,points=layout.map(p=>({x:p.x*pitch,y:p.y*pitch,angle:p.angle}));
  const xs=points.map(p=>p.x),ys=points.map(p=>p.y),minX=Math.min(...xs)-98,minY=Math.min(...ys)-98,width=Math.max(...xs)-minX+98,height=Math.max(...ys)-minY+98;
- const stage=svg('svg',{viewBox:[minX,minY,width,height].join(' '),class:'atlas-geometry',role:'group','aria-label':'Encaixe das cartas homologado pelo motor'});
- if(!metallic)for(const [i,j,order] of result.edges){
+ const stage=svg('svg',{viewBox:[minX,minY,width,height].join(' '),class:'atlas-geometry',role:'group','aria-label':bench?'Sequência de cartas na bancada':'Encaixe visual da formação do ponto','data-view':view});
+ if(!metallic&&!bench)for(const [i,j,order] of result.edges){
   const a=points[i],b=points[j],dx=Math.sign(b.x-a.x),dy=Math.sign(b.y-a.y);
   const extent=(p)=>dx?(p.angle%180===0?w/2:h/2):(p.angle%180===0?h/2:w/2);
   for(let k=0;k<order;k++){const off=(k-(order-1)/2)*5;stage.append(svg('line',{x1:a.x+dx*extent(a)-dy*off,y1:a.y+dy*extent(a)+dx*off,x2:b.x-dx*extent(b)-dy*off,y2:b.y-dy*extent(b)+dx*off,class:'atlas-bond'}));}
@@ -23,7 +23,7 @@ function draw(result,type){
 }
 async function init(){
  const catalog=await loadCatalog(fetch),rows=buildAtlas(catalog);
- let filtered=[],index=0,variant=0;
+ let filtered=[],index=0,variant=0,view='bench';
  const type=el('formation-type'),search=el('formation-search'),list=el('formation-results');
  function detail(){
   const row=filtered[index];el('atlas-detail').hidden=!row;el('atlas-empty').hidden=!!row;
@@ -36,7 +36,7 @@ async function init(){
   el('variant-prev').disabled=variant===0;el('variant-next').disabled=variant===row.count-1;
   el('atlas-explanation').textContent=row.model.type==='metalica'?'Conjunto de cinco cartas metálicas elegíveis, conforme a regra atual do motor. Representa deslocalização eletrônica, não uma molécula.':row.model.type==='ionica'?'Modelo didático de transferência eletrônica e atração entre íons de cargas opostas.':'Modelo didático de compartilhamento de pares eletrônicos, com ordens de ligação validadas pelo motor.';
   el('atlas-cards').textContent=r.cards.map(c=>c.nome+' ('+c.id+')').join(' · ');
-  draw(r,row.model.type);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  el('atlas-view-bench').setAttribute('aria-pressed',String(view==='bench'));el('atlas-view-point').setAttribute('aria-pressed',String(view==='point'));draw(r,row.model.type,view);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const active=list.children[index];if(active&&list.clientHeight&&active.offsetTop-list.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop;
  }
  function filter(){
@@ -53,6 +53,8 @@ async function init(){
  el('formation-next').onclick=()=>{if(index+1<filtered.length){index++;variant=0;detail();}};
  el('variant-prev').onclick=()=>{if(variant>0){variant--;detail();}};
  el('variant-next').onclick=()=>{if(variant+1<filtered[index].count){variant++;detail();}};
+ el('atlas-view-bench').onclick=()=>{view='bench';detail();};
+ el('atlas-view-point').onclick=()=>{view='point';detail();};
  el('atlas-zoom-close').onclick=()=>el('atlas-zoom').close();
  filter();list.dataset.ready='true';
 }
