@@ -11,7 +11,7 @@ const official=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(awa
 // corrigida no repositório. Não alterar catálogos públicos nem o servidor.
 const catalog=official.map(c=>c.id==='087-01'?{...c,abordagens:['ionica','metalica']}:c);
 const cardCount={single:98,reinforced:101,double:196}[composition];
-assert.equal(makeDeck(catalog,n,()=>.5,{deckSize:composition,manualClaims:true}).length,cardCount);
+assert.equal(makeDeck(catalog,n,()=>.5,{deckSize:composition}).length,cardCount);
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 const recipes=MODELS.flatMap(m=>modelSlotOrders(m).map(order=>({type:m.type,label:m.label,slots:order.map(i=>catalog.filter(c=>compatibleNode(m,i,c)).map(c=>c.id))})));
 const byType=Object.fromEntries(TYPES.map(t=>[t,recipes.filter(r=>r.type===t&&r.slots.every(s=>s.length))]));
@@ -67,7 +67,8 @@ function improve(s,owner){
 const results=[],formationCounts={};
 for(let seed=1;seed<=cases;seed++){
  const policy=seed%2?'estrategica':'referencia',tactical=policy==='estrategica';
- const random=rng(seed*1009+n),decision=rng(seed*5039+n),s=start(catalog,n,random,{deckSize:composition});
+ const random=rng(seed*1009+n),decision=rng(seed*5039+n),s=start(catalog,n,random,{deckSize:composition,manualClaims:true});
+ assert.equal(s.manualClaims,true,'A partida precisa usar confirmação voluntária');
  const original=new Set([...s.deck,s.open].map(c=>c.uid));let returns=0,bursts=0,saturations=0,excessElectronic=0,excessMetallic=0,voluntaryBursts=0,allocations=0,turns=0,moves=0,deliveries=0,reciclagens=0,seen=0,peak=0;
  const achieved=new Set();
  const check=()=>{
@@ -86,7 +87,9 @@ for(let seed=1;seed<=cases;seed++){
    // reservar montagem ou evitar perder um ponto, sem acessar o monte.
    const best=choices.find(c=>!p.wins[c.type])??choices[0];
    if(canDeferClaim(s,owner)&&tactical&&(p.wins[best.type]&&decision()<.8||!p.wins[best.type]&&decision()<.10)){deferClaim(s,owner);deferred++;break;}
+   const prior=!!p.wins[best.type];
    confirmClaim(s,owner,best.type,best.uids);confirmed++;
+   if(prior&&owner===s.active)voluntaryBursts++;
   }
  }
  let reason='limite';
@@ -124,7 +127,7 @@ for(let seed=1;seed<=cases;seed++){
      // Exercitar estouro voluntário sem criar ação de descarte livre. Em
      // parte dos cenários estratégicos, aceitar a duplicidade para reciclar.
      const selfBurst=opts.find(t=>p.wins[t]&&classifyFormation(t,[...p.zones[t],pending]).kind==='conquest');
-     if(tactical&&target===actor&&selfBurst&&decision()<.20){choice=selfBurst;voluntaryBursts++;}
+     if(tactical&&target===actor&&selfBurst&&decision()<.20){choice=selfBurst;}
      place(s,choice);resolveClaims();
     }
     check();
@@ -152,8 +155,10 @@ for(const m of MODELS){
  visit(0);viability.push({id:m.id,type:m.type,label:m.label,possible:!!witness,witness});
 }
 const pct=(a,b)=>b?100*a/b:0,quantile=(xs,p)=>{const a=[...xs].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*p))]:null;};
+assert.ok(results.some(r=>r.confirmed>0),'Nenhuma confirmação: ensaio inválido');
+ if(cases>=100)assert.ok(results.some(r=>r.deferred>0),'Nenhum adiamento: ensaio inválido');
 const summary=['referencia','estrategica','total'].map(policy=>{const rows=results.filter(r=>policy==='total'||r.policy===policy),wins=rows.filter(r=>r.reason==='vitoria'),t=wins.map(r=>r.turns);
- const sum=k=>rows.reduce((s,r)=>s+r[k],0);return {policy,n:rows.length,wins:wins.length,winPct:pct(wins.length,rows.length),limits:rows.filter(r=>r.reason==='limite').length,exhausted:rows.filter(r=>r.reason==='esgotamento').length,turnsP50:quantile(t,.5),turnsP90:quantile(t,.9),turnsAllP50:quantile(rows.map(r=>r.turns),.5),seatWins:Array.from({length:n},(_,i)=>wins.filter(r=>r.winner===i).length),saturations:sum('saturations'),bursts:sum('bursts'),excessElectronic:sum('excessElectronic'),excessMetallic:sum('excessMetallic'),voluntaryBursts:sum('voluntaryBursts'),distinctWinningPairs:new Set(wins.map(r=>r.winningForms.ionica.label+'|'+r.winningForms.covalente.label)).size,moves:sum('moves'),returns:sum('returns'),reciclagens:sum('reciclagens'),deliveries:sum('deliveries'),meanPeak:rows.reduce((a,r)=>a+r.peak,0)/rows.length};});
-const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; validação explícita pelo proprietário, ordem dos espaços e sugestões, excesso comprovável e duplicidade nas três categorias',cap:300,summary,formationCounts,viability,results};
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0);return {policy,n:rows.length,wins:wins.length,winPct:pct(wins.length,rows.length),limits:rows.filter(r=>r.reason==='limite').length,exhausted:rows.filter(r=>r.reason==='esgotamento').length,turnsP50:quantile(t,.5),turnsP90:quantile(t,.9),turnsAllP50:quantile(rows.map(r=>r.turns),.5),seatWins:Array.from({length:n},(_,i)=>wins.filter(r=>r.winner===i).length),saturations:sum('saturations'),bursts:sum('bursts'),excessElectronic:sum('excessElectronic'),excessMetallic:sum('excessMetallic'),voluntaryBursts:sum('voluntaryBursts'),confirmed:sum('confirmed'),deferred:sum('deferred'),distinctWinningPairs:new Set(wins.map(r=>r.winningForms.ionica.label+'|'+r.winningForms.covalente.label)).size,moves:sum('moves'),returns:sum('returns'),reciclagens:sum('reciclagens'),deliveries:sum('deliveries'),meanPeak:rows.reduce((a,r)=>a+r.peak,0)/rows.length};});
+const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; validação explícita pelo proprietário, ordem dos espaços e sugestões, excesso comprovável e duplicidade nas três categorias',manualClaims:true,cap:300,summary,formationCounts,viability,results};
 const dir='deck-sim-results';await fs.mkdir(dir,{recursive:true});await fs.writeFile(dir+'/'+n+'-'+composition+'.json',JSON.stringify(report));
 console.log(JSON.stringify({players:n,cards:cardCount,summary,possible:viability.filter(r=>r.possible).length},null,2));
