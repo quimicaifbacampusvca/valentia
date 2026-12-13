@@ -43,3 +43,9 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Formação do ponto: coordenadas e rotações 0°, 90°, 180° e 270° devolvidas pelo validador para exibir o encaixe visual, preservando as mesmas cartas. Para a rede metálica, agrupamento ilustrativo.
 - Alternar vistas não muda fórmula, variante, filtros, IDs, ordem da bancada nem regras de pontuação. Não alterar o motor ou o backend neste PR.
 - Capturar e testar ambas as vistas em todas as resoluções e tipos de ligação.
+
+## Galeria metálica aprovada (máximo 30 modelos)
+- 10 ligas reais representativas de cinco cartas distintas e 20 redes uniformes conceituais, limitadas ao estoque efetivo dos 20 metais elegíveis no baralho. Nenhuma carta duplicada; redes puras exibem apenas 1–3 cartas e são explicitamente não pontuáveis.
+- Nome da liga e símbolos dos constituintes, sem fórmula molecular, com aviso de que quantidades de cartas não representam porcentagens, fase ou composição industrial. Fr, Ra e Po são representações conceituais, não instruções experimentais.
+- Ligações metálicas: bancada linear e rede com campo ilustrativo de elétrons deslocalizados. Seletor de variantes oculto (um exemplo por modelo). Nomes e quantidades descritos em src/domain/atlas.js.
+- Referências: https://patents.google.com/patent/EP2882567A1/en (Rose, Field, Cerrolow 174); https://www.indium.com/blog/a-guide-to-low-temperature-solder-alloys/ e https://www.indium.com/blog/making-bismuth-solder-less-brittle/ (soldas); https://www.sciencedirect.com/science/article/pii/S2589152922003234 (Ga-In-Sn, Galinstan); https://doi.org/10.1016/j.jre.2026.02.009 (Mg-Li e Mg-Li-Al); https://www.sciencedirect.com/topics/materials-science/aluminum-magnesium-alloys (Al-Mg).

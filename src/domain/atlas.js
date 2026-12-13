@@ -26,15 +26,35 @@ export function enumerateVariants(model,pool){
  }
  visit(0);return [...found.values()];
 }
-function choose(n,k){if(k<0||k>n)return 0;let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return Math.round(v);}
-function metalAt(pool,index){
- const cards=[];let start=0;
- for(let k=5;k>0;k--)for(let i=start;i<=pool.length-k;i++){
-  const size=choose(pool.length-i-1,k-1);
-  if(index>=size){index-=size;continue;}
-  cards.push(pool[i]);start=i+1;break;
+const ALLOYS=[
+ ['sn-pb','Solda estanho-chumbo',{Sn:3,Pb:2}],
+ ['sn-bi','Solda estanho-bismuto',{Sn:3,Bi:2}],
+ ['in-sn','Solda índio-estanho',{In:2,Sn:3}],
+ ['rose','Metal de Rose',{Bi:2,Pb:2,Sn:1}],
+ ['field','Metal de Field',{In:2,Bi:2,Sn:1}],
+ ['galinstan','Galinstan',{Ga:3,In:1,Sn:1}],
+ ['cerrolow174','Cerrolow 174',{Bi:2,In:1,Sn:2}],
+ ['mg-li','Liga magnésio-lítio',{Mg:3,Li:2}],
+ ['mg-li-al','Liga magnésio-lítio-alumínio',{Mg:3,Li:1,Al:1}],
+ ['al-mg','Liga alumínio-magnésio',{Al:3,Mg:2}]
+];
+export function metallicModels(pool){
+ const metals=pool.filter(c=>c.abordagens.includes('metalica'));
+ const groups=new Map();
+ for(const c of metals){if(!groups.has(c.simbolo))groups.set(c.simbolo,[]);groups.get(c.simbolo).push(c);}
+ const rows=[];
+ for(const [id,name,composition] of ALLOYS){
+  const symbols=Object.keys(composition);
+  if(symbols.some(s=>(groups.get(s)?.length??0)<composition[s]))continue;
+  const cards=symbols.flatMap(s=>groups.get(s).slice(0,composition[s]));
+  const result=match('metalica',cards);if(!result)continue;
+  rows.push({model:{id:'metal-'+id,label:symbols.join(' – '),type:'metalica'},name,count:1,at:i=>i===0?result:undefined,symbols,conceptual:false,composition});
  }
- return match('metalica',cards);
+ for(const [symbol,cards] of groups){
+  const result={label:cards[0].nome,cards:[...cards]};
+  rows.push({model:{id:'metal-pure-'+symbol,label:symbol,type:'metalica'},name:cards[0].nome+' — rede uniforme',count:1,at:i=>i===0?result:undefined,symbols:[symbol],conceptual:!match('metalica',cards),composition:{[symbol]:cards.length}});
+ }
+ return rows.slice(0,30);
 }
 export function buildAtlas(catalog){
  const pool=makeDeck(catalog,2,()=>.999999,{deckSize:'single'});
@@ -43,8 +63,6 @@ export function buildAtlas(catalog){
   if(!variants.length)return [];
   return [{model,name:formationName(model),count:variants.length,at:i=>variants[i],symbols:[...new Set(model.nodes.map(n=>n.symbol))]}];
  });
- const metals=pool.filter(c=>c.abordagens.includes('metalica'));
- if(metals.length>=5)rows.push({model:{id:'metal-rule',label:'Rede metálica',type:'metalica'},name:'Rede metálica',count:choose(metals.length,5),at:i=>metalAt(metals,i),symbols:[...new Set(metals.map(c=>c.simbolo))]});
- return rows;
+ return [...rows,...metallicModels(pool)];
 }
 export const normalizeQuery=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).toLowerCase().trim();

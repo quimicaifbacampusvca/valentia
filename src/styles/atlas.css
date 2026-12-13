@@ -38,3 +38,8 @@
 .atlas-view-switch button{min-width:0;min-height:44px;padding:6px 8px;font-size:.9rem;overflow-wrap:anywhere;border-color:transparent}
 .atlas-stage:has([data-view="bench"]){background:#eee4d8}
 @media(max-width:800px),(max-width:950px) and (max-height:500px){.atlas-view-switch button{font-size:.82rem}}
+
+.atlas-variants[hidden],.atlas-metal-note[hidden]{display:none}
+.atlas-metal-note{font-size:.8rem;line-height:1.35!important;margin:0;color:#663950;text-align:center}
+.atlas-metal-field{fill:#e2d9e7;stroke:#b8a7bf;stroke-width:1.5}
+.atlas-delocalized{fill:#775489;opacity:.78;pointer-events:none}
