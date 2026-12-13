@@ -17,3 +17,11 @@ PR10 integrado à main (d68ba1e); PR11 redirecionado para main. Base de trabalho
 - H16: hero próprio construído com três WebPs oficiais e ornamento vetorial de valência, sem imagem de carta inventada ou alteração de regras. Paleta vinho, creme e ouro suave; filetes e molduras coerentes.
 - Não executar nesta etapa as correções de alta prioridade H10/H11/H12 e H15 (horizontal, ocupação vertical geral e composição tablet), além dos efeitos incidentais da compactação.
 - Próxima rodada: 14 capturas (9 iniciais + 5 leques); 27 estados ainda verificados, incluindo menus, com captura adicional em caso de falha. Não gerar vídeos nem simulações.
+
+## Etapa 3 — textura aprovada e regressões restantes
+- Recuperada a arte suave aprovada (fundo_valentia_de_ciência_fantástica.png). Conversão WebP, 1254 × 1254, 64172 bytes, SHA-256 c58f5f0beddc379fbec58135dce666538029a7db40709c86de4fc8428f5a826f. Fundo cover sem deformação; camada clara discreta para texto ameixa. Arquivo assets/brand/jogar-textura.webp.
+- Removido ornamento SVG redundante e caractere solto >. Três cartas oficiais com contêiner de tamanho explícito.
+- H10: faixa horizontal sem estilo de link cru; título e descrição empilhados.
+- H11/H12: ocupação vertical ajustada em celular e tablet; composição específica tablet.
+- H15: altura do painel Jogar independente da expansão horizontal do baralho.
+- Teste: carregar textura e verificar dimensões; detectar cartas de tamanho zero/invisíveis/fora do painel; impedir texto solto e sublinhado; comprovar altura estável. 14 capturas previstas, 27 estados nas nove resoluções, com imagens adicionais em falhas. Inspeção manual pendente. Não altera arena ou motor.

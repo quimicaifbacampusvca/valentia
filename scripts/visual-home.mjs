@@ -28,14 +28,35 @@ for(const [name,width,height] of sizes){
   assert.equal(await page.locator('.lobby-shortcuts a').getAttribute('href'),'regras.html');
   assert.equal(await page.locator('.deck-preview-card').count(),5);
   assert.equal(await page.locator('.hero-card-fan img').count(),3);
+  const hero=page.locator('.lobby-play');
+  const heroInfo=await hero.evaluate(async el=>{
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
+   const bg=getComputedStyle(el).backgroundImage,match=bg.match(/url\(["']?([^"')]+)["']?\)/);
+   let texture=false;
+   if(match){const im=new Image();im.src=match[1];try{await im.decode();texture=im.naturalWidth===1254&&im.naturalHeight===1254;}catch{}}
+   const cards=await Promise.all([...el.querySelectorAll('.hero-card')].map(async im=>{
+    try{await im.decode();}catch{}
+    const r=rect(im),c=getComputedStyle(im),parent=rect(el);
+    return {loaded:im.complete&&im.naturalWidth>0,visible:c.visibility==='visible'&&c.display!=='none'&&Number(c.opacity)>0&&r.w>=20&&r.h>=35,inside:r.x>=parent.x-1&&r.right<=parent.right+1&&r.y>=parent.y-1&&r.bottom<=parent.bottom+1};
+   }));
+   return {texture,bg,rect:rect(el),cards,stray:[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean)};
+  });
+  assert.ok(heroInfo.texture,'Textura WebP aprovada não carregada: '+heroInfo.bg);
+  assert.deepEqual(heroInfo.stray,[],'Texto solto no painel Jogar');
+  assert.ok(heroInfo.cards.every(c=>c.loaded&&c.visible&&c.inside),'Cartas do painel invisíveis, quebradas ou fora do contorno: '+JSON.stringify(heroInfo.cards));
+  const heroHeight=heroInfo.rect.h;
   const toggle=page.locator('#preview-toggle'),preview=page.locator('#deck-preview');
   const compact=await toggle.isVisible();
   if(compact){
    assert.equal(await preview.isVisible(),false);
-   assert.equal(await page.locator('.mobile-deck-row a').getAttribute('href'),'baralho.html');
+   const link=page.locator('.mobile-deck-row a');
+   assert.equal(await link.getAttribute('href'),'baralho.html');
+   const style=await link.evaluate(el=>({decoration:getComputedStyle(el).textDecorationLine,layout:getComputedStyle(el.querySelector('span')).flexDirection}));
+   assert.equal(style.decoration,'none','Faixa sem sublinhado');
+   assert.equal(style.layout,'column','Título e descrição empilhados');
   }else assert.equal(await preview.isVisible(),true);
   await capture('01-inicio',true);
-  if(compact){await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#deck-preview .deck-entry').isVisible(),false);}
+  if(compact){await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#deck-preview .deck-entry').isVisible(),false);if(name==='mobile-horizontal'){const b=await hero.boundingBox();assert.ok(Math.abs(b.height-heroHeight)<=1,'Painel Jogar cresceu com a expansão do baralho');}}
   const card=page.locator('.deck-preview-card[data-slot="0"]');
   await card.focus();await page.keyboard.press('Enter');
   assert.equal(await card.getAttribute('aria-pressed'),'true');
