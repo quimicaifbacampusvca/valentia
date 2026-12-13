@@ -100,3 +100,64 @@ export function electronicExcess(type,cards){
  }
  return null;
 }
+
+/* Posições da bancada: sequência compacta, sem permutar cartas. Cadeias
+ * seguem a adjacência; ramificações são lidas a partir do centro, visitando
+ * os ramos na ordem escolhida. O encaixe pode girar as cartas, não trocar
+ * seus IDs entre posições. A geometria é a convenção gráfica do jogo. */
+const slotOrders=new Map();
+export function modelSlotOrders(model){
+ if(slotOrders.has(model.id))return slotOrders.get(model.id);
+ const n=model.nodes.length,adj=Array.from({length:n},()=>[]);
+ for(const [a,b] of model.edges){adj[a].push(b);adj[b].push(a);}
+ const paths=adj.every(a=>a.length<=2),roots=paths?adj.flatMap((a,i)=>a.length===1?[i]:[]):adj.flatMap((a,i)=>a.length>2?[i]:[]);
+ // DFS: permutar somente a ordem dos ramos, jamais a sequência de cartas.
+ const out=[],seen=new Set();
+ function permutations(xs){if(xs.length<2)return [xs];return xs.flatMap((x,i)=>permutations(xs.filter((_,j)=>i!==j)).map(rest=>[x,...rest]));}
+ function walk(order,stack){
+  if(!stack.length){if(order.length===n){const key=order.join(',');if(!seen.has(key)){seen.add(key);out.push(order);}}return;}
+  const [i,...rest]=stack;
+  if(order.includes(i)){walk(order,rest);return;}
+  const next=[...order,i],neighbors=adj[i].filter(j=>!next.includes(j));
+  for(const p of permutations(neighbors))walk(next,[...p,...rest]);
+ }
+ for(const root of roots.length?roots:[0])walk([],[root]);
+ slotOrders.set(model.id,out);return out;
+}
+const orderedCache=new Map(),prefixCache=new Map();
+function orderedKey(type,cards){return type+':'+cards.map(c=>c.id).join('|');}
+function positionedResult(model,cards,order){
+ const assigned=Array(cards.length);order.forEach((node,i)=>assigned[node]=cards[i]);
+ const layout=embed(model,assigned);if(!layout)return null;
+ // Resultado em ordem física dos espaços; os índices de todas as arestas,
+ // cargas e coordenadas referenciam essa mesma ordem.
+ return {label:model.label,modelId:model.id,cards:[...cards],layout:order.map(i=>layout[i]),edges:model.edges.map(([a,b,o])=>[order.indexOf(a),order.indexOf(b),o]),charges:model.type==='ionica'?order.map(i=>model.nodes[i].charge):[]};
+}
+export function matchPositionedModels(type,cards){
+ if(cards.length<2||cards.length>5||new Set(cards.map(c=>c.uid)).size!==cards.length||cards.some(c=>!c.abordagens.includes(type)||!ports(c)))return null;
+ const key=orderedKey(type,cards);
+ if(orderedCache.has(key)){const hit=orderedCache.get(key);return hit?{...hit,cards:[...cards]}:null;}
+ const candidates=index.get(type+':'+signature(cards.map(c=>c.simbolo)))??[];
+ for(const model of candidates)for(const order of modelSlotOrders(model)){
+  if(!order.every((node,i)=>compatibleNode(model,node,cards[i])))continue;
+  const result=positionedResult(model,cards,order);
+  if(result){const {cards:_,...meta}=result;if(orderedCache.size<100000)orderedCache.set(key,meta);return result;}
+ }
+ if(orderedCache.size<100000)orderedCache.set(key,null);return null;
+}
+export function positionedContinuation(type,cards){
+ if(cards.length<2||cards.length>=5||cards.some(c=>!ports(c)))return false;
+ const key=orderedKey(type,cards);if(prefixCache.has(key))return prefixCache.get(key);
+ let possible=false;
+ for(const model of MODELS){
+  if(model.type!==type||model.nodes.length<=cards.length)continue;
+  for(const order of modelSlotOrders(model)){
+   const prefix=order.slice(0,cards.length);
+   if(!prefix.every((node,i)=>compatibleNode(model,node,cards[i])))continue;
+   const partial={nodes:prefix.map(i=>model.nodes[i]),edges:model.edges.filter(([a,b])=>prefix.includes(a)&&prefix.includes(b)).map(([a,b,o])=>[prefix.indexOf(a),prefix.indexOf(b),o])};
+   if(embed(partial,cards)){possible=true;break;}
+  }
+  if(possible)break;
+ }
+ if(prefixCache.size<100000)prefixCache.set(key,possible);return possible;
+}

@@ -1,4 +1,4 @@
-import {matchModels,electronicExcess} from './formation-matcher.js';
+import {matchPositionedModels,positionedContinuation,electronicExcess} from './formation-matcher.js';
 // Motor isolado da arena experimental. Não é homologação química definitiva.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
@@ -26,20 +26,7 @@ export const RECIPES = [
 export function match(type, cards) {
   if (!TYPES.includes(type) || new Set(cards.map(c=>c.uid)).size!==cards.length || cards.some(c=>!c.abordagens.includes(type))) return null;
   if (type === 'metalica') return cards.length===5 ? {label:'Rede metálica', cards:[...cards]} : null;
-  for (const [kind,label,slots] of RECIPES) {
-    if (kind!==type || slots.length!==cards.length) continue;
-    function assign(i, remaining) {
-      if(i===slots.length) return [];
-      for (const c of remaining) if(slots[i].includes(c.id)) {
-        const tail=assign(i+1,remaining.filter(x=>x.uid!==c.uid));
-        if(tail) return [c,...tail];
-      }
-      return null;
-    }
-    const ordered=assign(0,cards);
-    if(ordered) return {label,cards:ordered};
-  }
-  return matchModels(type,cards);
+  return matchPositionedModels(type,cards);
 }
 export function shuffle(cards, random=Math.random) {
   const a=[...cards];
@@ -71,33 +58,69 @@ function finishIfWon(s){
 }
 // Ordem: formação válida (incluindo exceções) > excesso comprovável >
 // saturação > formação incompleta. A duplicidade depende da conquista anterior.
+// Maior trecho válido primeiro; empate: menor índice da bancada. Uma
+// montagem maior já iniciada pode reservar suas cartas até ficar completa.
+// Nunca selecionar cartas que pulam uma posição ocupada.
+export function findPositionedFormation(type,cards,{protect=true}={}){
+  if(type==='metalica'){
+    const formed=match(type,cards);return formed?{formed,start:0,length:cards.length}:null;
+  }
+  const complete=match(type,cards);if(complete)return {formed:complete,start:0,length:cards.length};
+  if(protect&&positionedContinuation(type,cards))return null;
+  for(let length=Math.min(5,cards.length-1);length>=2;length--)for(let start=0;start+length<=cards.length;start++){
+    const formed=match(type,cards.slice(start,start+length));if(formed)return {formed,start,length};
+  }
+  return null;
+}
 export function classifyFormation(type,cards){
   if(!TYPES.includes(type)||cards.some(c=>!c.abordagens?.includes(type))||new Set(cards.map(c=>c.uid)).size!==cards.length)throw Error('Formação inválida.');
-  const formed=match(type,cards);if(formed)return {kind:'conquest',formed};
-  if(type==='metalica'&&cards.length>MAX)return {kind:'excess-metallic'};
-  const excess=electronicExcess(type,cards);if(excess)return {kind:'excess-electronic',excess};
-  if(cards.length>=MAX)return {kind:'saturation'};
+  const hit=findPositionedFormation(type,cards);if(hit)return {kind:'conquest',...hit};
+  if(type==='metalica'&&cards.length>MAX)return {kind:'excess-metallic',start:0,length:cards.length};
+  // Preservar um prefixo de montagem maior, mesmo havendo uma subformação
+  // teoricamente possível se o motor mudasse a posição das cartas.
+  if(type!=='metalica'&&positionedContinuation(type,cards))return {kind:'incomplete'};
+  // Excesso somente depois de reconhecer todas as formações válidas;
+  // restringir a penalidade ao menor trecho contíguo comprovado.
+  for(let length=3;length<=cards.length;length++)for(let start=0;start+length<=cards.length;start++){
+    const excess=electronicExcess(type,cards.slice(start,start+length));
+    if(excess)return {kind:'excess-electronic',excess,start,length};
+  }
+  if(cards.length>=MAX)return {kind:'saturation',start:0,length:cards.length};
   return {kind:'incomplete'};
 }
-function evaluate(s,p,t) {
-  const result=classifyFormation(t,p.zones[t]),owner=s.players.indexOf(p);
-  if(result.kind==='incomplete')return;
-  if(result.kind!=='conquest'){
-    const cards=p.zones[t];p.zones[t]=[];s.discard.push(...cards);
-    recordMotion(s,result.kind,cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')})));
-    s.message=result.kind==='saturation'?'Saturação: '+LABELS[t]+' sem formação válida.':result.kind==='excess-metallic'?'Estouro: limite metálico excedido.':'Estouro: excesso eletrônico em '+LABELS[t]+' ('+result.excess.label+').';
-    return;
-  }
-  const formed=result.formed;
-  p.zones[t]=[];
+function award(s,p,t,formed,indices){
+  const owner=s.players.indexOf(p);
   if(p.wins[t]){
     const previous=p.wins[t].cards;
     s.discard.push(...previous,...formed.cards);
-    recordMotion(s,'burst',[...previous.map((card,index)=>({card,from:{kind:'conquest',owner,type:t,index},to:pile('discard')})),...formed.cards.map((card,index)=>({card,from:bank(owner,t,index),to:pile('discard')}))]);
+    recordMotion(s,'burst',[...previous.map((card,index)=>({card,from:{kind:'conquest',owner,type:t,index},to:pile('discard')})),...formed.cards.map(card=>({card,from:bank(owner,t,indices.get(card.uid)),to:pile('discard')}))]);
     p.wins[t]=null;s.message='Estouro por duplicidade: '+LABELS[t]+'.';
   }else{
     p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
   }
+}
+function evaluate(s,p,t) {
+  const original=[...p.zones[t]],indices=new Map(original.map((c,i)=>[c.uid,i]));
+  const result=classifyFormation(t,original),owner=s.players.indexOf(p);
+  if(result.kind==='incomplete')return;
+  if(result.kind==='conquest'){
+    // Selecionar trechos disjuntos no arranjo original. Não criar uma ligação
+    // artificial atravessando a lacuna deixada por uma conquista nesta ação.
+    const claimed=new Set(),formations=[];
+    function collect(segment){
+      const hit=findPositionedFormation(t,segment,{protect:true});if(!hit)return;
+      formations.push(hit.formed);for(const c of hit.formed.cards)claimed.add(c.uid);
+      collect(segment.slice(0,hit.start));collect(segment.slice(hit.start+hit.length));
+    }
+    collect(original);
+    p.zones[t]=original.filter(c=>!claimed.has(c.uid));
+    for(const formed of formations)award(s,p,t,formed,indices);
+    return;
+  }
+  const cards=original.slice(result.start,result.start+result.length),discarded=new Set(cards.map(c=>c.uid));
+  p.zones[t]=original.filter(c=>!discarded.has(c.uid));s.discard.push(...cards);
+  recordMotion(s,result.kind,cards.map(card=>({card,from:bank(owner,t,indices.get(card.uid)),to:pile('discard')})));
+  s.message=result.kind==='saturation'?'Saturação: '+LABELS[t]+' sem formação válida.':result.kind==='excess-metallic'?'Estouro: limite metálico excedido.':'Estouro: excesso eletrônico em '+LABELS[t]+' ('+result.excess.label+').';
 }
 export function begin(s,random=Math.random){
   if(s.phase!=='handoff')throw Error('Fase incorreta.');
@@ -159,7 +182,7 @@ export function move(s,owner,from,uid,to,swapUid=null,position=null){
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
   if(from===to){
     if(!Number.isInteger(position)||position<0||position>=a.length)throw Error('Posição indisponível.');
-    const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';return;
+    const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';evaluate(s,p,from);finishIfWon(s);return;
   }
   if(swapUid!==null){
     const j=b.findIndex(x=>x.uid===swapUid),d=b[j];

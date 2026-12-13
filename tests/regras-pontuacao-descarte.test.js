@@ -6,22 +6,19 @@ import {classifyFormation,start,begin,give,place,move,reveal,match,destinations}
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
 const cards=ids=>ids.map((id,i)=>({...catalog.find(c=>c.id===id),uid:id+'@fixture'+i}));
 const fixture=(t,ids)=>{const s=start(catalog,2);begin(s);const group=cards(ids),p=s.players[0];p.zones[t]=group.slice(0,-1);s.phase='open';s.open=group.at(-1);return {s,p,group};};
-test('excesso de proporção iônica comprovado antes da saturação, sem destruir conquista bloqueada',()=>{
+test('formação válida por posição tem prioridade sobre excesso; sobra não é descartada',()=>{
  const {s,p,group}=fixture('ionica',['019-01','019-02','009-01']);
- const old=cards(['011-02','017-01']);p.wins.ionica={label:'NaCl',cards:old};
- assert.equal(classifyFormation('ionica',group).kind,'excess-electronic');
- give(s,0);place(s,'ionica');assert.equal(p.zones.ionica.length,0);
- assert.deepEqual(s.discard.map(c=>c.uid).sort(),group.map(c=>c.uid).sort());assert.deepEqual(p.wins.ionica.cards,old);
- assert.equal(s.motions.at(-1).kind,'excess-electronic');
+ assert.equal(classifyFormation('ionica',group).kind,'conquest');
+ give(s,0);place(s,'ionica');assert.equal(p.wins.ionica.label,'KF');
+ assert.deepEqual(p.zones.ionica.map(c=>c.uid),[group[0].uid]);assert.equal(s.discard.length,0);
 });
-test('dueto e octeto: excesso demonstrável não é mera falta de ligação',()=>{
- assert.equal(classifyFormation('covalente',cards(['001-02','001-03','001-04'])).kind,'incomplete','Três H ainda podem integrar NH3 e outras formações');
- assert.equal(classifyFormation('covalente',cards(['001-02','017-01','009-01'])).kind,'excess-electronic','H, Cl e F não podem formar uma única estrutura conectada respeitando suas capacidades');
- assert.equal(classifyFormation('covalente',cards(['008-01','001-02','001-03'])).kind,'conquest');
+test('dueto, octeto e exceções; cadeia em ordem, ramificação a partir do centro',()=>{
+ assert.equal(classifyFormation('covalente',cards(['001-02','008-01','001-03'])).formed.label,'H₂O');
+ assert.equal(match('covalente',cards(['008-01','001-02','001-03'])),null);
  assert.equal(classifyFormation('covalente',cards(['008-01','001-02'])).kind,'incomplete');
  assert.equal(classifyFormation('ionica',cards(['017-01','009-01','035-01'])).kind,'incomplete');
  assert.equal(classifyFormation('covalente',cards(['005-01','009-01','009-02','009-03'])).kind,'conquest');
- assert.equal(classifyFormation('covalente',cards(['016-02','008-02','008-03'])).kind,'conquest');
+ assert.equal(classifyFormation('covalente',cards(['008-02','016-02','008-03'])).kind,'conquest');
 });
 test('metálica: cinco metais fecham ponto; seis em uma zona legada excedem limite',()=>{
  const ids=['003-01','012-01','020-01','013-01','019-01','038-01'];

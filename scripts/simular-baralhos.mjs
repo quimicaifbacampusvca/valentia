@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
-import {MODELS,compatibleNode,solveModel} from '../src/domain/formation-matcher.js';
+import {MODELS,compatibleNode,solveModel,modelSlotOrders,matchPositionedModels} from '../src/domain/formation-matcher.js';
 import {TYPES,RECIPES,start,begin,give,place,reveal,move,canMove,destinations,returnPending,match,makeDeck,classifyFormation} from '../src/domain/mesa-teste.js';
 const [nRaw='4',composition='single',casesRaw='1000']=process.argv.slice(2),n=Number(nRaw),cases=Number(casesRaw);
 assert.ok(Number.isInteger(n)&&n>=2&&n<=6&&Number.isInteger(cases)&&cases>0);
@@ -13,14 +13,14 @@ const catalog=official.map(c=>c.id==='087-01'?{...c,abordagens:['ionica','metali
 const cardCount={single:98,reinforced:101,double:196}[composition];
 assert.equal(makeDeck(catalog,n,()=>.5,{deckSize:composition}).length,cardCount);
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-const recipes=[...MODELS.map(m=>({type:m.type,label:m.label,slots:m.nodes.map((node,i)=>catalog.filter(c=>compatibleNode(m,i,c)).map(c=>c.id))})),...RECIPES.map(([type,label,slots])=>({type,label,slots}))];
+const recipes=MODELS.flatMap(m=>modelSlotOrders(m).map(order=>({type:m.type,label:m.label,slots:order.map(i=>catalog.filter(c=>compatibleNode(m,i,c)).map(c=>c.id))})));
 const byType=Object.fromEntries(TYPES.map(t=>[t,recipes.filter(r=>r.type===t&&r.slots.every(s=>s.length))]));
 const cache=new Map();
-function fit(ids,slots){const used=new Set();function go(i){if(i===ids.length)return true;for(let j=0;j<slots.length;j++)if(!used.has(j)&&slots[j].includes(ids[i])){used.add(j);if(go(i+1))return true;used.delete(j);}return false;}return go(0);}
+function fit(ids,slots){return ids.every((id,i)=>slots[i]?.includes(id));}
 function potential(t,cards){
  if(!cards.length)return 0;
  if(t==='metalica')return cards.length*8;
- const ids=cards.map(c=>c.id).sort(),key=t+':'+ids.join('|');if(cache.has(key))return cache.get(key);
+ const ids=cards.map(c=>c.id),key=t+':'+ids.join('|');if(cache.has(key))return cache.get(key);
  let best=-cards.length*4;
  for(const r of byType[t])if(r.slots.length>cards.length&&fit(ids,r.slots))best=Math.max(best,18+cards.length*7-(r.slots.length-cards.length)*5);
  if(cache.size<150000)cache.set(key,best);return best;
@@ -51,6 +51,15 @@ function improve(s,owner){
     if(change>delta){delta=change;best=[from,c.uid,to,d.uid];}
    }
   }
+  // Reordenar no próprio banco durante a janela real de realocação.
+  for(const t of TYPES.filter(t=>t!=='metalica')){
+   const group=p.zones[t],old=zoneValue(p,t,group);
+   for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
+    const next=[...group];[next[i],next[j]]=[next[j],next[i]];
+    const change=zoneValue(p,t,next)-old;
+    if(change>delta){delta=change;best=[t,group[i].uid,t,null,j];}
+   }
+  }
   if(!best)break;move(s,owner,...best);count++;
  }
  return count;
@@ -64,7 +73,7 @@ for(let seed=1;seed<=cases;seed++){
  const check=()=>{
   const cards=[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])]))];
   assert.equal(cards.length,original.size);assert.equal(new Set(cards.map(c=>c.uid)).size,original.size);assert.ok(cards.every(c=>original.has(c.uid)));
-  for(const e of s.motions)if(e.seq>seen){if(e.kind==='burst')bursts++;if(e.kind==='saturation')saturations++;if(e.kind==='excess-electronic')excessElectronic++;if(e.kind==='excess-metallic')excessMetallic++;if(e.kind==='place')allocations++;if(e.kind==='give')deliveries++;if(e.kind==='return')returns++;if(e.kind==='move'||e.kind==='swap')moves++;}
+  for(const e of s.motions)if(e.seq>seen){if(e.kind==='burst')bursts++;if(e.kind==='saturation')saturations++;if(e.kind==='excess-electronic')excessElectronic++;if(e.kind==='excess-metallic')excessMetallic++;if(e.kind==='place')allocations++;if(e.kind==='give')deliveries++;if(e.kind==='return')returns++;if(e.kind==='move'||e.kind==='swap'||e.kind==='reorder')moves++;}
   seen=s.motionSeq;for(let i=0;i<n;i++)for(const t of TYPES){const w=s.players[i].wins[t];if(w){const k=i+':'+t+':'+w.cards.map(c=>c.uid).sort().join(',');if(!achieved.has(k)){achieved.add(k);formationCounts[t+':'+w.label]=(formationCounts[t+':'+w.label]??0)+1;}}}
   peak=Math.max(peak,...s.players.map(p=>TYPES.filter(t=>p.wins[t]).length));
  };
@@ -102,7 +111,7 @@ for(let seed=1;seed<=cases;seed++){
      let choice=tactical?opts[0]:opts[Math.floor(decision()*opts.length)];
      // Exercitar estouro voluntário sem criar ação de descarte livre. Em
      // parte dos cenários estratégicos, aceitar a duplicidade para reciclar.
-     const selfBurst=opts.find(t=>p.wins[t]&&match(t,[...p.zones[t],pending]));
+     const selfBurst=opts.find(t=>p.wins[t]&&classifyFormation(t,[...p.zones[t],pending]).kind==='conquest');
      if(tactical&&target===actor&&selfBurst&&decision()<.20){choice=selfBurst;voluntaryBursts++;}
      place(s,choice);
     }
@@ -125,7 +134,7 @@ for(const m of MODELS){
  // posições e só variantes dos elementos específicos.
  let witness=null;const picked=[],used=new Set();
  function visit(i){
-  if(i===candidates.length){const r=solveModel(m,picked);if(r)witness=r.cards.map(c=>c.id);return !!r;}
+  if(i===candidates.length){const r=solveModel(m,picked);if(r)for(const order of modelSlotOrders(m)){const arranged=order.map(i=>r.cards[i]);const actual=matchPositionedModels(m.type,arranged);if(actual?.modelId===m.id){witness=arranged.map(c=>c.id);return true;}}return false;}
   const tried=new Set();for(const c of candidates[i]){if(used.has(c.uid)||tried.has(c.id))continue;tried.add(c.id);used.add(c.uid);picked.push(c);if(visit(i+1))return true;picked.pop();used.delete(c.uid);}return false;
  }
  visit(0);viability.push({id:m.id,type:m.type,label:m.label,possible:!!witness,witness});
@@ -133,6 +142,6 @@ for(const m of MODELS){
 const pct=(a,b)=>b?100*a/b:0,quantile=(xs,p)=>{const a=[...xs].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor((a.length-1)*p))]:null;};
 const summary=['referencia','estrategica','total'].map(policy=>{const rows=results.filter(r=>policy==='total'||r.policy===policy),wins=rows.filter(r=>r.reason==='vitoria'),t=wins.map(r=>r.turns);
  const sum=k=>rows.reduce((s,r)=>s+r[k],0);return {policy,n:rows.length,wins:wins.length,winPct:pct(wins.length,rows.length),limits:rows.filter(r=>r.reason==='limite').length,exhausted:rows.filter(r=>r.reason==='esgotamento').length,turnsP50:quantile(t,.5),turnsP90:quantile(t,.9),turnsAllP50:quantile(rows.map(r=>r.turns),.5),seatWins:Array.from({length:n},(_,i)=>wins.filter(r=>r.winner===i).length),saturations:sum('saturations'),bursts:sum('bursts'),excessElectronic:sum('excessElectronic'),excessMetallic:sum('excessMetallic'),voluntaryBursts:sum('voluntaryBursts'),distinctWinningPairs:new Set(wins.map(r=>r.winningForms.ionica.label+'|'+r.winningForms.covalente.label)).size,moves:sum('moves'),returns:sum('returns'),reciclagens:sum('reciclagens'),deliveries:sum('deliveries'),meanPeak:rows.reduce((a,r)=>a+r.peak,0)/rows.length};});
-const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; encaixes conservadores; excesso comprovável pelo modelo, saturação e duplicidade',cap:300,summary,formationCounts,viability,results};
+const report={players:n,composition,cards:cardCount,fr:'permissão autorizada aplicada somente no ensaio',model:'validador implementado no PR; ordem dos espaços, subconjuntos contíguos, proteção de montagens maiores, excesso comprovável e duplicidade nas três categorias',cap:300,summary,formationCounts,viability,results};
 const dir='deck-sim-results';await fs.mkdir(dir,{recursive:true});await fs.writeFile(dir+'/'+n+'-'+composition+'.json',JSON.stringify(report));
 console.log(JSON.stringify({players:n,cards:cardCount,summary,possible:viability.filter(r=>r.possible).length},null,2));

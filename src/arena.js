@@ -66,7 +66,7 @@ function organizer(){
     const c=slots[i],valid=editable&&(!chosen?!!c:dest===selected.type?!!c&&c.uid!==chosen.uid:!c?i===slots.length:c.abordagens.includes(selected.type));
     return '<button class="mt-slot" data-action="slot" data-index="'+i+'" '+(valid?'':'disabled')+' aria-pressed="'+(!!c&&c.uid===selected?.uid)+'" aria-label="Posição '+(i+1)+(c?' · '+esc(c.nome):' · livre')+'"><small>'+(i+1)+'</small>'+(c?img(c):'<span>+</span>')+'</button>';
   }).join('');
-  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(chosen?'<button data-action="zoom-selected" aria-label="Ampliar carta selecionada">Ampliar ↗</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div></aside>';
+  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar. A ordem das posições determina os encaixes.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(chosen?'<button data-action="zoom-selected" aria-label="Ampliar carta selecionada">Ampliar ↗</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div></aside>';
 }
 function playerDetail(owner){
   const p=state.players[owner],choosing=['hidden','open'].includes(state.phase)&&(!online||state.active===mySeat);
@@ -84,7 +84,7 @@ function detail(){
   if(!type)return playerDetail(owner);
   if(!locked&&!geometry)return '';
   const cards=locked?(p.wins[type]?.cards??[]):p.zones[type];
-  const data=groupLayout(type,cards),scene=groupScene(data);
+  const data=groupLayout(type,cards,locked?p.wins[type]:null),scene=groupScene(data);
   const editable=false;
   const lines=scene.edges.map(([i,j,order])=>{
     const from=scene.items[i],to=scene.items[j],dx=to.cx-from.cx,dy=to.cy-from.cy,len=Math.hypot(dx,dy);

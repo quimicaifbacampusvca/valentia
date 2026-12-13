@@ -39,8 +39,8 @@ function partialAssignment(cards,slots){
   return visit(0,new Set());
 }
 
-export function groupLayout(type,cards){
-  const formed=match(type,cards);
+export function groupLayout(type,cards,snapshot=null){
+  const formed=snapshot??match(type,cards);
   const make=(label,ordered,complete,slotIndices)=>{
     const positions=templates[label];
     const items=ordered.map((card,i)=>{
@@ -59,11 +59,12 @@ export function groupLayout(type,cards){
   if(cards.length&&cards.every(c=>c.abordagens.includes(type))){
     const candidates=RECIPES.filter(([kind,,slots])=>kind===type&&slots.length>cards.length)
       .map(([,label,slots])=>({label,slots,indices:partialAssignment(cards,slots)}))
+      .filter(c=>c.indices===null||c.indices.every((index,i)=>i===0||index>c.indices[i-1]))
       .filter(c=>c.indices!==null).sort((a,b)=>a.slots.length-b.slots.length);
     const best=candidates[0];
     if(best)return make(best.label,cards,false,best.indices);
   }
-  return {label:'Em construção',formed:false,suggested:false,edges:[],items:cards.map((card,i)=>({card,x:i%3,y:Math.floor(i/3),angle:0}))};
+  return {label:'Em construção',formed:false,suggested:false,edges:[],items:cards.map((card,i)=>({card,x:i,y:0,angle:0}))};
 }
 
 // Unidade de comprimento = largura da carta original. O ângulo muda a
