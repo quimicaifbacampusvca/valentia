@@ -44,8 +44,20 @@ for(const [name,width,height] of sizes){
   const dialog=page.locator('#game-menu[open]');await dialog.waitFor();
   await dialog.evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{})));});
   await capture('02-menu',menuShots.has(name));
-  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
-  assert.equal(await page.locator('#menu-open').getAttribute('aria-expanded'),'false');
+  // O evento close do diálogo nativo é despachado após seu fechamento.
+  // Aguardar a atualização semântica, sem dispensar a verificação.
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('#menu-open')?.getAttribute('aria-expanded')==='false',{},{timeout:5000});
+  assert.equal(await page.locator('#menu-open').getAttribute('aria-expanded'),'false','Menu fechado por Escape');
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('#menu-open'),{},{timeout:5000});
+  // Conferir também o botão explícito de fechamento.
+  await page.locator('#menu-open').click();
+  await dialog.waitFor();
+  await page.locator('#menu-close').click();
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('#menu-open')?.getAttribute('aria-expanded')==='false',{},{timeout:5000});
+  assert.equal(await page.locator('#menu-open').getAttribute('aria-expanded'),'false','Menu fechado pelo botão');
  }catch(e){findings.push({viewport:name,error:e.message});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}
  await context.close();
 }
