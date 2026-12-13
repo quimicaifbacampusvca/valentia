@@ -7,7 +7,8 @@ await fs.mkdir(out,{recursive:true});
 const findings=[];
 const sizes=[['desktop',1440,900],['mobile',390,844],['compacto',320,568],['tablet',768,1024],['mobile-horizontal',844,390],['mobile-360',360,640],['mobile-412',412,915],['notebook',1366,768],['desktop-fullhd',1920,1080]];
 const previewShots=new Set(['desktop','mobile','compacto','tablet','mobile-horizontal']);
-const menuShots=new Set(['desktop','mobile','compacto','mobile-horizontal']);
+// Menu aprovado: manter a verificação, guardar imagem apenas em caso de falha.
+const menuShots=new Set();
 for(const [name,width,height] of sizes){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
  const page=await context.newPage();
@@ -26,6 +27,7 @@ for(const [name,width,height] of sizes){
   assert.equal(await page.locator('.lobby-play').getAttribute('href'),'jogar.html');
   assert.equal(await page.locator('.lobby-shortcuts a').getAttribute('href'),'regras.html');
   assert.equal(await page.locator('.deck-preview-card').count(),5);
+  assert.equal(await page.locator('.hero-card-fan img').count(),3);
   const toggle=page.locator('#preview-toggle'),preview=page.locator('#deck-preview');
   const compact=await toggle.isVisible();
   if(compact){

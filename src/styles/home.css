@@ -95,3 +95,71 @@
  .val-home .shortcut-art{min-height:46px}
  .val-home .shortcut strong{font-size:18px}
 }
+
+/* H13/H14/H16 — identidade própria: cartas oficiais, ameixa e ouro suave.
+   Sem alterar breakpoints gerais, faixa mobile, navegação ou mecânicas. */
+.val-home{--val-gold:#bc9463;--val-cream:#fff8eb;--val-wine:#663950;--val-line:#cbb2a1}
+.val-home .lobby-play{
+ position:relative;isolation:isolate;border:1px solid #936c65;
+ border-radius:18px;
+ background:radial-gradient(ellipse at 78% 42%,#986778 0%,transparent 65%),linear-gradient(125deg,#4e2940,#663950 58%,#5b3149);
+ box-shadow:0 4px 0 #48263838,0 10px 24px #66395015;
+}
+.val-home .lobby-play::before{
+ content:"";position:absolute;inset:5px;border:1px solid #d9b77e55;border-radius:12px;pointer-events:none;z-index:-1;
+}
+.val-home .lobby-cta{gap:8px;border-top:1px solid #d9b77e66;padding-top:10px}
+.val-home .lobby-play-art{position:relative;display:grid;place-items:center;isolation:isolate;padding:0;align-self:center;height:auto;aspect-ratio:1;max-height:clamp(100px,36dvh,330px)}
+.val-home .hero-valence{position:absolute;inset:0;width:100%;height:100%;color:#e9c58d;pointer-events:none}
+.val-home .hero-card-fan{position:relative;width:88%;height:84%;display:grid;place-items:center;isolation:isolate}
+.val-home .lobby-play-art .hero-card{
+ position:absolute;left:50%;top:50%;width:43%;height:83%;max-width:none;max-height:none;
+ object-fit:contain;border-radius:4px;box-shadow:none;
+ filter:drop-shadow(0 7px 7px #29132970);
+ transform-origin:50% 85%;
+}
+.val-home .lobby-play-art .hero-card-left{transform:translate(-82%,-48%) rotate(-22deg);z-index:1}
+.val-home .lobby-play-art .hero-card-right{transform:translate(-18%,-48%) rotate(22deg);z-index:1}
+.val-home .lobby-play-art .hero-card-center{transform:translate(-50%,-57%);z-index:2}
+.val-home .play-seal{z-index:3;border:1px solid #c6a06b;box-shadow:0 0 0 3px #63394f,0 3px 7px #29132955;bottom:3%;right:3%}
+.val-home .play-seal svg{width:50%;height:50%}
+.val-home #deck-preview{height:auto;min-height:0;grid-template-rows:auto auto auto;align-content:center;gap:6px}
+.val-home .lobby-deck{display:flex;flex-direction:column;justify-content:center}
+.val-home .deck-fixed-fan{
+ width:min(100%,calc(var(--deck-height) * 2.22));margin-inline:auto;
+ padding:16px 5% 6px;--fan-gold:#b78c57;
+}
+.val-home .deck-preview-card img{width:min(160%,calc(var(--deck-height) * .72));filter:brightness(.92) drop-shadow(0 4px 4px #66395035)}
+.val-home .deck-preview-card[data-highlighted=true] img{filter:brightness(1.04) drop-shadow(0 0 2px var(--fan-gold)) drop-shadow(0 5px 6px #66395055)}
+.val-home .deck-preview-card:focus-visible{outline:none}
+.val-home .deck-preview-card:focus-visible img{filter:brightness(1.06) drop-shadow(0 0 2px #80542c) drop-shadow(0 0 5px #b78c57)}
+.val-home .deck-preview-meta{
+ width:min(100%,620px);margin-inline:auto;padding:6px 10px;
+ border-top:1px solid #cbb2a1;border-bottom:1px solid #cbb2a1;
+}
+.val-home .deck-preview-meta a{min-height:44px;padding:10px 12px;border-color:#cbb2a1;background:#fffaf3;color:#663950}
+.val-home .deck-preview-meta strong{color:#663950}
+.val-home .deck-entry{border-color:#cbb2a1;border-radius:10px;background:#fffaf3;box-shadow:0 2px 0 #decfc5}
+.val-home .shortcut{align-self:center;border-color:#cbb2a1;border-radius:12px;grid-template-columns:clamp(52px,11%,84px) minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;min-height:0}
+.val-home .shortcut-art{min-height:0;aspect-ratio:1;background:#e9d9d8;color:#663950;border:1px solid #d2b9b0;border-radius:8px}
+.val-home .shortcut-art svg{width:65%;max-width:48px;height:auto}
+.val-home .shortcut strong{font-size:clamp(19px,2.6dvh,27px)}
+.val-home .shortcut small{font-size:clamp(11px,1.5dvh,14px)}
+@media(min-width:1051px){
+ .val-home .lobby-layout{grid-template-rows:minmax(108px,.45fr) minmax(24px,1fr) auto}
+ .val-home .lobby-shortcuts{align-self:end}
+ .val-home .lobby-play-art{max-height:min(42dvh,380px)}
+}
+@media(max-width:800px), (min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-deck #deck-preview[data-expanded=true]{grid-template-rows:auto auto;gap:4px}
+ .val-home .lobby-play-art{max-height:min(29dvh,175px)}
+ .val-home .deck-fixed-fan{padding:12px 5% 4px}
+ .val-home .deck-preview-meta{padding:4px 6px}
+ .val-home .shortcut{grid-template-columns:52px minmax(0,1fr) auto;padding:8px}
+ .val-home .shortcut strong{font-size:19px}
+}
+@media(min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-play-art{max-height:126px}
+ .val-home .shortcut{grid-template-columns:42px minmax(0,1fr) auto;padding:5px 8px}
+}
+@media(prefers-reduced-motion:reduce){.val-home .deck-preview-card img{transition:none}}
