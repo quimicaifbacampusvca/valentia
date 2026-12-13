@@ -415,7 +415,7 @@
 .mt-suggestions{max-height:9rem;overflow:auto;padding:.25rem; font-size:.8rem}
 .mt-suggestions>div{padding:.3rem 0;border-bottom:1px solid #ffffff22}
 
-/* Perspectivas aprovadas no laboratório XYZ: apenas o plano das cartas.
+/* Desktop: projeção fixa de 45 graus. Mobile/tablet: vista superior 2D.
  * Os marcadores, controles e diálogos continuam fora da transformação.
  * A ordem dos assentos, os IDs e as âncoras de movimento não mudam. */
 .mt-plane {
@@ -425,12 +425,11 @@
   --mt-camera-distance:170cqw;
   transform:translate(-50%,-50%) perspective(var(--mt-camera-distance)) rotateX(var(--mt-camera-x)) rotateY(var(--mt-camera-y)) rotateZ(var(--mt-camera-z));
 }
-@media(max-width:800px){
- .mt-plane{--mt-camera-x:35deg;--mt-camera-distance:230cqw}
-}
-@media(max-width:800px) and (orientation:portrait){
- .mt-plane{--mt-camera-distance:300cqw}
-}
-@media(max-width:950px) and (orientation:landscape) and (max-height:500px){
- .mt-plane{--mt-camera-x:35deg;--mt-camera-distance:230cqw}
+@media (max-width:800px), (max-width:950px) and (orientation:landscape) and (max-height:500px) {
+ .mt-plane {
+  --mt-camera-x:0deg;
+  transform:translate(-50%,-50%);
+ }
+ /* Sem espessura projetada: a superfície é uma peça plana vista de cima. */
+ .mt-surface {box-shadow:0 2px 6px #674c3b30}
 }

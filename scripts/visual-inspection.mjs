@@ -47,6 +47,11 @@ for (const [name, width, height] of [
     });
     const result = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      viewportWidth: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      overflowElements: document.documentElement.scrollWidth > innerWidth + 1
+        ? [...document.querySelectorAll('body *')].filter(el=>!el.closest('dialog:not([open])')).map(el=>({selector:el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?' .'+el.className.trim().replace(/\s+/g,'.'):''),right:Math.round(el.getBoundingClientRect().right)})).filter(el=>el.right>innerWidth+1).sort((a,b)=>b.right-a.right).slice(0,12)
+        : [],
       broken: [...document.images]
         .filter((i) => !i.closest('dialog:not([open])'))
         .filter((i) => !i.getAttribute('src') || !i.complete || i.naturalWidth === 0)
@@ -140,7 +145,13 @@ for (const [name, width, height] of [
     await capture('14-mesa-passagem');
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
-    assert.ok(await page.locator('.mt-plane').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
+    const projection=await page.locator('.mt-plane').evaluate(el=>{
+      const style=getComputedStyle(el),m=new DOMMatrixReadOnly(style.transform);
+      return {is2D:m.is2D,angle:Number.parseFloat(style.getPropertyValue('--mt-camera-x')),scaleX:m.a,scaleY:m.d};
+    });
+    assert.equal(projection.angle,mobilePerspective?0:45,'Inclinação aprovada para a resolução');
+    assert.equal(projection.is2D,mobilePerspective,'Vista superior 2D no mobile; projeção 3D apenas no desktop');
+    if(mobilePerspective){assert.equal(projection.scaleX,1);assert.equal(projection.scaleY,1);}
     assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));
     await capture('15-mesa-experimental');
     await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
