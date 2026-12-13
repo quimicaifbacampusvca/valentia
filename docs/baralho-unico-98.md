@@ -1,0 +1,8 @@
+# Correção do baralho único
+Base: main d68ba1e (PR10 integrado), Supabase v4. O padrão proporcional antigo produzia 200 cartas com dois participantes (198 restantes após a primeira entrega). O ensaio de competição entre perfis validou 98/101/196, com 98 recomendado para 2–6.
+## Correção
+- Motor local e servidor idênticos: padrão single, uma instância de cada ID, 98 cartas totais, 97 fechadas e uma aberta no início.
+- Fr 087-01 habilitado no baralho em execução para iônica/metálica tal como no ensaio de 98 e na decisão didática já registrada; a arte e o catálogo de consulta permanecem marcados como pendentes, sem homologação química experimental.
+- Reforçado 101 e duplo 196 continuam apenas como opções explícitas para ensaios; o servidor não aceita tamanho arbitrário enviado pelo cliente.
+- Ajustar fixtures dependentes das duplicações: conservação de 98, cartas distintas, água em vez de metano (metano não cabe no estoque de três H), leque de seis participantes com IDs reais.
+- Salas já abertas não são alteradas. Após CI, integrar à main, publicar o frontend e redeploy dos oito arquivos da função valentia-room com verify_jwt=true. Validar sala nova de 2 a 6 pessoas.

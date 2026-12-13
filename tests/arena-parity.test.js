@@ -9,8 +9,9 @@ test('catálogo servidor tem IDs e artes oficiais',async()=>{const cat=await loa
 test('arena online: distribuição, dono fora do turno, sigilo e autorização',()=>{
  const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
  change(room,'a','start',{protocol:'arena-v2'},[],[]);
- const s=room.state;assert.equal(s.phase,'hidden');assert.equal(s.deck.length,199);
- const idx=s.deck.findIndex(c=>c.id==='012-01');const [c]=s.deck.splice(idx,1);s.deck.push(c);
+ const s=room.state;assert.equal(s.phase,'hidden');assert.equal(s.deck.length,97);
+ if(s.open.id==='012-01'){const c=s.open;s.open=s.deck.pop();s.deck.push(c);}
+ const idx=s.deck.findIndex(c=>c.id==='012-01');assert.ok(idx>=0);const [c]=s.deck.splice(idx,1);s.deck.push(c);
  assert.throws(()=>change(room,'b','arena-give',{target:0},[],[]));
  change(room,'a','arena-give',{target:1},[],[]);
  assert.throws(()=>change(room,'a','arena-place',{type:'ionica'},[],[]));
@@ -29,13 +30,13 @@ test('servidor restringe realocação aos destinatários e fecha janela antes de
  // A fechada precisa ficar no topo por último, pois give usa deck.pop().
  s.deck.push(s.open);s.open=null;
  const extract=id=>{const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,'Carta da fixture ausente: '+id);return s.deck.splice(i,1)[0];};
- const c=extract('012-01'),d=extract('012-01'),open=extract('001-02');
+ const c=extract('012-01'),d=extract('020-01'),open=extract('001-02');
  assert.notEqual(c.uid,d.uid);
  s.players[2].zones.ionica.push(d);s.open=open;s.deck.push(c);
  assert.equal(s.deck.at(-1).uid,c.uid);assert.equal(s.open.uid,open.uid);
  const all=()=>[...s.deck,s.open,s.pending?.card,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])].filter(Boolean);
  const initialIds=all().map(x=>x.uid).sort();
- assert.equal(initialIds.length,300);assert.equal(new Set(initialIds).size,300);
+ assert.equal(initialIds.length,98);assert.equal(new Set(initialIds).size,98);
  change(room,'a','arena-give',{target:1},[],[]);
  assert.equal(s.pending.card.uid,c.uid);assert.equal(s.pending.target,1);
  change(room,'b','arena-place',{type:'ionica'},[],[]);
@@ -118,7 +119,7 @@ test('online: ligações por posição, sobra preservada e duplicidade sem reuti
    const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,id);return s.deck.splice(i,1)[0];
  };
  s.deck.push(s.open);s.open=null;
- const old=[extract('001-02'),extract('009-01')];p.wins.covalente={label:'HF',cards:old};
+ const old=[extract('008-02'),extract('008-03')];p.wins.covalente={label:'O₂',cards:old};
  const group=['001-02','001-03','008-01','001-04'].map(extract);
  p.zones.covalente=group.slice(0,-1);s.open=group.at(-1);s.phase='open';
  const all=()=>[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])].map(c=>c.uid).sort();
@@ -140,4 +141,12 @@ test('variantes eletrônicas 1A normalizadas e antigas são equivalentes nos doi
  const s=room.state,p=s.players[0];s.phase='open';p.zones.covalente=[group[0]];s.open=group[1];
  change(room,'a','arena-give',{target:0},[],[]);change(room,'a','arena-place',{type:'covalente'},[],[]);
  assert.equal(p.wins.covalente.label,'H₂');
+});
+
+test('salas novas: baralho único idêntico para 2 a 6, mesmo com pedido de reforço pelo cliente',()=>{
+ for(let n=2;n<=6;n++){
+  const room={code:'AB12345678',revision:0,members:Array.from({length:n},(_,i)=>({uid:String(i),name:'Jogador '+(i+1)})),state:null};
+  change(room,'0','start',{protocol:'arena-v2',manualClaims:true,deckSize:'double'},[],[]);
+  const s=room.state,all=[...s.deck,s.open];assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.id)).size,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);assert.equal(project(room,'0').state.remaining,97);assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
+ }
 });

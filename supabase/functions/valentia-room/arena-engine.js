@@ -33,13 +33,17 @@ export function shuffle(cards, random=Math.random) {
   for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-export function makeDeck(catalog,n,random=Math.random,{deckSize=null}={}) {
+export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
   if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
-  // Reserva provisória por jogador: H adicional para CH4, N triplo adicional para N2.
-  const base=catalog.filter(c=>c.abordagens.length);
+  const composition=deckSize??'single';
+  if(!['single','reinforced','double'].includes(composition))throw Error('Composição de baralho inválida.');
+  // Baralho único de produção: uma instância de cada variante oficial.
+  // O Fr integra a composição de 98 testada com a permissão didática
+  // iônica/metálica já aprovada; a arte/legenda definitiva continua pendente.
+  const base=catalog.map(c=>c.id==='087-01'&&!c.abordagens.length?{...c,abordagens:['ionica','metalica']}:c).filter(c=>c.abordagens.length);
+  // Composições alternativas são opções explícitas dos ensaios, nunca do lobby.
   const reinforced=['001-02','007-04','008-01'];
-  const count=c=>deckSize==='single'?1:deckSize==='reinforced'?1+Number(reinforced.includes(c.id)):deckSize==='double'?2:n*(reinforced.includes(c.id)?2:1);
-  if(deckSize!==null&&!['single','reinforced','double'].includes(deckSize))throw Error('Composição de baralho inválida.');
+  const count=c=>composition==='single'?1:composition==='reinforced'?1+Number(reinforced.includes(c.id)):2;
   const copies=base.flatMap(c=>Array.from({length:count(c)},(_,i)=>({...c,uid:c.id+'@'+(i+1)})));
   return shuffle(copies,random);
 }

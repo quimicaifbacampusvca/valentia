@@ -71,7 +71,7 @@ async function local(viewport,name){
    ['020-01@1',0,'metalica'],['013-01@1',0,'metalica'],
    ['019-01@1',0,'metalica'],['011-02@1',0,'ionica'],
    ['017-01@1',0,'ionica'],['001-02@1',0,'covalente'],
-   ['005-01@1',1,'covalente'],['001-02@2',0,'covalente']
+   ['005-01@1',1,'covalente'],['001-03@1',0,'covalente']
   ];
   const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1][0],x[0]]:[]);
   const rng=rngFor(makeDeck(cat,2,()=>.999999),sequence,c=>c.uid);
@@ -126,7 +126,7 @@ async function online(){
   ['020-01@1',0,'metalica'],['013-01@1',0,'metalica'],
   ['019-01@1',0,'metalica'],['011-02@1',0,'ionica'],
   ['017-01@1',0,'ionica'],['001-02@1',0,'covalente'],
-  ['005-01@1',1,'covalente'],['001-02@2',0,'covalente']
+  ['005-01@1',1,'covalente'],['001-03@1',0,'covalente']
  ];
  const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1][0],x[0]]:[]);
  const rng=rngFor(makeDeck(arenaCatalog,2,()=>.999999),sequence,c=>c.uid);
