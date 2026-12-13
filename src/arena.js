@@ -5,8 +5,7 @@ import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
 import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
-import {groupLayout,groupScene,viewerSeats,ovalSeat} from './ui/mesa-layout.js';
-import {fitArenaSpacing} from './ui/arena-spacing.js';
+import {groupLayout,groupScene,viewerSeats,fixedSeat,FIXED_SEATS} from './ui/mesa-layout.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
 let catalog,state=initial,selected=null,inspected=null,target=null,destination=null,geometry=false,disposed=false,zoomUid=null,dockExpanded=false;
@@ -22,12 +21,9 @@ const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncP
  if(!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn||(online&&state.active!==mySeat))return;
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
-let previousAnchors=null,drawPreviewTurn=0,spacingObserver=null;
+let previousAnchors=null,drawPreviewTurn=0;
 // Perspectiva visual móvel local: muda somente na passagem de dispositivo.
 // Manter a vista anterior durante a animação de revelação/encerramento.
-let localViewer=0;
-const mobilePerspective=()=>matchMedia('(max-width:800px), (max-width:950px) and (orientation:landscape) and (max-height:500px)').matches;
-const boardViewer=()=>online?mySeat:mobilePerspective()?localViewer:0;
 const canEdit=owner=>canMove(state,owner)&&(!online||owner===mySeat);
 function update(next){if(disposed)return;previousAnchors=motion.capture(state);const changed=state?.phase!==next.phase||state?.turn!==next.turn;const publicEvent=(next.motions??[]).some(e=>e.seq>(state?.motionSeq??0)&&['give','reveal'].includes(e.kind));const newMotion=(next.motionSeq??0)>(state?.motionSeq??0);state=next;if(publicEvent||(newMotion&&root.querySelector('dialog[open]'))){pileView=null;inspected=null;selected=null;destination=null;geometry=false;zoomUid=null;}if(changed){pileView=null;target=null;pendingPromptUid=null;if(inspected&&!inspected.locked&&state.phase==='recipient'&&state.pending?.target===mySeat){inspected=null;geometry=false;destination=null;}}if(selected&&(!canEdit(selected.owner)||!state.players[selected.owner]?.zones[selected.type].some(c=>c.uid===selected.uid)))selected=null;render();}
 
@@ -38,15 +34,15 @@ function stack(cards,owner,type,locked=false){
   return '<button class="mt-stack '+(locked?'mt-won'+(newWins.has(winKey(owner,type,cards))?' mt-new-win':''):'')+'" data-action="inspect" data-owner="'+owner+'" data-type="'+type+'" data-locked="'+locked+'" aria-label="Consultar '+LABELS[type]+' de '+esc(state.players[owner].name)+(locked?', conquista':'')+'" style="--n:'+cards.length+'"><span class="mt-fan">'+cards.map((c,i)=>'<span class="mt-fan-card" data-card-uid="'+esc(c.uid)+'" data-card-index="'+i+'" style="--i:'+i+'">'+img(c)+'</span>').join('')+'</span> </button>';
 }
 function seat(p,i,position){
-  const a=ovalSeat(state.players.length,position),m=ovalSeat(state.players.length,position,true);
-  const coords='--oval-x:'+a.x+'%;--oval-y:'+a.y+'%;--oval-angle:'+a.angle+'deg;--portrait-x:'+m.x+'%;--portrait-y:'+m.y+'%;--portrait-angle:'+m.angle+'deg';
-  return '<section class="mt-seat mt-'+position+'" style="'+coords+'" data-seat="'+i+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t) +'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div><div class="mt-delivery-anchor">'+(state.pending?.target===i?'<span class="mt-table-pending">'+img(state.pending.card)+'</span>':'')+'</div></div></section>';
+  const a=fixedSeat(position);
+  const coords='--fixed-x:'+a.x+'%;--fixed-y:'+a.y+'%;--fixed-angle:'+a.angle+'deg';
+  return '<section class="mt-seat mt-'+position+'" style="'+coords+'" data-seat="'+i+'" data-fixed-slot="'+a.slot+'" data-reallocation="'+canEdit(i)+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'" data-self="'+(online&&i===mySeat)+'" aria-label="'+esc(p.name)+'"><div class="mt-mat"><div class="mt-build">'+TYPES.map(t=>'<div class="mt-group" data-type="'+t+'">'+stack(p.zones[t],i,t) +'</div>').join('')+'</div><div class="mt-conquests">'+TYPES.map(t=>'<div class="mt-conquest" data-type="'+t+'">'+stack(p.wins[t]?.cards??[],i,t,true)+'</div>').join('')+'</div><div class="mt-delivery-anchor">'+(state.pending?.target===i?'<span class="mt-table-pending">'+img(state.pending.card)+'</span>':'')+'</div></div></section>';
 }
 function playerMarker(p,i,position){
  const active=i===presentation().active;
  const total=TYPES.reduce((n,t)=>n+p.zones[t].length+(p.wins[t]?.cards.length??0),0);
- const pos=position==='left'&&state.players.length===3?'top-left':position==='right'&&state.players.length===3?'top-right':position;
- return '<div class="mt-marker mt-marker-'+pos+(active?' mt-active':'')+'" data-marker-owner="'+i+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'"><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" title="'+esc(p.name)+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-name-compact" aria-hidden="true">'+esc(/^Jogador\s+\d+$/i.test(p.name)?'J'+(i+1):p.name.trim().split(/\s+/)[0])+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></div>';
+ const pos=position;const slot=fixedSeat(position).slot;
+ return '<div class="mt-marker mt-marker-'+pos+(active?' mt-active':'')+'" data-marker-owner="'+i+'" data-fixed-slot="'+slot+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'"><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" title="'+esc(p.name)+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-name-compact" aria-hidden="true">'+esc(/^Jogador\s+\d+$/i.test(p.name)?'J'+(i+1):p.name.trim().split(/\s+/)[0])+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></div>';
 }
 let localNames=[];
 function setup(){motion.reset();drawPreviewTurn=0;pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
@@ -173,7 +169,6 @@ function syncPresentation(){
  for(const marker of root.querySelectorAll('.mt-marker')){const active=Number(marker.dataset.markerOwner)===v.active;marker.classList.toggle('mt-active',active);const b=marker.querySelector('.mt-player');if(active)b?.setAttribute('aria-current','true');else b?.removeAttribute('aria-current');}
 }
 function render(){
-  spacingObserver?.disconnect();spacingObserver=null;
   if(!state)return setup();
   root.dataset.motionLatest=String(state.motionSeq??0);
   if(state.phase==='handoff'&&!online&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
@@ -184,19 +179,10 @@ function render(){
   knownWins=currentWins;
   if(state.phase==='finished'){inspected=null;selected=null;destination=null;geometry=false;}
   
-  const places=viewerSeats(state.players.length,boardViewer());
-  const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
+  const places=viewerSeats(state.players.length,0);
+  const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('')+FIXED_SEATS.filter(s=>!places.some(p=>p.slot===s.slot)).map(s=>'<div class="mt-reserved mt-'+s.position+'" data-fixed-slot="'+s.slot+'" style="--fixed-x:'+s.x+'%;--fixed-y:'+s.y+'%" aria-hidden="true"></div>').join('');
   const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
-  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Posições fixas dos montes">Monte fechado · Carta da mesa · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
-  const table=root.querySelector('.mt-table');
-  if(table){
-   fitArenaSpacing(table);
-   if(typeof ResizeObserver!=='undefined'){
-    let w=table.clientWidth,h=table.clientHeight;
-    spacingObserver=new ResizeObserver(()=>{if(!disposed&&table.isConnected&&(w!==table.clientWidth||h!==table.clientHeight)){w=table.clientWidth;h=table.clientHeight;fitArenaSpacing(table);}});
-    spacingObserver.observe(table);
-   }
-  }
+  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell mt-fixed-shell"><div class="mt-table mt-fixed-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Posições fixas dos montes">Monte fechado · Carta da mesa · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
   syncPresentation();
   const pd=root.querySelector('#mt-pile-dialog');if(pd){
     const preview=pileView==='hidden'&&state.phase==='hidden'&&(!online||state.active===mySeat)&&(online?state.privateCard:pileCard('hidden'));
@@ -274,8 +260,8 @@ const handleClick=async e=>{
       const payload=a==='place'?{type:b.dataset.type}:{};
       if(submitting)return;submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;
     }
-    if(a==='start'){localViewer=0;motion.reset();drawPreviewTurn=0;reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
-    else if(a==='begin'){begin(state);localViewer=state.active;}
+    if(a==='start'){motion.reset();drawPreviewTurn=0;reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
+    else if(a==='begin'){begin(state);}
     else if(a==='place')place(state,b.dataset.type);
     else if(a==='return')returnPending(state);
     else if(a==='reveal'){reveal(state);target=state.active;inspected=null;destination=null;geometry=false;}
@@ -288,5 +274,5 @@ root.addEventListener('click',handleClick);
 if(online)render();else loadCatalog(fetch).then(c=>{if(!disposed){catalog=c;setup();}}).catch(e=>{root.textContent=e.message;});
 const restart=()=>{if(catalog&&(!state||confirm('Reiniciar partida?')))setup();};
 const restartButton=document.querySelector('#restart');if(!online)restartButton?.addEventListener('click',restart);
-return {update,dispose(){disposed=true;spacingObserver?.disconnect();motion.dispose();clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
+return {update,dispose(){disposed=true;motion.dispose();clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
 }

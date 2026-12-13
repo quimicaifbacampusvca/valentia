@@ -164,7 +164,7 @@ for (const [name, width, height] of [
     await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
     if(await page.locator('[data-action=place]').count()) await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
     await capture('16-mesa-distribuicao');
-    await page.locator('.mt-bottom .mt-stack:not(.mt-won)').first().click();
+    await page.locator('.mt-bottom-left .mt-stack:not(.mt-won)').first().click();
     await page.locator('.mt-organizer').waitFor();
     const side=await page.locator('.mt-organizer').boundingBox(),board=await page.locator('.mt-board-area').boundingBox();assert.ok(width>800?side.x>=board.x+board.width-2:side.y>=board.y+board.height-2);
     await capture('17-mesa-consulta-superior');
@@ -222,7 +222,7 @@ for (const [name, width, height] of [
     await distribute(2,'ionica');await distribute(2,'ionica');
     await page.locator('.mt-seat[data-seat="0"] .mt-won').waitFor();
     const activeOwner=await page.locator('.mt-seat.mt-active').getAttribute('data-seat');
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?activeOwner:'0','Perspectiva local inferior conforme dispositivo');
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),'0','Assento físico fixo em todos os dispositivos');
     assert.equal(await page.locator('.mt-seat[data-seat="2"]').getAttribute('aria-label'),'Jogador 3');
     assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),1);
     await assertHorizontal(page,0,'covalente',3);
@@ -287,8 +287,8 @@ for (const [name, width, height] of [
       if(i+2<plan.length)await page.locator('[data-action=reveal]').click();await settlePresentation(page);
     }
     assert.equal(await page.locator('.mt-seat .mt-build .mt-stack').count(),18);
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),mobilePerspective?await page.locator('.mt-seat.mt-active').getAttribute('data-seat'):'0');
-    assert.equal(await page.locator('.mt-seat.mt-bottom').getAttribute('data-seat'),await page.locator('.mt-marker-bottom').getAttribute('data-marker-owner'));
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),'0');
+    assert.equal(await page.locator('.mt-seat.mt-bottom-left').getAttribute('data-seat'),await page.locator('.mt-marker-bottom-left').getAttribute('data-marker-owner'));
     await capture('21-mesa-seis-preenchida');
     await page.locator('.mt-marker[data-marker-owner="5"] .mt-player').click();
     assert.equal(await page.locator('.mt-public-cards img').count(),3);

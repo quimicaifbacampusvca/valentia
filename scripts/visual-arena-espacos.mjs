@@ -47,7 +47,9 @@ async function measure(page){
   const piles=slots.map((e,i)=>({kind:e.dataset.pile,empty:e.disabled,visible:getComputedStyle(e).visibility==='visible'&&(!e.disabled||getComputedStyle(e.querySelector('.mt-empty')).visibility==='visible'),...rect(e),quad:quads[i]}));
   const groups=cards.map((e,i)=>({owner:e.closest('.mt-seat').dataset.seat,group:e.closest('.mt-stack'),quad:quads[slots.length+i]}));
   const gap=(a,b)=>polygonGap(a.quad,b.quad),min=xs=>xs.length?Math.min(...xs):null;
-  return {piles,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
+  const seats=[...document.querySelectorAll('.mt-seat,.mt-reserved')].map(e=>({slot:Number(e.dataset.fixedSlot),owner:e.dataset.seat??null,...rect(e)})).sort((a,b)=>a.slot-b.slot);
+  const allQuads=quads.every(q=>q.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))&&Math.abs(q.reduce((sum,p,i)=>{const next=q[(i+1)%q.length];return sum+p.x*next.y-next.x*p.y;},0))>1);
+  return {piles,seats,allQuads,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
  });
 }
 const modes=['formacoes','uma-conquista','duas-conquistas','mesa-cheia'];
@@ -66,9 +68,12 @@ for(const [name,width,height] of sizes){
    await page.locator('.mt-table').waitFor();
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
    const base=await measure(page);
+   const expected={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]}[n];
+   assert.deepEqual(base.seats.filter(p=>p.owner!==null).map(p=>p.slot),expected);
+   for(let i=0;i<n;i++)assert.equal(base.seats.find(p=>p.slot===expected[i]).owner,String(i));
    const planned=mode==='mesa-cheia'&&['desktop','mobile','horizontal'].includes(name);
-   const geomOK=base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
-   if(planned||!geomOK)await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
+   const geomOK=base.allQuads&&base.seats.length===6&&base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
+   if(planned||(!geomOK&&mode==='mesa-cheia'))await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
    let stable=true;const occupancy=[];let savedOccupancyFailure=false;
    // Verificar todas as combinações de ocupação, na mesma mesa, sem alterar
    // as posições dos jogadores. Apenas a projeção visual é modificada.
@@ -79,9 +84,10 @@ for(const [name,width,height] of sizes){
     if(!(mask&4)){next.discardTop=null;next.discardCount=0;}
     await page.evaluate(state=>window.__geometryArena.update(state),next);
     const d=await measure(page);
-    const slotOK=d.piles.length===3&&d.piles.every((p,i)=>p.kind===kinds[i]&&p.visible&&p.empty===!(mask&(1<<i))&&['left','top','width','height'].every(k=>Math.abs(p[k]-base.piles[i][k])<1));
+    const seatOK=d.seats.length===6&&d.seats.every((p,i)=>p.slot===base.seats[i].slot&&p.owner===base.seats[i].owner&&['left','top','width','height'].every(k=>Math.abs(p[k]-base.seats[i][k])<1));
+    const slotOK=seatOK&&d.piles.length===3&&d.piles.every(p=>p.width>0&&p.height>0)&&d.piles.every((p,i)=>p.kind===kinds[i]&&p.visible&&p.empty===!(mask&(1<<i))&&['left','top','width','height'].every(k=>Math.abs(p[k]-base.piles[i][k])<1));
     occupancy.push({mask,ok:slotOK,...(!slotOK?{slots:d.piles.map(p=>({kind:p.kind,empty:p.empty,visible:p.visible,left:p.left,top:p.top,width:p.width,height:p.height}))}:{})});stable=stable&&slotOK;
-    if((mask===5&&planned)||(!slotOK&&!savedOccupancyFailure)){await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});if(!slotOK)savedOccupancyFailure=true;}
+    if((mask===5&&planned)||(!slotOK&&!savedOccupancyFailure&&mode==='mesa-cheia')){await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});if(!slotOK)savedOccupancyFailure=true;}
    }
    results.push({name,n,mode,groups:base.groups,fitMinimum:base.fitMinimum,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable});
   }catch(e){results.push({name,n,mode,ok:false,error:e.message});await page.screenshot({path:out+'/'+key+'-falha.png',fullPage:true});}

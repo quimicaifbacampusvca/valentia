@@ -23,7 +23,7 @@ const links = {
   'H₂O₂': [[0,1,1],[1,2,1],[2,3,1]],
   'Rede metálica': [[0,1,1],[1,2,1],[0,3,1],[1,4,1],[3,4,1],[1,3,1],[2,4,1]],
 };
-export const seatAngles={bottom:0,left:90,right:-90,top:180,'top-left':180,'top-right':180};
+export const seatAngles={'bottom-left':0,'bottom-right':0,right:-90,'top-right':180,'top-left':180,left:90};
 
 // Atribuição injetiva das cartas reais às posições da receita candidata.
 function partialAssignment(cards,slots){
@@ -88,43 +88,26 @@ export function groupScene(data){
   return {width:x.extent,height:y.extent,items:items.map(i=>({...i,cx:x.centers.get(i.x),cy:y.centers.get(i.y)})),edges:data.edges};
 }
 
-export function seatPositions(count) {
-  const places = {
-    2:['bottom','top'],
-    3:['bottom','left','right'],
-    4:['bottom','left','top','right'],
-    5:['bottom','left','top-left','top-right','right'],
-    6:['bottom','left','top-left','top','top-right','right'],
-  };
-  if (!places[count]) throw new Error('Quantidade de jogadores inválida.');
-  return places[count];
+// Seis posições físicas permanentes, em sequência 1–6 ao redor da mesa.
+// Índice do dono (owner) continua sendo o índice original do servidor.
+export const FIXED_SEATS=Object.freeze([
+ {slot:1,position:'bottom-left',x:25,y:83,angle:0},
+ {slot:2,position:'bottom-right',x:75,y:83,angle:0},
+ {slot:3,position:'right',x:83,y:50,angle:-90},
+ {slot:4,position:'top-right',x:75,y:17,angle:180},
+ {slot:5,position:'top-left',x:25,y:17,angle:180},
+ {slot:6,position:'left',x:17,y:50,angle:90},
+].map(Object.freeze));
+const occupancy={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+export function seatPositions(count){
+ const slots=occupancy[count];if(!slots)throw Error('Quantidade de jogadores inválida.');
+ return slots.map(slot=>FIXED_SEATS[slot-1].position);
 }
-
-// Rotação somente visual: IDs/índices de dono nunca mudam no servidor.
 export function viewerSeats(count,viewer=0){
- const positions=seatPositions(count);
  if(!Number.isInteger(viewer)||viewer<0||viewer>=count)throw Error('Assento inválido.');
- return positions.map((position,offset)=>({position,owner:(viewer+offset)%count}));
+ // A vista é global. O argumento viewer fica por compatibilidade; não gira assentos.
+ return seatPositions(count).map((position,owner)=>({position,owner,slot:FIXED_SEATS.find(s=>s.position===position).slot}));
 }
-
-/* Coordenadas normalizadas por quantidade de assentos. A posição do dono
- * é relativa ao observador, nunca ao turno online. Ângulos no plano da mesa. */
-const ovalLayouts={
-  2:{bottom:[50,82,0],top:[50,18,180]},
-  3:{bottom:[50,82,0],left:[25,26,135],right:[75,26,-135]},
-  4:{bottom:[50,82,0],left:[15,50,90],top:[50,18,180],right:[85,50,-90]},
-  5:{bottom:[50,82,0],left:[15,61,65],'top-left':[25,23,140],'top-right':[75,23,-140],right:[85,61,-65]},
-  6:{bottom:[50,82,0],left:[14,61,65],'top-left':[25,25,140],top:[50,13,180],'top-right':[75,25,-140],right:[86,61,-65]},
-};
-const portraitLayouts={
-  2:{bottom:[50,85,0],top:[50,15,180]},
-  3:{bottom:[50,85,0],left:[24,27,140],right:[76,27,-140]},
-  4:{bottom:[50,85,0],left:[19,50,90],top:[50,15,180],right:[81,50,-90]},
-  5:{bottom:[50,85,0],left:[22,65,55],'top-left':[23,26,140],'top-right':[77,26,-140],right:[78,65,-55]},
-  6:{bottom:[50,85,0],left:[22,65,55],'top-left':[23,32,140],top:[50,12,180],'top-right':[77,32,-140],right:[78,65,-55]},
-};
-export function ovalSeat(count,position,portrait=false){
- const p=(portrait?portraitLayouts:ovalLayouts)[count]?.[position];
- if(!p)throw Error('Posição oval inválida.');
- return {x:p[0],y:p[1],angle:p[2]};
+export function fixedSeat(position){
+ const seat=FIXED_SEATS.find(s=>s.position===position);if(!seat)throw Error('Posição fixa inválida.');return seat;
 }
