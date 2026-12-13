@@ -810,3 +810,21 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  .mt-fixed-shell .mt-score{font-size:12px}
  .mt-fixed-shell .mt-marker:is(.mt-marker-left,.mt-marker-right) .mt-mini-wins{display:none}
 }
+
+/* PR12: ampliação moderada das artes, sem mover a malha de assentos.
+   Reservar as mesmas duas faixas e o resumo dos símbolos; não reduzir
+   fontes, ocultar pontos, alterar proporções ou aumentar a sobreposição. */
+.mt-table.mt-fixed-table[data-players] :is(.mt-seat,.mt-reserved){width:48%;height:30%}
+.mt-table.mt-fixed-table[data-players] :is(.mt-seat,.mt-reserved):is(.mt-left,.mt-right){width:31%;height:34%}
+.mt-table.mt-fixed-table[data-players] .mt-seat:is(.mt-left,.mt-right) .mt-mat{width:34cqh;height:31cqw}
+.mt-table.mt-fixed-table[data-players] .mt-seat .mt-mat{padding:clamp(1px,.22cqw,3px);gap:clamp(2px,.4cqh,4px)}
+.mt-table.mt-fixed-table[data-players] .mt-seat :is(.mt-build,.mt-conquests){gap:clamp(2px,.35cqw,4px)}
+.mt-table.mt-fixed-table[data-players] .mt-seat .mt-stack:not(.mt-won) .mt-fan{
+ width:min(100cqw,calc(max(1px,100cqh - 14px)*var(--span-x)/(var(--span-y)*16/9)),calc(82px*var(--span-x)));
+}
+.mt-table.mt-fixed-table[data-players] .mt-seat .mt-won .mt-fan{
+ width:min(100cqw,calc(max(1px,100cqh - 14px)*16/9/var(--won-span)),144px);
+}
+@media(min-width:951px),(min-width:801px) and (min-height:501px){
+ .mt-fixed-table .mt-plane{width:92%;height:93%}
+}
