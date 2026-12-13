@@ -5,8 +5,10 @@ const signature=syms=>syms.slice().sort().join('|');
 const index=new Map();
 for(const m of MODELS){const key=m.type+':'+signature(m.nodes.map(n=>n.symbol));if(!index.has(key))index.set(key,[]);index.get(key).push(m);}
 function ports(c){
- if(!Array.isArray(c.posicoes_eletrons))return null;
- const p=sides.map(s=>c.posicoes_eletrons.filter(v=>v===s).length);
+ // Catálogo local normalizado e cartas de salas antigas (1A singular).
+ const positions=Array.isArray(c.posicoes_eletrons)?c.posicoes_eletrons:typeof c.posicao_eletron==='string'?[c.posicao_eletron]:null;
+ if(!positions||positions.some(p=>!sides.includes(p)))return null;
+ const p=sides.map(s=>positions.filter(v=>v===s).length);
  // 7A: os pares livres não são portas covalentes extras.
  if(c.familia==='7A')return [p[0],0,0,0];
  return p;

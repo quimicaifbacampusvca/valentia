@@ -129,3 +129,15 @@ test('online: ligações por posição, sobra preservada e duplicidade sem reuti
  assert.deepEqual(all(),before);assert.deepEqual(project(room,'a').state.players,project(room,'b').state.players);
  assert.equal(project(room,'a').state.motions.at(-1).kind,'burst');
 });
+
+test('variantes eletrônicas 1A normalizadas e antigas são equivalentes nos dois motores',()=>{
+ const raw=arenaCatalog.find(c=>c.id==='001-02'),other=arenaCatalog.find(c=>c.id==='001-03');
+ const group=[{...raw,uid:'a'},{...other,uid:'b'}];
+ assert.equal(group[0].posicao_eletron,'direita');
+ assert.deepEqual(group.map(c=>c.posicoes_eletrons??[c.posicao_eletron]),[['direita'],['direita']]);
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const s=room.state,p=s.players[0];s.phase='open';p.zones.covalente=[group[0]];s.open=group[1];
+ change(room,'a','arena-give',{target:0},[],[]);change(room,'a','arena-place',{type:'covalente'},[],[]);
+ assert.equal(p.wins.covalente.label,'H₂');
+});
