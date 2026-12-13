@@ -167,9 +167,22 @@ for (const [name, width, height] of [
     await page.locator('#mt-count').selectOption('4');
     await page.evaluate(values=>{let i=0;Math.random=()=>values[i++]??.999999;},rng);
     await page.locator('[data-action=start]').click();
+    let buildingMethane=true,checkedDefer=false;
     async function distribute(target,type){
       await page.locator(await chooseRecipient(page,target)).click();await settlePresentation(page);
-      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click(); await settlePresentation(page);await confirmAvailable(page);
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();await settlePresentation(page);
+      if(buildingMethane&&target===0&&type==='covalente'&&await page.locator('[data-action=claim]').count()){
+        const methane=page.locator('[data-action=claim]').filter({hasText:'CH₄'});
+        if(await methane.count()){
+          assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-conquest[data-type="covalente"] .mt-won').count(),0,'Não atribuir ponto sem confirmação');
+          await capture('17c-validar-metano');
+          await methane.click();await settlePresentation(page);buildingMethane=false;
+        }else{
+          assert.ok(await page.locator('[data-action=defer]').isEnabled());
+          if(!checkedDefer){await capture('17b-adiar-ligacao');checkedDefer=true;}
+          await page.locator('[data-action=defer]').click();await settlePresentation(page);
+        }
+      }else await confirmAvailable(page);
     }
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
