@@ -28,3 +28,9 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Renderizar as artes WebP exatas, com coordenadas e rotações retornadas pelo validador. Cada aresta precisa conectar lados com a mesma ordem de ligação autorizada; não desenhar ligação simples contra um par de elétrons. Não modificar a arte para forçar encaixe.
 - Exemplo H₂O: dois H de IDs distintos, cada qual com uma conexão simples, ligados a duas faces distintas do O que tenham exatamente um elétron cada. Uma disposição H• diante de uma face O: não é válida como ligação simples; outra rotação/face da mesma variante pode ser válida se homologada pelo motor. Não excluir variantes por classe do verso isoladamente.
 - Exibir somente combinações concretamente montáveis no estoque, sem reutilizar a mesma carta; distinguir fórmula homologada de variante e orientação. Adicionar testes positivos e negativos de encaixe e de conservação de cartas, incluindo H₂O. A química real e a convenção gráfica do jogo devem permanecer distinguíveis.
+
+## Organização visual aprovada
+- Desktop/notebook: opção B, Atlas exploratório, com navegação lateral pesquisável e área central ampla para a formação selecionada.
+- Mobile vertical: uma formação por vez, sem faixa de rolagem horizontal; setas anterior/próximo com indicador de posição, controles compactos de filtro e detalhes, cartas ampliáveis.
+- Agrupar variantes válidas sob a mesma fórmula/modelo; permitir navegar entre variantes sem duplicar a formação no catálogo principal. Usar as artes e os encaixes reais homologados.
+- Preservar a estrutura da arena e a biblioteca existente. Implementação e inspeção visual ainda pendentes.
