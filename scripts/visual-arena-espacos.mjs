@@ -48,8 +48,12 @@ async function measure(page){
   const groups=cards.map((e,i)=>({owner:e.closest('.mt-seat').dataset.seat,group:e.closest('.mt-stack'),quad:quads[slots.length+i]}));
   const gap=(a,b)=>polygonGap(a.quad,b.quad),min=xs=>xs.length?Math.min(...xs):null;
   const seats=[...document.querySelectorAll('.mt-seat,.mt-reserved')].map(e=>({slot:Number(e.dataset.fixedSlot),owner:e.dataset.seat??null,...rect(e)})).sort((a,b)=>a.slot-b.slot);
+  const cardSizes=quads.slice(slots.length).map(q=>Math.min(...q.map((p,i)=>Math.hypot(p.x-q[(i+1)%q.length].x,p.y-q[(i+1)%q.length].y))));
+  const markers=[...document.querySelectorAll('.mt-fixed-shell .mt-marker')].map(e=>{const score=e.querySelector('.mt-score'),r=score?.getBoundingClientRect();return {owner:Number(e.dataset.markerOwner),score:Number(score?.dataset.score),visible:!!r&&r.width>0&&r.height>0&&getComputedStyle(score).visibility==='visible',font:score?parseFloat(getComputedStyle(score).fontSize):0};});
+  const cardsLoaded=cards.every(e=>{const im=e.querySelector('img'),r=im?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&im.complete&&im.naturalWidth>0});
+  const summaries=[...document.querySelectorAll('.mt-fixed-table .mt-stack-symbols')].map(e=>({font:parseFloat(getComputedStyle(e).fontSize),visible:e.getBoundingClientRect().height>0,clipped:e.scrollWidth>e.clientWidth+1}));
   const allQuads=quads.every(q=>q.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))&&Math.abs(q.reduce((sum,p,i)=>{const next=q[(i+1)%q.length];return sum+p.x*next.y-next.x*p.y;},0))>1);
-  return {piles,seats,allQuads,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
+  return {piles,seats,allQuads,cardCount:cards.length,cardsLoaded,minCardEdge:min(cardSizes),markers,summaries,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
  });
 }
 const modes=['formacoes','uma-conquista','duas-conquistas','mesa-cheia'];
@@ -72,7 +76,12 @@ for(const [name,width,height] of sizes){
    assert.deepEqual(base.seats.filter(p=>p.owner!==null).map(p=>p.slot),expected);
    for(let i=0;i<n;i++)assert.equal(base.seats.find(p=>p.slot===expected[i]).owner,String(i));
    const planned=mode==='mesa-cheia'&&['desktop','mobile','horizontal'].includes(name);
-   const geomOK=base.allQuads&&base.seats.length===6&&base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
+   const scoreOK=base.markers.length===n&&base.markers.every(m=>m.visible&&m.font>=12&&m.score===Object.values(s.players[m.owner].wins).filter(Boolean).length);
+   const expectedCards=s.players.reduce((sum,p)=>sum+Object.values(p.zones).flat().length+Object.values(p.wins).flatMap(w=>w?.cards??[]).length,0);
+   const compact=width<=800||(width<=950&&height<=500);
+   const minEdge=compact?12:24; // piso de miniatura; leitura integral exige ampliação.
+   const legible=base.cardsLoaded&&base.cardCount===expectedCards&&base.minCardEdge>=minEdge&&base.summaries.every(m=>m.visible&&m.font>=11&&!m.clipped)&&scoreOK;
+   const geomOK=legible&&base.allQuads&&base.seats.length===6&&base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
    if(planned||(!geomOK&&mode==='mesa-cheia'))await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
    let stable=true;const occupancy=[];let savedOccupancyFailure=false;
    // Verificar todas as combinações de ocupação, na mesma mesa, sem alterar
@@ -89,7 +98,15 @@ for(const [name,width,height] of sizes){
     occupancy.push({mask,ok:slotOK,...(!slotOK?{slots:d.piles.map(p=>({kind:p.kind,empty:p.empty,visible:p.visible,left:p.left,top:p.top,width:p.width,height:p.height}))}:{})});stable=stable&&slotOK;
     if((mask===5&&planned)||(!slotOK&&!savedOccupancyFailure&&mode==='mesa-cheia')){await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});if(!slotOK)savedOccupancyFailure=true;}
    }
-   results.push({name,n,mode,groups:base.groups,fitMinimum:base.fitMinimum,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable});
+   let zoomOK=true;
+   if(mode==='mesa-cheia'&&n===6){
+    await page.locator('.mt-seat .mt-won').first().click();
+    await page.locator('#mt-detail[open] .mt-detail-card').first().click();
+    const zoom=page.locator('.mt-zoom-art img');await zoom.waitFor();await zoom.evaluate(i=>i.decode());
+    const z=await zoom.boundingBox();zoomOK=!!z&&z.width>=Math.min(150,width*.45)&&z.height>=180;
+    if(!zoomOK)await page.screenshot({path:out+'/'+key+'-zoom-falha.png',fullPage:true});
+   }
+   results.push({name,n,mode,legible,scoreOK,zoomOK,cardCount:base.cardCount,expectedCards,minCardEdge:base.minCardEdge,clippedSummaries:base.summaries.filter(m=>m.clipped).length,groups:base.groups,fitMinimum:base.fitMinimum,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable&&zoomOK});
   }catch(e){results.push({name,n,mode,ok:false,error:e.message});await page.screenshot({path:out+'/'+key+'-falha.png',fullPage:true});}
  }
  await ctx.close();
