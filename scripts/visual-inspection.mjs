@@ -325,7 +325,15 @@ for (const [name, width, height] of [
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();
     await distribute(0,'ionica');await settlePresentation(page);
     assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
+    const discard=page.locator('[data-action="pile"][data-pile="discard"]');
+    const discardImg=discard.locator('img');
+    const expectedBack=cat.find(c=>c.id==='053-01').backUrl;
+    assert.equal(await discardImg.getAttribute('src'),expectedBack,'Monte de descarte com o verso');
+    assert.equal(await discardImg.getAttribute('alt'),'Verso da carta');
     await capture('24-mesa-saturacao');
+    await discard.click();
+    assert.equal(await page.locator('#mt-pile-dialog .mt-pile-enlarged img').getAttribute('src'),expectedBack,'Consulta do descarte não revela a frente');
+    await page.locator('[data-action=close-pile]').click();
 
   } catch (e) {
     findings.push({ viewport: name, error: e.message });

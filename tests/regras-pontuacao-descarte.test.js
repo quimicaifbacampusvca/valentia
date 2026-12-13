@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {motionCardSource} from '../src/ui/motion-player.js';
 import {loadCatalog} from '../src/catalog-library.js';
 import {classifyFormation,start,begin,give,place,move,reveal,match,destinations} from '../src/domain/mesa-teste.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
@@ -26,14 +27,14 @@ test('metálica: cinco metais fecham ponto; seis em uma zona legada excedem limi
  assert.equal(classifyFormation('metalica',cards(ids.slice(0,5))).kind,'conquest');
  assert.equal(classifyFormation('metalica',cards(ids)).kind,'excess-metallic');
  const {s,p,group}=fixture('metalica',ids);give(s,0);assert.ok(destinations(s).includes('metalica'));place(s,'metalica');
- assert.equal(p.wins.metalica,null);assert.equal(p.zones.metalica.length,0);assert.equal(s.discard.length,6);assert.equal(s.motions.at(-1).kind,'excess-metallic');
+ assert.equal(p.wins.metalica,null);assert.equal(p.zones.metalica.length,0);assert.equal(s.discard.length,6);assert.equal(s.motions.at(-1).kind,'excess-metallic');assert.ok(s.motions.at(-1).legs.every(l=>l.back&&l.to.kind==='discard'));
 });
 test('estouro voluntário por duplicidade: as duas montagens saem, sem descarte livre',()=>{
  const {s,p}=fixture('metalica',['003-01','012-01','020-01','013-01','019-01']);
  p.wins.metalica={label:'Rede metálica',cards:cards(['038-01','056-01','031-01','003-02','012-02'])};
  const expected=[...p.wins.metalica.cards,...p.zones.metalica,s.open].map(c=>c.uid).sort();
  give(s,0);place(s,'metalica');assert.equal(p.wins.metalica,null);assert.deepEqual(s.discard.map(c=>c.uid).sort(),expected);
- assert.equal(s.motions.at(-1).kind,'burst');assert.equal(s.motions.at(-1).legs.filter(l=>l.from.kind==='conquest').length,5);
+ assert.equal(s.motions.at(-1).kind,'burst');assert.equal(s.motions.at(-1).legs.filter(l=>l.from.kind==='conquest').length,5);assert.ok(s.motions.at(-1).legs.every(l=>l.back&&motionCardSource(s.motions.at(-1),l)===l.backUrl));
 });
 test('reciclagem antes da consulta privada, sem usar cartas públicas ou conquistadas',()=>{
  const s=start(catalog,2),p=s.players[0],pool=cards(['003-01','012-01','020-01']);
@@ -54,4 +55,11 @@ test('vitória em qualquer uma das seis ordens de conquista, somente na terceira
    assert.equal(s.phase==='finished',i===2);assert.equal(s.winner,i===2?0:null);
   }
  }
+});
+
+test('animações para descarte usam sempre o verso, inclusive eventos antigos',()=>{
+ const leg={to:{kind:'discard'},frontUrl:'frente.webp',backUrl:'verso.webp',back:false};
+ for(const kind of ['burst','saturation','excess-electronic','excess-metallic'])assert.equal(motionCardSource({kind},leg),leg.backUrl);
+ assert.equal(motionCardSource({kind:'return'},{...leg,to:{kind:'hidden'}}),leg.backUrl);
+ for(const kind of ['give','reveal','place','move'])assert.equal(motionCardSource({kind},{...leg,to:{kind:'group'}}),leg.frontUrl);
 });

@@ -150,3 +150,10 @@ test('salas novas: baralho único idêntico para 2 a 6, mesmo com pedido de refo
   const s=room.state,all=[...s.deck,s.open];assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.id)).size,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);assert.equal(project(room,'0').state.remaining,97);assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
  }
 });
+
+test('descarte online expõe apenas o verso e a quantidade do monte',()=>{
+ const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
+ change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ const card=room.state.deck.pop();room.state.discard.push(card);
+ for(const uid of ['a','b']){const s=project(room,uid).state;assert.deepEqual(s.discardTop,{backUrl:card.backUrl});assert.equal(s.discardCount,1);}
+});

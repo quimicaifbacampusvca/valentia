@@ -6,3 +6,6 @@ Base: main d68ba1e (PR10 integrado), Supabase v4. O padrão proporcional antigo 
 - Reforçado 101 e duplo 196 continuam apenas como opções explícitas para ensaios; o servidor não aceita tamanho arbitrário enviado pelo cliente.
 - Ajustar fixtures dependentes das duplicações: conservação de 98, cartas distintas, água em vez de metano (metano não cabe no estoque de três H), leque de seis participantes com IDs reais.
 - Salas já abertas não são alteradas. Após CI, integrar à main, publicar o frontend e redeploy dos oito arquivos da função valentia-room com verify_jwt=true. Validar sala nova de 2 a 6 pessoas.
+
+## Descarte virado para baixo
+Todas as cartas destinadas ao descarte (saturação, excesso eletrônico/metálico e duplicidade) são animadas com o verso visível e permanecem de face para baixo no monte e na consulta. O servidor projeta apenas backUrl e quantidade do descarte. Eventos antigos recebem o mesmo tratamento no cliente; reciclagem e conservação de cartas não mudam. Testes de eventos, projeção e inspeção do monte adicionados.

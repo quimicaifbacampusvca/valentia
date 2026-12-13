@@ -1,5 +1,7 @@
 // Reproduz exclusivamente eventos confirmados. O mesmo evento tem coordenadas
 // locais a cada observador, sem trocar índices de dono ou executar jogadas.
+// Descartes e devoluções viajam com o verso visível, inclusive eventos antigos.
+export const motionCardSource=(event,leg)=>leg.to.kind==='discard'||event.kind==='return'?leg.backUrl:leg.frontUrl;
 export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onIdle=()=>{}}={}){
  let seen=0,queue=[],running=false,disposed=false,layer=null,generation=0;
  const point=endpoint=>{
@@ -35,7 +37,7 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
     const flights=event.legs.map(leg=>{
      const a=anchors?.get(JSON.stringify(leg.from))??point(leg.from),b=point(leg.to);
      if(!a||!b)return Promise.resolve();
-     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.dataset.eventSeq=String(event.seq);image.dataset.eventKind=event.kind;image.dataset.owner=String(leg.to.owner??'');image.src=event.kind==='return'?leg.backUrl:leg.frontUrl;layer.append(image);
+     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.dataset.eventSeq=String(event.seq);image.dataset.eventKind=event.kind;image.dataset.owner=String(leg.to.owner??'');image.src=motionCardSource(event,leg);layer.append(image);
      const pos=(p,scale)=>'translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scale('+scale+')';
      const table=root.querySelector('.mt-center')?.getBoundingClientRect(),center=table?{x:table.left+table.width/2,y:table.top+table.height/2}:{x:(a.x+b.x)/2,y:(a.y+b.y)/2};
      const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2-16};

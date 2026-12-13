@@ -7,7 +7,7 @@ const MAX = 5;
 export function recordMotion(s,kind,legs){
   if(!legs.length)return;
   s.motionSeq=(s.motionSeq??0)+1;
-  s.motions=[...(s.motions??[]),{seq:s.motionSeq,turn:s.turn,kind,legs:legs.map(({card,from,to,back=false})=>({uid:card.uid,frontUrl:card.frontUrl,backUrl:card.backUrl,name:card.nome,from,to,back}))}].slice(-64);
+  s.motions=[...(s.motions??[]),{seq:s.motionSeq,turn:s.turn,kind,legs:legs.map(({card,from,to,back=false})=>({uid:card.uid,frontUrl:card.frontUrl,backUrl:card.backUrl,name:card.nome,from,to,back:back||to.kind==='discard'}))}].slice(-64);
 }
 const bank=(owner,type,index)=>({kind:'group',owner,type,index});
 const pending=owner=>({kind:'recipient',owner});

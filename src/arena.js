@@ -133,7 +133,7 @@ function pileCard(kind){
 const pileLabels={hidden:'Fechada',open:'Aberta',discard:'Descarte',pending:'Carta em distribuição'};
 function pile(kind){
  const c=pileCard(kind),label=pileLabels[kind],count=kind==='discard'?' '+(online?state.discardCount:state.discard.length):'';
- return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="Consultar '+label.toLowerCase()+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden')+'</button></div>';
+ return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="Consultar '+label.toLowerCase()+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden'||kind==='discard')+'</button></div>';
 }
 function allocationPanel(){
  const p=state.players[state.pending.target],opts=online?state.options:destinations(state);
@@ -143,7 +143,7 @@ function pileDialog(){
  if(!pileView)return '';
  const mayGive=(!online||state.active===mySeat)&&state.phase===pileView&&!!pileCard(pileView);
  const privatePreview=pileView==='hidden'&&mayGive&&(online?state.privateCard:pileCard('hidden'));
- const c=privatePreview||pileCard(pileView),back=pileView==='hidden'&&!privatePreview;
+ const c=privatePreview||pileCard(pileView),back=pileView==='discard'||(pileView==='hidden'&&!privatePreview);
  const waiting=false;
  const mayPlace=pileView==='pending'&&state.phase==='recipient'&&(!online||state.pending.target===mySeat);
  const owner=target;
