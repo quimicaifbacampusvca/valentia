@@ -35,15 +35,19 @@ function fixture(n,mode){
  assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);
  return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},'0').state;
 }
-// Retângulos projetados são um critério conservador para assentos diagonais.
+// Medir os cartões efetivamente projetados, inclusive a orientação horizontal
+// da conquista. Sobreposição dentro do mesmo leque é intencional.
 async function measure(page){
- return page.evaluate(()=>{
+ return page.evaluate(async()=>{
+  const {projectedQuads,polygonGap}=await import('/src/ui/arena-spacing.js');
   const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
-  const piles=[...document.querySelectorAll('.mt-pile-button')].map(e=>({kind:e.dataset.pile,empty:e.disabled,visible:getComputedStyle(e).visibility==='visible'&&(!e.disabled||getComputedStyle(e.querySelector('.mt-empty')).visibility==='visible'),...rect(e)}));
-  const groups=[...document.querySelectorAll('.mt-seat .mt-stack .mt-fan')].map(e=>({owner:e.closest('.mt-seat').dataset.seat,type:e.closest('.mt-conquest')?'conquista':'formacao',...rect(e)}));
-  const gap=(a,b)=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom);
-  const min=xs=>xs.length?Math.min(...xs):null;
-  return {piles,groups:groups.length,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),overflow:document.documentElement.scrollWidth>innerWidth+1};
+  const slots=[...document.querySelectorAll('.mt-center .mt-pile-button')];
+  const cards=[...document.querySelectorAll('.mt-seat .mt-fan-card')];
+  const quads=projectedQuads([...slots,...cards]);
+  const piles=slots.map((e,i)=>({kind:e.dataset.pile,empty:e.disabled,visible:getComputedStyle(e).visibility==='visible'&&(!e.disabled||getComputedStyle(e.querySelector('.mt-empty')).visibility==='visible'),...rect(e),quad:quads[i]}));
+  const groups=cards.map((e,i)=>({owner:e.closest('.mt-seat').dataset.seat,group:e.closest('.mt-stack'),quad:quads[slots.length+i]}));
+  const gap=(a,b)=>polygonGap(a.quad,b.quad),min=xs=>xs.length?Math.min(...xs):null;
+  return {piles,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
  });
 }
 const modes=['formacoes','uma-conquista','duas-conquistas','mesa-cheia'];
@@ -65,7 +69,7 @@ for(const [name,width,height] of sizes){
    const planned=mode==='mesa-cheia'&&['desktop','mobile','horizontal'].includes(name);
    const geomOK=base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
    if(planned||!geomOK)await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
-   let stable=true;const occupancy=[];
+   let stable=true;const occupancy=[];let savedOccupancyFailure=false;
    // Verificar todas as combinações de ocupação, na mesma mesa, sem alterar
    // as posições dos jogadores. Apenas a projeção visual é modificada.
    for(let mask=0;mask<8;mask++){
@@ -76,12 +80,12 @@ for(const [name,width,height] of sizes){
     await page.evaluate(state=>window.__geometryArena.update(state),next);
     const d=await measure(page);
     const slotOK=d.piles.length===3&&d.piles.every((p,i)=>p.kind===kinds[i]&&p.visible&&p.empty===!(mask&(1<<i))&&['left','top','width','height'].every(k=>Math.abs(p[k]-base.piles[i][k])<1));
-    occupancy.push({mask,ok:slotOK});stable=stable&&slotOK;
-    if(mask===5&&planned||!slotOK)await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});
+    occupancy.push({mask,ok:slotOK,...(!slotOK?{slots:d.piles.map(p=>({kind:p.kind,empty:p.empty,visible:p.visible,left:p.left,top:p.top,width:p.width,height:p.height}))}:{})});stable=stable&&slotOK;
+    if((mask===5&&planned)||(!slotOK&&!savedOccupancyFailure)){await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});if(!slotOK)savedOccupancyFailure=true;}
    }
-   results.push({name,n,mode,groups:base.groups,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable});
+   results.push({name,n,mode,groups:base.groups,fitMinimum:base.fitMinimum,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable});
   }catch(e){results.push({name,n,mode,ok:false,error:e.message});await page.screenshot({path:out+'/'+key+'-falha.png',fullPage:true});}
  }
  await ctx.close();
 }
-await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify({cases:results.length,passed:results.filter(r=>r.ok).length,slotChecks:results.reduce((n,r)=>n+(r.occupancy?.length??0),0),failures:results.filter(r=>!r.ok)}));if(results.some(r=>!r.ok))process.exitCode=1;
+await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify({cases:results.length,passed:results.filter(r=>r.ok).length,slotChecks:results.reduce((n,r)=>n+(r.occupancy?.length??0),0),failures:results.filter(r=>!r.ok).map(({occupancy,...r})=>({...r,failedMasks:occupancy?.filter(x=>!x.ok).map(x=>x.mask)}))}));if(results.some(r=>!r.ok))process.exitCode=1;

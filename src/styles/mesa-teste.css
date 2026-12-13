@@ -535,7 +535,7 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
 .mt-marker .mt-player-name-compact{display:none}
 .mt-piles{display:flex;justify-content:center;align-items:flex-end;gap:clamp(3px,1cqw,10px)}
 .mt-pile{flex:0 1 calc((100% - 2 * clamp(3px,1cqw,10px))/3);min-width:0}
-.mt-pile:has(.mt-pile-button:disabled){display:none}
+
 .mt-table .mt-pile-button{width:100%;max-width:100px}
 .mt-handoff{margin:clamp(12px,7dvh,70px) auto;min-height:0}
 .mt-table .mt-seat.mt-bottom{top:77%}
@@ -639,3 +639,32 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  color:transparent;box-shadow:none;filter:none;
 }
 .mt-table .mt-pile-button:disabled{cursor:default;opacity:1}
+
+/* PR12: dimensões independentes do conteúdo, inclusive monte vazio.
+   Os filhos são absolutos: nem texto nem proporções intrínsecas da WebP
+   conseguem modificar a caixa de origem/destino. */
+.mt-table .mt-piles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;align-items:center}
+.mt-table .mt-pile[data-slot]{display:grid;min-width:0;min-height:0;align-items:center;justify-items:center}
+.mt-table .mt-pile-button{position:relative;box-sizing:border-box;aspect-ratio:9/16;height:auto;min-height:0;max-height:none;padding:0;border:0;align-self:center}
+.mt-table .mt-pile-button :is(img,.mt-empty){position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;box-sizing:border-box}
+.mt-table .mt-pile-button .mt-empty{visibility:visible;color:transparent;border:1px dashed #a98a70;border-radius:5px;background:#fff3de30;box-shadow:none;filter:none}
+.mt-table .mt-pile-button:disabled{opacity:1}
+/* O ajuste visual é por assento, não por carta. Preserva ordem, ângulo,
+   proporção e faixa externa das conquistas. */
+.mt-table .mt-seat .mt-mat{transform:rotate(var(--seat-angle)) scale(var(--seat-fit,1));transform-origin:center}
+.mt-table .mt-build,.mt-table .mt-conquests{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,.8cqw,10px)}
+.mt-table .mt-group,.mt-table .mt-conquest{min-width:0;overflow:visible}
+.mt-table .mt-stack{max-width:100%;min-width:0}
+.mt-table .mt-seat:has(.mt-won) .mt-build:not(:has(.mt-stack)){display:none}
+.mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:not(.mt-bottom){--card-w:clamp(13px,3.5cqw,45px)}
+.mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:has(.mt-won):has(.mt-build .mt-stack){--card-w:clamp(12px,3.1cqw,39px)}
+.mt-table:is([data-players="5"],[data-players="6"]) .mt-seat.mt-bottom{width:40%}
+@media(max-width:800px) and (orientation:portrait){
+ .mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:not(.mt-bottom){--card-w:clamp(12px,4.5cqw,32px)}
+ .mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:has(.mt-won):has(.mt-build .mt-stack){--card-w:clamp(11px,3.8cqw,28px)}
+ .mt-table:is([data-players="5"],[data-players="6"]) .mt-seat.mt-bottom{width:58%}
+}
+@media(max-width:950px) and (orientation:landscape) and (max-height:500px){
+ .mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:not(.mt-bottom){--card-w:clamp(11px,2.9cqw,25px)}
+ .mt-table:is([data-players="3"],[data-players="4"],[data-players="5"],[data-players="6"]) .mt-seat:has(.mt-won):has(.mt-build .mt-stack){--card-w:clamp(10px,2.5cqw,21px)}
+}

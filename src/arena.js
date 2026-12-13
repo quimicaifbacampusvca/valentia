@@ -6,6 +6,7 @@ import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
 import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
 import {groupLayout,groupScene,viewerSeats,ovalSeat} from './ui/mesa-layout.js';
+import {fitArenaSpacing} from './ui/arena-spacing.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
 let catalog,state=initial,selected=null,inspected=null,target=null,destination=null,geometry=false,disposed=false,zoomUid=null,dockExpanded=false;
@@ -21,7 +22,7 @@ const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncP
  if(!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn||(online&&state.active!==mySeat))return;
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
-let previousAnchors=null,drawPreviewTurn=0;
+let previousAnchors=null,drawPreviewTurn=0,spacingObserver=null;
 // Perspectiva visual móvel local: muda somente na passagem de dispositivo.
 // Manter a vista anterior durante a animação de revelação/encerramento.
 let localViewer=0;
@@ -172,6 +173,7 @@ function syncPresentation(){
  for(const marker of root.querySelectorAll('.mt-marker')){const active=Number(marker.dataset.markerOwner)===v.active;marker.classList.toggle('mt-active',active);const b=marker.querySelector('.mt-player');if(active)b?.setAttribute('aria-current','true');else b?.removeAttribute('aria-current');}
 }
 function render(){
+  spacingObserver?.disconnect();spacingObserver=null;
   if(!state)return setup();
   root.dataset.motionLatest=String(state.motionSeq??0);
   if(state.phase==='handoff'&&!online&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){root.innerHTML='<section class="panel mt-handoff"><h1>'+esc(state.players[state.active].name)+'</h1><p>Turno '+state.turn+' · Passe o dispositivo.</p><button class="primary" data-action="begin">Sou '+esc(state.players[state.active].name)+' — iniciar turno</button></section>';return;}
@@ -186,6 +188,15 @@ function render(){
   const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
   const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Posições fixas dos montes">Monte fechado · Carta da mesa · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
+  const table=root.querySelector('.mt-table');
+  if(table){
+   fitArenaSpacing(table);
+   if(typeof ResizeObserver!=='undefined'){
+    let w=table.clientWidth,h=table.clientHeight;
+    spacingObserver=new ResizeObserver(()=>{if(!disposed&&table.isConnected&&(w!==table.clientWidth||h!==table.clientHeight)){w=table.clientWidth;h=table.clientHeight;fitArenaSpacing(table);}});
+    spacingObserver.observe(table);
+   }
+  }
   syncPresentation();
   const pd=root.querySelector('#mt-pile-dialog');if(pd){
     const preview=pileView==='hidden'&&state.phase==='hidden'&&(!online||state.active===mySeat)&&(online?state.privateCard:pileCard('hidden'));
@@ -277,5 +288,5 @@ root.addEventListener('click',handleClick);
 if(online)render();else loadCatalog(fetch).then(c=>{if(!disposed){catalog=c;setup();}}).catch(e=>{root.textContent=e.message;});
 const restart=()=>{if(catalog&&(!state||confirm('Reiniciar partida?')))setup();};
 const restartButton=document.querySelector('#restart');if(!online)restartButton?.addEventListener('click',restart);
-return {update,dispose(){disposed=true;motion.dispose();clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
+return {update,dispose(){disposed=true;spacingObserver?.disconnect();motion.dispose();clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
 }
