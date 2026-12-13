@@ -25,7 +25,14 @@ for(const [name,width,height] of sizes){
   await page.goto('http://127.0.0.1:8000/index.html');
   await page.locator('.lobby-play').waitFor();
   assert.equal(await page.locator('.lobby-play').getAttribute('href'),'jogar.html');
-  assert.equal(await page.locator('.lobby-shortcuts a').getAttribute('href'),'regras.html');
+  const links=page.locator('.lobby-shortcuts a');
+  const targets=['aprendizagem.html#quimica','aprendizagem.html#cartas','aprendizagem.html#laboratorio','regras.html'];
+  assert.deepEqual(await links.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),targets);
+  const columns=await page.locator('.lobby-shortcuts').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\s+/).length);
+  const horizontal=width>=600&&width<=1050&&width>height&&height<=550;
+  assert.equal(columns,width>1050||horizontal?4:width>800?2:1,'Colunas de atalhos por resolução');
+  for(const link of await links.all()){await link.scrollIntoViewIfNeeded();assert.ok(await link.isVisible());const b=await link.boundingBox();assert.ok(b.width>=44&&b.height>=44,'Área de toque adequada');}
+  await page.evaluate(()=>window.scrollTo(0,0));
   assert.equal(await page.locator('.deck-preview-card').count(),5);
   assert.equal(await page.locator('.hero-card-fan img').count(),3);
   const hero=page.locator('.lobby-play');
@@ -81,6 +88,17 @@ for(const [name,width,height] of sizes){
   await dialog.waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.querySelector('#menu-open')?.getAttribute('aria-expanded')==='false',{},{timeout:5000});
   assert.equal(await page.locator('#menu-open').getAttribute('aria-expanded'),'false','Menu fechado pelo botão');
+  // Testar os destinos reais dos quatro cards, incluindo a âncora e a
+  // exploração guiada, sem criar uma partida ou alterar o baralho.
+  for(const target of targets){
+   await page.goto('http://127.0.0.1:8000/index.html');
+   await page.locator('.lobby-shortcuts a[href="'+target+'"]').click();
+   await page.waitForURL('**/'+target);
+   if(target.includes('#')){const section=page.locator('#'+target.split('#')[1]);await section.waitFor();
+    if(target.endsWith('#laboratorio')){await section.locator('summary').first().click();assert.ok(await section.locator('details').first().getAttribute('open')!==null);}
+   }else await page.locator('h1').waitFor();
+   await capture('03-'+(target.split('#')[1]||'regras'),name==='desktop'||name==='mobile');
+  }
  }catch(e){findings.push({viewport:name,error:e.message});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}
  await context.close();
 }
