@@ -10,12 +10,11 @@ const base = 'http://127.0.0.1:8000/';
 const out = 'visual-captures';
 await fs.mkdir(out, { recursive: true });
 const findings = [];
-// Continuar a diagnosticar todas as telas nas nove resoluções, mas guardar
-// apenas as 96 evidências representativas. IDs e cenários permanecem iguais.
-const coreShots=new Set(['05-turno-local','17-mesa-consulta-superior','17c-validar-metano','18-mesa-conquista-horizontal','20-mesa-2-jogadores','21-mesa-seis-preenchida','22-mesa-seis-consulta','23-mesa-leque-quatro-cartas']);
-const extraShots=new Set(['02-menu','10-arena-online-fixture','14-mesa-passagem','17b-adiar-ligacao','19-mesa-CH4-superior','24-mesa-saturacao']);
-const playerShots=new Set(['20-mesa-3-jogadores','20-mesa-4-jogadores','20-mesa-5-jogadores']);
-const shouldSave=(viewport,label)=>process.env.VALENTIA_FULL_CAPTURES==='1'||coreShots.has(label)||(['desktop','mobile','mobile-horizontal'].includes(viewport)&&extraShots.has(label))||(['desktop','mobile'].includes(viewport)&&playerShots.has(label));
+// 24 evidências finais: seis jogadores e leque nas nove resoluções,
+// mais mesa de dois jogadores e passagem de turno em três formatos.
+const coreShots=new Set(['21-mesa-seis-preenchida','23-mesa-leque-quatro-cartas']);
+const extraShots=new Set(['20-mesa-2-jogadores','14-mesa-passagem']);
+const shouldSave=(viewport,label)=>process.env.VALENTIA_FULL_CAPTURES==='1'||coreShots.has(label)||(['desktop','mobile','mobile-horizontal'].includes(viewport)&&extraShots.has(label));
 for (const [name, width, height] of [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
@@ -63,7 +62,7 @@ for (const [name, width, height] of [
         .filter((i) => !i.getAttribute('src') || !i.complete || i.naturalWidth === 0)
         .map((i) => i.getAttribute('src') || i.id || '(imagem sem src)'),
     }));
-    const saved=shouldSave(name,label);
+    const saved=shouldSave(name,label)||result.overflow||result.broken.length>0||errors.length>0;
     if(saved)await page.screenshot({ path: out + '/' + name + '-' + label + '.png', fullPage: true, animations:'disabled' });
     findings.push({ viewport: name, screen: label, saved, ...result, errors: [...errors] });
     errors = [];
@@ -257,7 +256,7 @@ for (const [name, width, height] of [
       assert.equal(await page.locator('.mt-seat').count(),count);
       assert.equal(await page.locator('.mt-marker .mt-player').count(),count);
       assert.equal(await page.locator('.mt-table .mt-player,.mt-table .mt-player-stats,.mt-table .mt-count,.mt-table .mt-pile small,.mt-table .mt-group small').count(),0,'Mesa exclusivamente de cartas');
-      assert.ok(await page.locator('.mt-board-shell').evaluate(el=>{const t=el.querySelector('.mt-table').getBoundingClientRect();return [...el.querySelectorAll('.mt-marker .mt-player')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=t.top+1||r.top>=t.bottom-1||r.right<=t.left+1||r.left>=t.right-1;});}),'Marcadores fora da mesa');
+      assert.ok(await page.locator('.mt-board-shell').evaluate(el=>{const t=el.querySelector('.mt-table').getBoundingClientRect(),surface=el.querySelector('.mt-surface').getBoundingClientRect();return [...el.querySelectorAll('.mt-marker .mt-player')].every(b=>{const r=b.getBoundingClientRect(),topMarker=b.closest('.mt-marker').matches('.mt-marker-top,.mt-marker-top-left,.mt-marker-top-right');return r.bottom<=(topMarker?surface.top:t.top)+1||r.top>=t.bottom-1||r.right<=t.left+1||r.left>=t.right-1;});}),'Marcadores fora da mesa');
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
       assert.ok(width<=800&&height>width?ratio>=.69&&ratio<=.75:ratio>=1.2&&ratio<=2.0,'Proporção da mesa: '+ratio);
       assert.ok(await page.locator('.mt-surface').evaluate(el=>getComputedStyle(el).borderTopLeftRadius==='50%'),'Mesa oval');
