@@ -3,7 +3,7 @@ const root = document.querySelector('.deck-showcase'),
   fan = root.querySelector('.deck-fixed-fan'),
   toggle = root.querySelector('#preview-toggle'),
   preview = root.querySelector('#deck-preview');
-let chosen = cards[2],
+let chosen = cards.find(c => c.getAttribute('aria-pressed') === 'true') ?? cards[0],
   hover = null,
   focused = null;
 function update() {
@@ -15,7 +15,7 @@ function update() {
   root.querySelector('#preview-family').textContent = 'Família ' + active.dataset.family;
   root.querySelector('#preview-name').textContent = active.dataset.name;
   root.querySelector('#preview-inspect').href =
-    'baralho.html?carta=' + encodeURIComponent(chosen.dataset.id);
+    'baralho.html?carta=' + encodeURIComponent(active.dataset.id);
 }
 for (const c of cards) {
   c.addEventListener('pointerenter', (e) => {
@@ -49,6 +49,6 @@ toggle.addEventListener('click', () => {
   const expanded = preview.dataset.expanded !== 'true';
   preview.dataset.expanded = String(expanded);
   toggle.setAttribute('aria-expanded', String(expanded));
-  toggle.setAttribute('aria-label', expanded ? 'Recolher prévia' : 'Expandir prévia');
+  toggle.setAttribute('aria-label', expanded ? 'Recolher prévia do baralho' : 'Expandir prévia do baralho');
 });
 update();

@@ -7,8 +7,8 @@
       >Valentia — O jogo das ligações químicas</title
     ><link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" /><link
       rel="stylesheet"
-      href="src/style.css" /></head
-  ><body
+      href="src/style.css" /><link rel="stylesheet" href="src/styles/home.css" /><link rel="preload" as="image" href="assets/brand/jogar-textura.webp" /></head
+  ><body class="val-home"
     ><header class="nav-header"
       ><span></span
       ><div class="nav-title"
@@ -127,22 +127,24 @@
             ><span class="lobby-cta"
               >Iniciar partida <span aria-hidden="true" class="go-arrow">→</span></span
             ></div
-          ><div class="lobby-play-art" aria-hidden="true"
-            ><img src="assets/cartas/1A/frentes/001-02.webp" alt="" /><img
-              src="assets/cartas/6A/frentes/008-O-1-direita.webp"
-              alt=""
-            /><span class="play-seal">▷</span></div
-          ></a
+          ><div class="lobby-play-art" aria-hidden="true">
+            <div class="hero-card-fan">
+              <img class="hero-card hero-card-left" src="assets/cartas/1A/frentes/001-02.webp" alt=""/>
+              <img class="hero-card hero-card-right" src="assets/cartas/6A/frentes/008-O-1-direita.webp" alt=""/>
+              <img class="hero-card hero-card-center" src="assets/cartas/4A/frentes/006-C-1-direita.webp" alt=""/>
+            </div>
+            <span class="play-seal"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 4v16l13-8Z"/></svg></span>
+          </div></a
         ><section class="lobby-deck deck-showcase" aria-label="Baralho"
           ><div class="mobile-deck-row"
             ><a href="baralho.html"
               ><img src="assets/cartas/4A/frentes/006-C-1-direita.webp" alt="" /><span
-                ><strong>Baralho</strong><small>98 cartas · 7 famílias</small></span
+                ><strong>Baralho</strong><small>Cartas oficiais · 7 famílias</small></span
               ></a
             ><button
               type="button"
               id="preview-toggle"
-              aria-label="Expandir prévia"
+              aria-label="Expandir prévia do baralho"
               aria-expanded="false"
               aria-controls="deck-preview"
               ><svg
@@ -224,26 +226,16 @@
                 ><small id="preview-name">Carbono</small></div
               ><a id="preview-inspect" href="baralho.html?carta=006-01">Consultar</a></div
             ><a class="deck-entry" href="baralho.html"
-              ><span><strong>Ver todas as cartas</strong><small>98 cartas · 7 famílias</small></span
+              ><span><strong>Ver todas as cartas</strong><small>Cartas oficiais · 7 famílias</small></span
               ><span class="go-arrow" aria-hidden="true">→</span></a
             ></div
           ></section
-        ><nav class="lobby-shortcuts" aria-label="Acessos rápidos"
-          ><a class="shortcut" href="regras.html"
-            ><span class="shortcut-art"
-              ><svg
-                viewBox="0 0 64 64"
-                width="66"
-                height="66"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-              >
-                <path d="M32 14v38M6 11h13l13 5 13-5h13v36H45l-13 5-13-5H6z" />
-                <path d="M13 22h9m-9 8h9m20-8h9m-9 8h9" /></svg></span
-            ><strong>Como jogar</strong><small>Regras e objetivo</small
-            ><span aria-hidden="true" class="go-arrow">→</span></a
-          ></nav
+        ><nav class="lobby-shortcuts" aria-label="Acessos rápidos de aprendizagem">
+          <a class="shortcut shortcut-quimica" href="aprendizagem.html#quimica"><span class="shortcut-art" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="60" cy="42" rx="47" ry="20" transform="rotate(30 60 42)"/><ellipse cx="60" cy="42" rx="47" ry="20" transform="rotate(-30 60 42)"/><ellipse cx="60" cy="42" rx="20" ry="39"/><circle cx="60" cy="42" r="8" fill="#a2ae89"/><circle cx="99" cy="62" r="4" fill="#d8b47d"/><circle cx="43" cy="13" r="4" fill="#c89185"/></svg></span><span class="shortcut-copy"><strong>Química</strong><small>Fundamentos das ligações</small></span><span class="go-arrow" aria-hidden="true">→</span></a>
+          <a class="shortcut shortcut-formacoes" href="formacoes.html"><span class="shortcut-art" aria-hidden="true"><svg viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 42L60 20l40 22-40 22zM60 20v44"/><circle cx="20" cy="42" r="10" fill="#f4dec2"/><circle cx="60" cy="20" r="12" fill="#cfb4a8"/><circle cx="100" cy="42" r="10" fill="#f4dec2"/><circle cx="60" cy="64" r="10" fill="#c4cfaa"/></svg></span><span class="shortcut-copy"><strong>Formações</strong><small>Combinações e encaixes</small></span><span class="go-arrow" aria-hidden="true">→</span></a>
+          <a class="shortcut shortcut-laboratorio" href="aprendizagem.html#laboratorio"><span class="shortcut-art" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 8h34M49 8v25L27 67q-5 9 6 9h54q11 0 6-9L71 33V8"/><path d="M39 54h42l12 18H27z" fill="#b7c8ce" stroke="none"/><path d="M39 54h42"/><circle cx="52" cy="62" r="3"/><circle cx="69" cy="67" r="4"/><circle cx="61" cy="46" r="3"/></svg></span><span class="shortcut-copy"><strong>Laboratório</strong><small>Explore combinações</small></span><span class="go-arrow" aria-hidden="true">→</span></a>
+          <a class="shortcut shortcut-regras" href="regras.html"><span class="shortcut-art" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22v52M14 13h23l23 9 23-9h23v52H83l-23 9-23-9H14z"/><path d="M25 29h22M25 39h22M25 49h22M73 29h22M73 39h22M73 49h22"/></svg></span><span class="shortcut-copy"><strong>Regras</strong><small>Aprenda a jogar</small></span><span class="go-arrow" aria-hidden="true">→</span></a>
+          </nav
         ></section
       ></main
     ><script type="module" src="src/navigation.js"></script

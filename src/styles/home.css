@@ -1,0 +1,345 @@
+/* PR11 — apenas a página inicial; soluções de responsividade inspiradas
+   em homeLayout.css e VF-001 do Raízes da Matéria. Não afeta a arena. */
+.val-home{min-height:100dvh;background:radial-gradient(ellipse at 32% 0%,#fff7ec,#f3e9e2 65%,#e8d8d0);--home-pad:clamp(10px,1.8dvh,22px)}
+.val-home .nav-header{min-height:58px;grid-template-columns:44px minmax(0,1fr) 44px}
+.val-home .nav-title{min-width:0}
+.val-home .nav-title p{letter-spacing:.07em;white-space:nowrap}
+.val-home .nav-control{min-width:44px;min-height:44px}
+.val-home .lobby-main{width:100%;max-width:1860px;padding:var(--home-pad) clamp(10px,2.6vw,48px)}
+.val-home .lobby-layout>*{min-width:0}
+.val-home .lobby-identity{padding:clamp(4px,1dvh,12px)}
+.val-home .lobby-identity img{width:clamp(180px,min(31vw,42dvh),440px)}
+.val-home .lobby-identity p{font-size:clamp(12px,1.65dvh,17px);line-height:1.4}
+.val-home .lobby-play{min-width:0;min-height:0;gap:clamp(8px,1.4vw,20px);padding:clamp(14px,2.7vw,36px);background:radial-gradient(ellipse at 88% 25%,#9e697c 0%,transparent 70%),#663950;color:#fff8eb;border-color:#663950;box-shadow:0 3px 0 #47263740}
+.val-home .lobby-play>div{min-width:0}
+.val-home .lobby-play strong{font-size:clamp(44px,min(7.5vw,8.5dvh),88px)}
+.val-home .lobby-play small{color:#f5e0d8;line-height:1.35;margin-top:8px}
+.val-home .lobby-cta{margin-top:clamp(12px,3dvh,26px);color:#f8e6cb}
+.val-home .lobby-play-art{height:100%;min-height:0;max-width:100%;padding:5px}
+.val-home .lobby-play-art img{max-height:min(36dvh,320px);width:45%;min-width:0;box-shadow:0 6px 16px #2e172e60}
+.val-home .play-seal{background:#f6e8d4;color:#663950;width:clamp(38px,5dvh,54px);height:clamp(38px,5dvh,54px)}
+.val-home .deck-showcase{container-type:inline-size}
+.val-home .deck-fixed-fan{--deck-height:clamp(110px,min(35dvh,46cqw),350px);padding:16px 8% 12px;align-self:center}
+.val-home .deck-preview-meta{min-width:0}
+.val-home .deck-preview-meta>div{min-width:0;overflow-wrap:anywhere}
+.val-home .deck-entry{min-height:54px;padding:clamp(8px,1.4dvh,14px);box-shadow:0 2px 0 #decfc5}
+.val-home .deck-entry small{margin-top:3px}
+.val-home .lobby-shortcuts{min-width:0}
+.val-home .shortcut{grid-template-columns:clamp(84px,18%,150px) minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 14px;padding:clamp(9px,1.7dvh,18px)}
+.val-home .shortcut-art{grid-column:1;grid-row:1/3;min-height:clamp(64px,13dvh,124px)}
+.val-home .shortcut-art svg{width:clamp(36px,6dvh,66px);height:auto}
+.val-home .shortcut strong{grid-column:2;font-size:clamp(20px,3dvh,32px)}
+.val-home .shortcut small{grid-column:2;margin:0;font-size:clamp(12px,1.65dvh,16px)}
+.val-home .shortcut .go-arrow{grid-column:3;grid-row:1/3}
+.val-home :is(a,button):focus-visible{outline:3px solid #a87945;outline-offset:2px}
+.val-home .game-menu-heading{flex-shrink:0}
+.val-home .game-menu-panel nav{min-height:0}
+@media(min-width:1051px){
+ .val-home .lobby-layout{min-height:calc(100dvh - 58px - 2 * var(--home-pad));grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:minmax(108px,.45fr) minmax(24px,.35fr) minmax(164px,.6fr);gap:clamp(10px,1.8dvh,22px)}
+ .val-home .lobby-play{align-self:stretch}
+ .val-home .lobby-deck{align-self:stretch}
+}
+@media(min-width:1051px) and (max-height:800px){
+ .val-home .lobby-layout{grid-template-rows:minmax(95px,.45fr) minmax(24px,.35fr) minmax(145px,.6fr);gap:10px}
+ .val-home .deck-fixed-fan{--deck-height:clamp(108px,min(30dvh,44cqw),270px);padding-block:12px}
+}
+@media(min-width:801px) and (max-width:1050px){
+ .val-home .lobby-layout{grid-template-rows:auto auto auto;gap:10px}
+ .val-home .lobby-play{min-height:230px}
+}
+@media(max-width:800px), (min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .nav-header{gap:5px;padding:4px 8px;min-height:52px}
+ .val-home .nav-title{gap:6px}
+ .val-home .brand-logo{width:clamp(74px,23vw,96px)}
+ .val-home .lobby-layout{min-height:0;gap:9px}
+ .val-home .lobby-identity{padding:3px 4px}
+ .val-home .lobby-identity img{width:min(238px,66vw)}
+ .val-home .lobby-play{min-height:150px;padding:12px;gap:8px}
+ .val-home .lobby-play strong{font-size:clamp(34px,11vw,44px)}
+ .val-home .lobby-play small{font-size:12px}
+ .val-home .lobby-cta{margin-top:12px;font-size:12px}
+ .val-home .lobby-play-art img{max-height:130px}
+ /* VF-001: faixa única, link e seta independentes, sem CTA repetida. */
+ .val-home .mobile-deck-row{display:flex;box-sizing:border-box;width:100%;border:1px solid #b9a39b;background:#fffaf3;border-radius:9px;padding:4px;gap:4px}
+ .val-home .mobile-deck-row>a{flex:1 1 0;min-width:0;min-height:45px;gap:8px;padding:2px 6px;border:0;border-radius:6px;background:transparent;box-shadow:none}
+ .val-home .mobile-deck-row>a>span{min-width:0;overflow-wrap:anywhere}
+ .val-home .mobile-deck-row img{width:28px;height:42px;flex-shrink:0}
+ .val-home #preview-toggle{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;min-width:45px;min-height:45px;padding:0;border:0;border-left:1px solid #b9a39b;border-radius:0 6px 6px 0;background:transparent;box-shadow:none}
+ .val-home #preview-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+ .val-home :is(.mobile-deck-row>a,#preview-toggle):hover{background:#ead8d0}
+ .val-home .lobby-deck #deck-preview[data-expanded=false]{display:none}
+ .val-home .lobby-deck #deck-preview[data-expanded=true]{display:grid;height:auto;grid-template-rows:auto auto;gap:5px;padding-top:7px}
+ .val-home .lobby-deck #deck-preview .deck-entry{display:none}
+ .val-home .deck-fixed-fan{--deck-height:clamp(92px,min(21dvh,39cqw),170px);padding:14px 7% 8px}
+ .val-home .shortcut{grid-template-columns:62px minmax(0,1fr) auto;gap:3px 10px;padding:8px}
+ .val-home .shortcut-art{min-height:60px}
+ .val-home .shortcut strong{font-size:20px}
+ .val-home .shortcut small{font-size:12px}
+}
+@media(max-width:800px) and (max-height:700px){
+ .val-home .lobby-identity img{width:min(205px,62vw)}
+ .val-home .lobby-play{min-height:138px}
+ .val-home .lobby-play-art img{max-height:110px}
+}
+@media(min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home{--home-pad:8px}
+ .val-home .lobby-layout{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto auto;grid-template-areas:"identity play" "decks play" "shortcuts shortcuts";align-items:stretch}
+ .val-home .lobby-identity{align-items:flex-start;justify-content:center}
+ .val-home .lobby-identity img{width:clamp(140px,28vw,250px)}
+ .val-home .lobby-identity p{font-size:11px;margin:3px 0}
+ .val-home .lobby-play{min-height:125px;padding:10px}
+ .val-home .lobby-play strong{font-size:clamp(30px,5.7vw,50px)}
+ .val-home .lobby-play-art img{max-height:110px}
+ .val-home .deck-fixed-fan{--deck-height:clamp(74px,min(28dvh,35cqw),120px);padding:12px 7% 8px}
+ .val-home .shortcut{grid-template-columns:54px minmax(0,1fr) auto;padding:5px 8px}
+ .val-home .shortcut-art{min-height:46px}
+ .val-home .shortcut strong{font-size:18px}
+}
+
+/* H13/H14/H16 — identidade própria: cartas oficiais, ameixa e ouro suave.
+   Sem alterar breakpoints gerais, faixa mobile, navegação ou mecânicas. */
+.val-home{--val-gold:#bc9463;--val-cream:#fff8eb;--val-wine:#663950;--val-line:#cbb2a1}
+.val-home .lobby-play{
+ position:relative;isolation:isolate;border:1px solid #936c65;
+ border-radius:18px;
+ background:radial-gradient(ellipse at 78% 42%,#986778 0%,transparent 65%),linear-gradient(125deg,#4e2940,#663950 58%,#5b3149);
+ box-shadow:0 4px 0 #48263838,0 10px 24px #66395015;
+}
+.val-home .lobby-play::before{
+ content:"";position:absolute;inset:5px;border:1px solid #d9b77e55;border-radius:12px;pointer-events:none;z-index:-1;
+}
+.val-home .lobby-cta{gap:8px;border-top:1px solid #d9b77e66;padding-top:10px}
+.val-home .lobby-play-art{position:relative;display:grid;place-items:center;isolation:isolate;padding:0;align-self:center;height:auto;aspect-ratio:1;max-height:clamp(100px,36dvh,330px)}
+.val-home .hero-valence{position:absolute;inset:0;width:100%;height:100%;color:#e9c58d;pointer-events:none}
+.val-home .hero-card-fan{position:relative;width:88%;height:84%;display:grid;place-items:center;isolation:isolate}
+.val-home .lobby-play-art .hero-card{
+ position:absolute;left:50%;top:50%;width:43%;height:83%;max-width:none;max-height:none;
+ object-fit:contain;border-radius:4px;box-shadow:none;
+ filter:drop-shadow(0 7px 7px #29132970);
+ transform-origin:50% 85%;
+}
+.val-home .lobby-play-art .hero-card-left{transform:translate(-82%,-48%) rotate(-22deg);z-index:1}
+.val-home .lobby-play-art .hero-card-right{transform:translate(-18%,-48%) rotate(22deg);z-index:1}
+.val-home .lobby-play-art .hero-card-center{transform:translate(-50%,-57%);z-index:2}
+.val-home .play-seal{z-index:3;border:1px solid #c6a06b;box-shadow:0 0 0 3px #63394f,0 3px 7px #29132955;bottom:3%;right:3%}
+.val-home .play-seal svg{width:50%;height:50%}
+.val-home #deck-preview{height:auto;min-height:0;grid-template-rows:auto auto auto;align-content:center;gap:6px}
+.val-home .lobby-deck{display:flex;flex-direction:column;justify-content:center}
+.val-home .deck-fixed-fan{
+ width:min(100%,calc(var(--deck-height) * 2.22));margin-inline:auto;
+ padding:16px 5% 6px;--fan-gold:#b78c57;
+}
+.val-home .deck-preview-card img{width:min(160%,calc(var(--deck-height) * .72));filter:brightness(.92) drop-shadow(0 4px 4px #66395035)}
+.val-home .deck-preview-card[data-highlighted=true] img{filter:brightness(1.04) drop-shadow(0 0 2px var(--fan-gold)) drop-shadow(0 5px 6px #66395055)}
+.val-home .deck-preview-card:focus-visible{outline:none}
+.val-home .deck-preview-card:focus-visible img{filter:brightness(1.06) drop-shadow(0 0 2px #80542c) drop-shadow(0 0 5px #b78c57)}
+.val-home .deck-preview-meta{
+ width:min(100%,620px);margin-inline:auto;padding:6px 10px;
+ border-top:1px solid #cbb2a1;border-bottom:1px solid #cbb2a1;
+}
+.val-home .deck-preview-meta a{min-height:44px;padding:10px 12px;border-color:#cbb2a1;background:#fffaf3;color:#663950}
+.val-home .deck-preview-meta strong{color:#663950}
+.val-home .deck-entry{border-color:#cbb2a1;border-radius:10px;background:#fffaf3;box-shadow:0 2px 0 #decfc5}
+.val-home .shortcut{align-self:center;border-color:#cbb2a1;border-radius:12px;grid-template-columns:clamp(52px,11%,84px) minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;min-height:0}
+.val-home .shortcut-art{min-height:0;aspect-ratio:1;background:#e9d9d8;color:#663950;border:1px solid #d2b9b0;border-radius:8px}
+.val-home .shortcut-art svg{width:65%;max-width:48px;height:auto}
+.val-home .shortcut strong{font-size:clamp(19px,2.6dvh,27px)}
+.val-home .shortcut small{font-size:clamp(11px,1.5dvh,14px)}
+@media(min-width:1051px){
+ .val-home .lobby-layout{grid-template-rows:minmax(108px,.45fr) minmax(24px,1fr) auto}
+ .val-home .lobby-shortcuts{align-self:end}
+ .val-home .lobby-play-art{max-height:min(42dvh,380px)}
+}
+@media(max-width:800px), (min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-deck #deck-preview[data-expanded=true]{grid-template-rows:auto auto;gap:4px}
+ .val-home .lobby-play-art{max-height:min(29dvh,175px)}
+ .val-home .deck-fixed-fan{padding:12px 5% 4px}
+ .val-home .deck-preview-meta{padding:4px 6px}
+ .val-home .shortcut{grid-template-columns:52px minmax(0,1fr) auto;padding:8px}
+ .val-home .shortcut strong{font-size:19px}
+}
+@media(min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-play-art{max-height:126px}
+ .val-home .shortcut{grid-template-columns:42px minmax(0,1fr) auto;padding:5px 8px}
+}
+@media(prefers-reduced-motion:reduce){.val-home .deck-preview-card img{transition:none}}
+
+/* PR11 — textura aprovada (arquivo original, convertido em WebP) e acabamento.
+   A camada clara assegura contraste do texto sem saturar a paleta. */
+.val-home .lobby-play{
+ background-color:#c9aaa2;
+ background-image:linear-gradient(90deg,#fff7e8c9 0%,#fff7e88c 44%,#fff7e80a 76%),url("../../assets/brand/jogar-textura.webp");
+ background-position:center;
+ background-size:cover;
+ background-repeat:no-repeat;
+ color:#502d42;border-color:#b69a8e;
+ box-shadow:0 3px 0 #c9b3a6,0 7px 20px #66395012;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+.val-home .lobby-play::before{content:none}
+.val-home .lobby-play small{color:#533646}
+.val-home .lobby-cta{color:#502d42;border-top-color:#87654e70}
+.val-home .lobby-play-art{
+ width:min(100%,360px);height:auto;aspect-ratio:1;
+ max-height:none;justify-self:center;align-self:center;display:block;
+}
+.val-home .hero-card-fan{position:absolute;inset:7% 3% 9%;width:auto;height:auto;display:block}
+.val-home .lobby-play-art .hero-card{
+ display:block;position:absolute;left:50%;top:50%;width:44%;height:82%;
+ min-width:0;max-width:none;max-height:none;object-fit:contain;opacity:1;visibility:visible;
+ transform-origin:50% 80%;
+ filter:drop-shadow(0 5px 5px #39203244);
+}
+.val-home .lobby-play-art .hero-card-left{transform:translate(-88%,-48%) rotate(-19deg)}
+.val-home .lobby-play-art .hero-card-right{transform:translate(-12%,-48%) rotate(19deg)}
+.val-home .lobby-play-art .hero-card-center{transform:translate(-50%,-56%)}
+.val-home .play-seal{color:#663950;background:#fff5df;border-color:#b99b77;box-shadow:0 2px 7px #5c3d3d35;bottom:1%;right:1%}
+.val-home .lobby-identity{min-width:0}
+.val-home .lobby-layout{min-width:0}
+.val-home .lobby-deck{min-height:0}
+.val-home .mobile-deck-row>a{
+ display:flex;align-items:center;gap:8px;color:#663950;text-decoration:none;
+}
+.val-home .mobile-deck-row>a>span{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.18}
+.val-home .mobile-deck-row strong{font-size:clamp(14px,2.1vw,18px);font-weight:750}
+.val-home .mobile-deck-row small{display:block;font-size:11px;color:#78636d;margin:0}
+@media(min-width:1051px){
+ .val-home .lobby-layout{grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}
+ .val-home .lobby-identity{padding:clamp(9px,2dvh,22px) 8px}
+ .val-home .lobby-play-art{width:min(100%,clamp(160px,37dvh,360px))}
+ .val-home .lobby-deck{justify-content:center}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .val-home .lobby-layout{
+  min-height:calc(100dvh - 52px - 2 * var(--home-pad));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;
+  grid-template-areas:"identity" "play" "decks" "shortcuts";
+  gap:clamp(9px,1.5dvh,16px);align-content:space-between;
+ }
+ .val-home .lobby-layout:has(#deck-preview[data-expanded="true"]){align-content:start}
+ .val-home .lobby-identity{padding:clamp(4px,1.4dvh,16px) 4px}
+ .val-home .lobby-identity img{width:min(68vw,280px)}
+ .val-home .lobby-play{min-height:0;height:clamp(170px,calc(100dvh - 340px),420px);padding:clamp(12px,4vw,26px)}
+ .val-home .lobby-play-art{width:min(100%,clamp(95px,43vw,225px));max-height:none}
+ .val-home .lobby-play strong{font-size:clamp(32px,10.3vw,54px)}
+ .val-home .lobby-play small{font-size:clamp(11px,3.3vw,15px)}
+ .val-home .lobby-cta{font-size:clamp(12px,3.1vw,15px)}
+}
+@media(min-width:600px) and (max-width:800px) and (orientation:portrait){
+ .val-home .lobby-main{max-width:820px}
+ .val-home .lobby-identity img{width:min(47vw,340px)}
+ .val-home .lobby-identity p{font-size:17px}
+ .val-home .lobby-play{height:clamp(300px,49dvh,500px);padding:clamp(22px,5vw,48px)}
+ .val-home .lobby-play strong{font-size:clamp(48px,8vw,72px)}
+ .val-home .lobby-play small,.val-home .lobby-cta{font-size:17px}
+ .val-home .lobby-play-art{width:min(100%,310px)}
+ .val-home .mobile-deck-row{min-height:64px;padding:6px}
+ .val-home .shortcut{min-height:76px}
+ .val-home .deck-fixed-fan{--deck-height:clamp(145px,min(25dvh,37cqw),245px)}
+}
+@media(min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-layout{min-height:calc(100dvh - 52px - 2 * var(--home-pad));grid-template-rows:auto auto auto;align-content:start;align-items:start}
+ .val-home .lobby-play{align-self:start;height:clamp(158px,calc(100dvh - 145px),240px);min-height:0;padding:12px}
+ .val-home .lobby-play-art{width:min(100%,clamp(100px,32dvh,155px));max-height:none}
+ .val-home .mobile-deck-row{align-items:center}
+ .val-home .lobby-deck{justify-content:start}
+ .val-home .lobby-shortcuts{align-self:start}
+}
+
+/* PR11 — quatro acessos, mesma hierarquia responsiva de home-lobby-v4
+   do Raízes da Matéria, sem importar a paleta verde do outro projeto. */
+.val-home .lobby-shortcuts{width:100%;min-width:0;gap:9px;align-items:stretch;align-self:stretch}
+.val-home .lobby-shortcuts .shortcut{display:grid;min-width:0;align-self:stretch;align-content:start;align-items:start;gap:7px;padding:8px;text-decoration:none;border-radius:11px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+.val-home .lobby-shortcuts .shortcut-art{grid-column:1;grid-row:1;position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:0;aspect-ratio:auto;overflow:hidden;border-radius:6px;background:radial-gradient(ellipse,#fff5e3,#ded4c0);color:#785b54;border:1px solid #c7b39e}
+.val-home .lobby-shortcuts .shortcut-quimica .shortcut-art{background:radial-gradient(ellipse,#f5f4df,#d7dfcb);color:#697853}
+.val-home .lobby-shortcuts .shortcut-laboratorio .shortcut-art{background:radial-gradient(ellipse,#f4f6ee,#d4e0e5);color:#5f7b85}
+.val-home .lobby-shortcuts .shortcut-regras .shortcut-art{background:radial-gradient(ellipse,#fff1e4,#e4d2d7);color:#80576b}
+.val-home .lobby-shortcuts .shortcut-art::after{content:"";position:absolute;inset:4px;border:1px solid #9f856e40;border-radius:4px;pointer-events:none}
+.val-home .lobby-shortcuts .shortcut-art svg{width:80%;height:78%;max-width:120px;max-height:105px}
+.val-home .shortcut-card-pair{display:flex;justify-content:center;align-items:center;width:90%;height:90%;min-height:0}
+.val-home .shortcut-card-pair img{width:43%;height:90%;object-fit:contain;filter:drop-shadow(0 2px 2px #795b5045)}
+.val-home .shortcut-card-pair img:first-child{transform:rotate(-10deg) translateX(8%)}
+.val-home .shortcut-card-pair img:last-child{transform:rotate(10deg) translateX(-8%)}
+.val-home .shortcut-copy{display:grid;gap:4px;min-width:0;grid-column:1;grid-row:2;padding:0 2px}
+.val-home .lobby-shortcuts .shortcut strong{font-size:clamp(15px,1.5vw,23px);line-height:1.13;overflow-wrap:anywhere}
+.val-home .lobby-shortcuts .shortcut small{font-size:clamp(11px,1.25dvh,14px);line-height:1.25;overflow-wrap:anywhere}
+.val-home .lobby-shortcuts .shortcut .go-arrow{grid-column:1;grid-row:3;justify-self:end;line-height:1;font-size:18px}
+@media(hover:hover){.val-home .lobby-shortcuts .shortcut:hover{border-color:#a98169;box-shadow:0 3px 0 #c5a99a}}
+@media(min-width:1051px){
+ .val-home .lobby-layout{grid-template-rows:minmax(110px,.56fr) minmax(30px,.44fr) minmax(190px,1fr);grid-template-areas:"identity play" "decks play" "decks shortcuts"}
+ .val-home .lobby-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .val-home .lobby-shortcuts .shortcut-art{height:clamp(75px,17dvh,160px)}
+ .val-home .lobby-play-art{width:min(100%,clamp(150px,32dvh,330px))}
+}
+@media(min-width:1051px) and (max-height:760px){
+ .val-home .lobby-layout{grid-template-rows:minmax(95px,.56fr) minmax(24px,.44fr) minmax(165px,1fr);gap:10px}
+ .val-home .lobby-shortcuts .shortcut-art{height:clamp(68px,14dvh,115px)}
+}
+@media(min-width:801px) and (max-width:1050px){
+ .val-home .lobby-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .val-home .lobby-shortcuts .shortcut-art{height:clamp(70px,12dvh,112px)}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .val-home .lobby-layout{align-content:start;gap:clamp(8px,1.3dvh,13px)}
+ .val-home .lobby-identity{padding:4px}
+ .val-home .lobby-play{height:clamp(150px,calc(100dvh - 485px),330px)}
+ .val-home .lobby-shortcuts{grid-template-columns:minmax(0,1fr);gap:7px}
+ .val-home .lobby-shortcuts .shortcut{grid-template-columns:56px minmax(0,1fr) 20px;grid-template-rows:auto;align-items:center;gap:10px;padding:7px 10px;min-height:65px}
+ .val-home .lobby-shortcuts .shortcut-art{grid-column:1;grid-row:1;width:56px;height:49px}
+ .val-home .shortcut-copy{grid-column:2;grid-row:1;gap:3px;padding:0}
+ .val-home .lobby-shortcuts .shortcut strong{font-size:19px}
+ .val-home .lobby-shortcuts .shortcut small{font-size:11px}
+ .val-home .lobby-shortcuts .shortcut .go-arrow{grid-column:3;grid-row:1;justify-self:center}
+ .val-home .lobby-shortcuts .shortcut-art svg{width:84%;height:84%}
+}
+@media(min-width:600px) and (max-width:800px) and (orientation:portrait){
+ .val-home .lobby-play{height:clamp(245px,calc(100dvh - 570px),430px)}
+ .val-home .lobby-shortcuts .shortcut{min-height:70px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ .val-home .lobby-shortcuts .shortcut{grid-template-columns:50px minmax(0,1fr) 18px;min-height:60px;padding:6px 8px;gap:8px}
+ .val-home .lobby-shortcuts .shortcut-art{width:50px;height:44px}
+ .val-home .lobby-shortcuts .shortcut strong{font-size:18px}
+}
+@media(min-width:600px) and (max-width:1050px) and (max-height:550px) and (orientation:landscape){
+ .val-home .lobby-play{height:clamp(138px,calc(100dvh - 210px),220px)}
+ .val-home .lobby-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-self:start}
+ .val-home .lobby-shortcuts .shortcut{grid-template-rows:clamp(40px,12dvh,62px) auto;gap:4px;padding:5px;min-height:78px}
+ .val-home .lobby-shortcuts .shortcut-art{height:100%}
+ .val-home .lobby-shortcuts .shortcut strong{font-size:clamp(14px,2.3vw,19px)}
+ .val-home .lobby-shortcuts .shortcut small{font-size:10px}
+ .val-home .lobby-shortcuts .shortcut .go-arrow{display:none}
+}
+
+/* H17/H18/H20: preenchimento temático integral e alinhamento dos atalhos.
+   Padrões vetoriais originais, suaves e leves; não são imagens raster aprovadas. */
+.val-home .lobby-shortcuts .shortcut-quimica{--shortcut-texture:url("../../assets/brand/atalho-quimica.svg")}
+.val-home .lobby-shortcuts .shortcut-formacoes{--shortcut-texture:url("../../assets/brand/atalho-formacoes.svg")}
+.val-home .lobby-shortcuts .shortcut-laboratorio{--shortcut-texture:url("../../assets/brand/atalho-laboratorio.svg")}
+.val-home .lobby-shortcuts .shortcut-regras{--shortcut-texture:url("../../assets/brand/atalho-regras.svg")}
+.val-home .lobby-shortcuts .shortcut{background-image:linear-gradient(180deg,#fffaf32b,#fffaf3bf 100%),var(--shortcut-texture);background-size:cover;background-position:center;text-align:left;justify-items:stretch}
+.val-home .lobby-shortcuts .shortcut-art{background-image:var(--shortcut-texture);background-size:cover;background-position:center}
+.val-home .lobby-shortcuts .shortcut-art::after{inset:4px}
+.val-home .lobby-shortcuts .shortcut-copy{justify-self:stretch;text-align:left;align-content:start}
+.val-home .lobby-shortcuts .shortcut-copy :is(strong,small){display:block;grid-column:auto;grid-row:auto;text-align:left}
+@media(min-width:1051px){
+ .val-home .lobby-shortcuts .shortcut{grid-template-rows:minmax(0,1fr) auto auto;align-content:stretch}
+ .val-home .lobby-shortcuts .shortcut-art{height:100%;min-height:100px;align-self:stretch}
+ .val-home .lobby-shortcuts .shortcut-art svg{width:84%;height:75%;max-width:160px;max-height:175px}
+}
+@media(min-width:801px) and (max-width:1050px) and (min-height:551px){.val-home .lobby-shortcuts .shortcut-art{height:100%;min-height:72px}}
+@media(max-width:800px) and (orientation:portrait){
+ .val-home .lobby-shortcuts .shortcut-copy{justify-self:stretch;text-align:left}
+ .val-home .lobby-shortcuts .shortcut{background-size:100% auto}
+ .val-home .lobby-shortcuts .shortcut-art{background-size:cover}
+}
+
+/* Acabamento das texturas existentes: regras de cor não devem ocultar o SVG. */
+.val-home .lobby-shortcuts :is(.shortcut-quimica,.shortcut-formacoes,.shortcut-laboratorio,.shortcut-regras) .shortcut-art{
+ background-image:var(--shortcut-texture);background-size:cover;background-position:center;
+}
+.val-home .lobby-shortcuts .shortcut-art::after{inset:5px;box-shadow:inset 0 0 0 2px #fff9ee35}
+.val-home .lobby-shortcuts .shortcut-art>svg{filter:drop-shadow(0 2px 2px #785b5425)}
+@media(min-width:1051px){
+ .val-home .lobby-shortcuts .shortcut-art>svg{width:90%;height:86%;max-width:190px;max-height:210px}
+}
