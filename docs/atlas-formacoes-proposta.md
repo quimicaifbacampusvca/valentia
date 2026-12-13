@@ -21,3 +21,10 @@ Status: rascunho, sem homologação de interface.
 - Após merge, confirmar GitHub Pages e comparar backend publicado no Supabase com a main; publicar somente mudanças de backend necessárias e validar a partida online.
 
 Nenhuma mudança de código do jogo neste primeiro commit.
+
+## Requisitos definidos na discussão — navegação e coerência das cartas
+- Mobile vertical: eliminar a faixa de rolagem horizontal de formações; utilizar botões anterior/próximo (setas esquerda/direita), indicador de posição e acesso compacto aos filtros. As setas percorrem o resultado filtrado; desabilitar nos limites.
+- Não escolher cartas somente pelo símbolo ou fórmula. Enumerar variantes reais por ID, com estoque de uma unidade por variante do baralho de 98 cartas, e validar a combinação completa no motor existente (`compatibleNode`, `solveModel` e, quando aplicável à ordem da bancada, `matchPositionedModels`).
+- Renderizar as artes WebP exatas, com coordenadas e rotações retornadas pelo validador. Cada aresta precisa conectar lados com a mesma ordem de ligação autorizada; não desenhar ligação simples contra um par de elétrons. Não modificar a arte para forçar encaixe.
+- Exemplo H₂O: dois H de IDs distintos, cada qual com uma conexão simples, ligados a duas faces distintas do O que tenham exatamente um elétron cada. Uma disposição H• diante de uma face O: não é válida como ligação simples; outra rotação/face da mesma variante pode ser válida se homologada pelo motor. Não excluir variantes por classe do verso isoladamente.
+- Exibir somente combinações concretamente montáveis no estoque, sem reutilizar a mesma carta; distinguir fórmula homologada de variante e orientação. Adicionar testes positivos e negativos de encaixe e de conservação de cartas, incluindo H₂O. A química real e a convenção gráfica do jogo devem permanecer distinguíveis.
