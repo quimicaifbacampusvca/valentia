@@ -1,55 +1,87 @@
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {start} from '../src/domain/mesa-teste.js';
+import {start,match,classifyFormation} from '../src/domain/mesa-teste.js';
 import {arenaCatalog as catalog} from '../supabase/functions/valentia-room/arena-catalog.js';
 import {project} from '../supabase/functions/valentia-room/room-model.js';
 const out='arena-espacos-capturas';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true}),results=[];
 const sizes=[['desktop',1440,900],['mobile',390,844],['compacto',320,568],['tablet',768,1024],['horizontal',844,390],['mobile-360',360,640],['mobile-412',412,915],['notebook',1366,768],['fullhd',1920,1080]];
-// Estado determinístico: cartas únicas reais, não ampliar estoque ou inventar conquistas.
-function fixture(mode){
- const s=start(catalog,2,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=null;
- const take=id=>{const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,id);return s.deck.splice(i,1)[0];};
- const takeMany=ids=>ids.map(take);
- const a=s.players[0],b=s.players[1];a.name='Jogador 1';b.name='Jogador 2';
- a.wins.metalica={label:'Rede metálica',cards:takeMany(['003-01','012-01','020-01','013-01','019-01'])};
- b.zones.covalente=takeMany(['001-02','008-01']);
- b.zones.ionica=takeMany(['009-01','017-01','035-01','053-01']);
- if(mode==='duas-filas'){
-  a.zones.ionica=takeMany(['011-02','017-02']);
-  a.zones.covalente=takeMany(['001-03','001-04']);
-  b.wins.metalica={label:'Rede metálica',cards:takeMany(['038-01','056-01','031-01','003-02','012-02'])};
+const kinds=['hidden','open','discard'];
+// Estado de teste visual construído com as 98 variantes únicas; conquistas
+// passam pelo motor, sem criar cópias. Não é uma simulação de partidas.
+function fixture(n,mode){
+ const s=start(catalog,n,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=null;
+ const take=predicate=>{const i=s.deck.findIndex(predicate);assert.ok(i>=0,'Estoque insuficiente: '+mode);return s.deck.splice(i,1)[0];};
+ const winners=mode==='formacoes'?0:mode==='uma-conquista'?1:mode==='duas-conquistas'?2:n;
+ for(let i=0;i<n;i++){
+  const p=s.players[i];p.name='Jogador '+(i+1);
+  if(i<winners){const cards=Array.from({length:5},()=>take(c=>c.abordagens.includes('metalica')));const formed=match('metalica',cards);assert.ok(formed);p.wins.metalica=formed;}
  }
- s.open=take('006-01');s.discard=takeMany(['009-02','035-02']);
- s.protocol='arena-v2';s.phase='open';s.turn=3;
- const room={code:'AB12345678',revision:1,members:[{uid:'a',name:a.name},{uid:'b',name:b.name}],state:s};
- return project(room,'a').state;
+ for(const p of s.players){
+  for(const type of ['ionica','covalente']){
+   const group=p.zones[type],limit=mode==='mesa-cheia'?3:2;
+   for(let j=0;j<limit;j++){
+    const k=s.deck.findIndex(c=>c.abordagens.includes(type)&&classifyFormation(type,[...group,c]).kind==='incomplete');
+    if(k<0)break;group.push(s.deck.splice(k,1)[0]);
+   }
+   assert.ok(group.length>0,'Formação de teste ausente');
+  }
+  if(!p.wins.metalica){const k=s.deck.findIndex(c=>c.abordagens.includes('metalica'));if(k>=0)p.zones.metalica.push(s.deck.splice(k,1)[0]);}
+ }
+ s.open=take(()=>true);s.discard=[take(()=>true),take(()=>true)];
+ s.protocol='arena-v2';s.phase='open';s.turn=3;s.active=0;
+ const all=[...s.deck,s.open,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])];
+ assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);
+ return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},'0').state;
 }
+// Retângulos projetados são um critério conservador para assentos diagonais.
+async function measure(page){
+ return page.evaluate(()=>{
+  const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+  const piles=[...document.querySelectorAll('.mt-pile-button')].map(e=>({kind:e.dataset.pile,empty:e.disabled,visible:getComputedStyle(e).visibility==='visible'&&(!e.disabled||getComputedStyle(e.querySelector('.mt-empty')).visibility==='visible'),...rect(e)}));
+  const groups=[...document.querySelectorAll('.mt-seat .mt-stack .mt-fan')].map(e=>({owner:e.closest('.mt-seat').dataset.seat,type:e.closest('.mt-conquest')?'conquista':'formacao',...rect(e)}));
+  const gap=(a,b)=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom);
+  const min=xs=>xs.length?Math.min(...xs):null;
+  return {piles,groups:groups.length,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),overflow:document.documentElement.scrollWidth>innerWidth+1};
+ });
+}
+const modes=['formacoes','uma-conquista','duas-conquistas','mesa-cheia'];
 for(const [name,width,height] of sizes){
  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
  const page=await ctx.newPage();
- for(const mode of ['conquista','duas-filas']){
+ for(let n=2;n<=6;n++)for(const mode of modes){
+  const key=name+'-'+n+'j-'+mode;
   try{
+   const s=fixture(n,mode);
    await page.goto('http://127.0.0.1:8000/mesa-teste.html');
-   await page.evaluate(async s=>{
+   await page.evaluate(async state=>{
     const old=document.querySelector('#mesa');const root=document.createElement('main');root.id='mesa';old.replaceWith(root);
-    const {mountArena}=await import('/src/arena.js');mountArena(root,{online:true,seat:0,initial:s,send:async()=>false});
-   },fixture(mode));
+    const {mountArena}=await import('/src/arena.js');window.__geometryArena=mountArena(root,{online:true,seat:0,initial:state,send:async()=>false});
+   },s);
    await page.locator('.mt-table').waitFor();
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
-   const data=await page.evaluate(()=>{
-    const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
-    const piles=[...document.querySelectorAll('.mt-pile-button:not(:disabled)')].map(rect);
-    const groups=[...document.querySelectorAll('.mt-seat .mt-stack .mt-fan')].map(e=>({owner:e.closest('.mt-seat').dataset.seat,type:e.closest('.mt-conquest')?'conquista':'formacao',...rect(e)}));
-    const gap=(a,b)=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom);
-    return {piles:piles.length,minPileGap:Math.min(...piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:Math.min(...piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:Math.min(...groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.type!==b.type).map(b=>gap(a,b)))),overflow:document.documentElement.scrollWidth>innerWidth+1};
-   });
-   await page.screenshot({path:out+'/'+name+'-'+mode+'.png',fullPage:true});
-   const ok=data.piles===3&&data.minPileGap>=2&&data.minCenterGap>=3&&data.minGroupGap>=2&&!data.overflow;
-   results.push({name,mode,...data,ok});
-  }catch(e){results.push({name,mode,ok:false,error:e.message});await page.screenshot({path:out+'/'+name+'-'+mode+'-falha.png',fullPage:true});}
+   const base=await measure(page);
+   const planned=mode==='mesa-cheia'&&['desktop','mobile','horizontal'].includes(name);
+   const geomOK=base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
+   if(planned||!geomOK)await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
+   let stable=true;const occupancy=[];
+   // Verificar todas as combinações de ocupação, na mesma mesa, sem alterar
+   // as posições dos jogadores. Apenas a projeção visual é modificada.
+   for(let mask=0;mask<8;mask++){
+    const next=structuredClone(s);
+    if(!(mask&1)){next.hint=null;next.remaining=0;}
+    if(!(mask&2))next.open=null;
+    if(!(mask&4)){next.discardTop=null;next.discardCount=0;}
+    await page.evaluate(state=>window.__geometryArena.update(state),next);
+    const d=await measure(page);
+    const slotOK=d.piles.length===3&&d.piles.every((p,i)=>p.kind===kinds[i]&&p.visible&&p.empty===!(mask&(1<<i))&&['left','top','width','height'].every(k=>Math.abs(p[k]-base.piles[i][k])<1));
+    occupancy.push({mask,ok:slotOK});stable=stable&&slotOK;
+    if(mask===5&&planned||!slotOK)await page.screenshot({path:out+'/'+key+'-ocupacao-'+mask+'.png',fullPage:true});
+   }
+   results.push({name,n,mode,groups:base.groups,minPileGap:base.minPileGap,minCenterGap:base.minCenterGap,minGroupGap:base.minGroupGap,minNeighborGap:base.minNeighborGap,overflow:base.overflow,stable,occupancy,geometry:geomOK,ok:geomOK&&stable});
+  }catch(e){results.push({name,n,mode,ok:false,error:e.message});await page.screenshot({path:out+'/'+key+'-falha.png',fullPage:true});}
  }
  await ctx.close();
 }
-await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));if(results.some(r=>!r.ok))process.exitCode=1;
+await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(results,null,2));console.log(JSON.stringify({cases:results.length,passed:results.filter(r=>r.ok).length,slotChecks:results.reduce((n,r)=>n+(r.occupancy?.length??0),0),failures:results.filter(r=>!r.ok)}));if(results.some(r=>!r.ok))process.exitCode=1;

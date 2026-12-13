@@ -130,10 +130,10 @@ function pileCard(kind){
  if(kind==='pending')return state.pending?.card;
  return online?state.discardTop:state.discard.at(-1);
 }
-const pileLabels={hidden:'Fechada',open:'Aberta',discard:'Descarte',pending:'Carta em distribuição'};
+const pileLabels={hidden:'Monte fechado',open:'Carta da mesa',discard:'Descarte',pending:'Carta em distribuição'};
 function pile(kind){
  const c=pileCard(kind),label=pileLabels[kind],count=kind==='discard'?' '+(online?state.discardCount:state.discard.length):'';
- return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="Consultar '+label.toLowerCase()+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden'||kind==='discard')+'</button></div>';
+ return '<div class="mt-pile '+(kind==='hidden'?'mt-deck':'')+'" data-slot="'+kind+'"><button class="mt-pile-button" data-action="pile" data-pile="'+kind+'" aria-label="'+(c?'Consultar '+label.toLowerCase():label+' — espaço vazio')+'" '+(!c?'disabled':'')+'>'+img(c,kind==='hidden'||kind==='discard')+'</button></div>';
 }
 function allocationPanel(){
  const p=state.players[state.pending.target],opts=online?state.options:destinations(state);
@@ -185,7 +185,7 @@ function render(){
   const places=viewerSeats(state.players.length,boardViewer());
   const seats=places.map(({owner,position})=>seat(state.players[owner],owner,position)).join('');
   const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
-  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Montes disponíveis">'+(['hidden','open','discard'].filter(k=>pileCard(k)).map(k=>pileLabels[k]).join(' · ')||'Sem cartas nos montes')+'</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
+  root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Posições fixas dos montes">Monte fechado · Carta da mesa · Descarte</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
   syncPresentation();
   const pd=root.querySelector('#mt-pile-dialog');if(pd){
     const preview=pileView==='hidden'&&state.phase==='hidden'&&(!online||state.active===mySeat)&&(online?state.privateCard:pileCard('hidden'));
