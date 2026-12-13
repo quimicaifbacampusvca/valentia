@@ -46,7 +46,7 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize=null}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
+  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
 }
 function refill(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}
@@ -101,6 +101,7 @@ function award(s,p,t,formed,indices){
 }
 function evaluate(s,p,t) {
   const original=[...p.zones[t]],indices=new Map(original.map((c,i)=>[c.uid,i]));
+  if(s.manualClaims&&formationChoices(t,original).length){s.message='Formação disponível para sua validação.';return;}
   const result=classifyFormation(t,original),owner=s.players.indexOf(p);
   if(result.kind==='incomplete')return;
   if(result.kind==='conquest'){
@@ -121,6 +122,45 @@ function evaluate(s,p,t) {
   p.zones[t]=original.filter(c=>!discarded.has(c.uid));s.discard.push(...cards);
   recordMotion(s,result.kind,cards.map(card=>({card,from:bank(owner,t,indices.get(card.uid)),to:pile('discard')})));
   s.message=result.kind==='saturation'?'Saturação: '+LABELS[t]+' sem formação válida.':result.kind==='excess-metallic'?'Estouro: limite metálico excedido.':'Estouro: excesso eletrônico em '+LABELS[t]+' ('+result.excess.label+').';
+}
+// A escolha pertence ao dono, mas a legalidade continua autoritativa.
+export function formationChoices(type,cards){
+  if(!TYPES.includes(type))return [];
+  const out=[];
+  for(let length=Math.min(MAX,cards.length);length>=2;length--)for(let start=0;start+length<=cards.length;start++){
+    const formed=match(type,cards.slice(start,start+length));
+    if(formed)out.push({type,start,length,formed,uids:formed.cards.map(c=>c.uid)});
+  }
+  return out;
+}
+export function availableClaims(s,owner){
+  const p=s.players[owner];return p?TYPES.flatMap(t=>formationChoices(t,p.zones[t])):[];
+}
+export function canDeferClaim(s,owner){
+  return !!s.manualClaims&&s.phase==='claim'&&s.claimReview?.owner===owner&&TYPES.every(t=>s.players[owner].zones[t].length<MAX);
+}
+function offerClaim(s,owner){
+  if(!s.manualClaims||s.phase==='finished'||s.phase==='claim'||!availableClaims(s,owner).length)return;
+  s.claimReview={owner,next:s.phase};s.phase='claim';s.message='Confirme uma formação ou mantenha as cartas em construção.';
+}
+function resumeClaim(s){
+  const next=s.claimReview.next;s.claimReview=null;s.phase=next;
+}
+export function deferClaim(s,owner){
+  if(!canDeferClaim(s,owner))throw Error('Somente o dono pode adiar; uma bancada cheia precisa ser resolvida.');
+  resumeClaim(s);s.message='Formação mantida em construção.';
+}
+export function confirmClaim(s,owner,type,uids){
+  if(!s.manualClaims||s.phase!=='claim'||s.claimReview?.owner!==owner)throw Error('Somente o dono pode validar nesta etapa.');
+  if(!Array.isArray(uids)||uids.length<2||uids.length>MAX||new Set(uids).size!==uids.length)throw Error('Seleção inválida.');
+  const p=s.players[owner],choices=formationChoices(type,p.zones[type]??[]);
+  const hit=choices.find(c=>c.uids.length===uids.length&&c.uids.every((uid,i)=>uid===uids[i]));
+  if(!hit)throw Error('A seleção não forma uma ligação válida nas posições atuais.');
+  const original=p.zones[type],indices=new Map(original.map((c,i)=>[c.uid,i])),used=new Set(uids);
+  p.zones[type]=original.filter(c=>!used.has(c.uid));
+  award(s,p,type,hit.formed,indices);finishIfWon(s);
+  if(s.phase==='finished'){s.claimReview=null;return;}
+  if(!availableClaims(s,owner).length)resumeClaim(s);
 }
 export function begin(s,random=Math.random){
   if(s.phase!=='handoff')throw Error('Fase incorreta.');
@@ -153,7 +193,7 @@ export function place(s,t) {
   if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');
   const {card,target,next}=s.pending;
   const p=s.players[target];const index=p.zones[t].length;p.zones[t].push(card);recordMotion(s,'place',[{card,from:pending(target),to:bank(target,t,index)}]);if(next==='open')s.closedRecipient=target;s.pending=null;s.phase=next;
-  s.message='Carta incorporada.';evaluate(s,p,t);finishIfWon(s);
+  s.message='Carta incorporada.';evaluate(s,p,t);finishIfWon(s);offerClaim(s,target);
 }
 // Só para permitir continuação do ensaio quando todas as zonas autorizadas estão cheias.
 // Não descarta conquistas nem inventa um estouro químico.
@@ -171,6 +211,7 @@ export function reveal(s,random=Math.random){
 // efetivamente incorporou a fechada e destinatário já definido da aberta.
 export function canMove(s,owner){
   if(!Number.isInteger(owner)||!s.players[owner])return false;
+  if(s.phase==='claim')return s.claimReview?.owner===owner;
   if(s.phase==='open')return s.closedRecipient===owner;
   if(s.phase==='recipient'&&s.pending?.next==='reveal')return s.closedRecipient===owner||s.pending.target===owner;
   return false;
@@ -182,7 +223,7 @@ export function move(s,owner,from,uid,to,swapUid=null,position=null){
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
   if(from===to){
     if(!Number.isInteger(position)||position<0||position>=a.length)throw Error('Posição indisponível.');
-    const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';evaluate(s,p,from);finishIfWon(s);return;
+    const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';evaluate(s,p,from);finishIfWon(s);offerClaim(s,owner);return;
   }
   if(swapUid!==null){
     const j=b.findIndex(x=>x.uid===swapUid),d=b[j];
@@ -192,5 +233,5 @@ export function move(s,owner,from,uid,to,swapUid=null,position=null){
     if(b.length>=MAX)throw Error('Sem espaço.');
     const j=Number.isInteger(position)?Math.max(0,Math.min(position,b.length)):b.length;a.splice(i,1);b.splice(j,0,c);recordMotion(s,'move',[{card:c,from:bank(owner,from,i),to:bank(owner,to,j)}]);
   }
-  s.message='Movimentação realizada.';evaluate(s,p,from);evaluate(s,p,to);finishIfWon(s);
+  s.message='Movimentação realizada.';evaluate(s,p,from);evaluate(s,p,to);finishIfWon(s);offerClaim(s,owner);
 }

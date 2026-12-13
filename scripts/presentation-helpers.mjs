@@ -9,3 +9,11 @@ export async function chooseRecipient(page,owner){
  await page.locator('[data-action=choose-recipient][data-owner="'+owner+'"]').click();
  return '[data-action=give-pile]';
 }
+
+// Uma confirmação é uma ação real do proprietário, nunca um ponto automático.
+export async function confirmAvailable(page){
+ await settlePresentation(page);
+ while(await page.locator('[data-action=claim]').count()){
+  await page.locator('[data-action=claim]').first().click();await settlePresentation(page);
+ }
+}

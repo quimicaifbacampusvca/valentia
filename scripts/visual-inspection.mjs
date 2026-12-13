@@ -1,4 +1,4 @@
-import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
+import {settlePresentation,chooseRecipient,confirmAvailable} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
 import { chromium } from 'playwright';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
@@ -94,7 +94,7 @@ for (const [name, width, height] of [
       await capture('04b-jogadores');await page.locator('[data-action=close]').click();
     }
     await page.locator(await chooseRecipient(page,Number(await page.locator('.mt-seat.mt-active').getAttribute('data-seat')))).click();await settlePresentation(page);
-    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place]').first().click(); await settlePresentation(page);await confirmAvailable(page);
     await capture('05-turno-local');
     await go('online.html');
     await page.locator('#create-mode').waitFor();
@@ -169,7 +169,7 @@ for (const [name, width, height] of [
     await page.locator('[data-action=start]').click();
     async function distribute(target,type){
       await page.locator(await chooseRecipient(page,target)).click();await settlePresentation(page);
-      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click(); await settlePresentation(page);
+      if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click(); await settlePresentation(page);await confirmAvailable(page);
     }
     await settlePresentation(page);await page.locator('[data-action=begin]').click();
     if(await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').count())await page.locator('#mt-pile-dialog[open] [data-action=close-pile]').click();

@@ -1,4 +1,4 @@
-import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
+import {settlePresentation,chooseRecipient,confirmAvailable} from './presentation-helpers.mjs';
 import {assertHorizontal} from './assert-horizontal.mjs';
 import {firefox,chromium} from 'playwright';
 import fs from 'node:fs/promises';
@@ -83,7 +83,7 @@ async function local(viewport,name){
    await page.locator('[data-action=begin]').click();
    for(const [,owner,type] of plan.slice(i,i+2)){
     await page.locator(await chooseRecipient(page,owner)).click();await settlePresentation(page);
-    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();
+    if(await page.locator('[data-action=place]').count())await page.locator('[data-action=place][data-type="'+type+'"]').click();await confirmAvailable(page);
     await settlePresentation(page);await pause(page);
     if(i===2){
       const count=await page.locator('.mt-seat[data-seat="0"] .mt-group[data-type="metalica"] .mt-fan-card').count();
@@ -182,6 +182,7 @@ async function online(){
      const receiver=owner===0?a:b;
      await clickAction(receiver,'arena-place','[data-action=place][data-type="'+type+'"]');
     }
+    while(room.state.phase==='claim'){const receiver=room.state.claimReview.owner===0?a:b;await clickAction(receiver,'arena-claim','[data-action=claim] >> nth=0');}
     if(i===2&&room.state.phase==='open'){
       await sync(a);assert.equal(room.state.closedRecipient,0);
       const rev=room.revision;await organize(a.page);assert.equal(room.revision,rev+2,'Duas realocações do destinatário fora do turno');await sync(actor);const last=room.state.motionSeq;assert.ok(room.state.motions.some(e=>e.kind==='move'));for(const rec of [a,b]){await sync(rec);await rec.page.waitForFunction(seq=>Number(document.querySelector('#mesa')?.dataset.motionPlayed)>=seq,last,{timeout:20000});await rec.page.screenshot({path:out+'/'+rec.name+'-realocacoes-confirmadas.png'});}

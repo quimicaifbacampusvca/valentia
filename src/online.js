@@ -216,7 +216,7 @@ function render() {
     sessionStorage.removeItem('valentia.room');
     entry();
   });
-  on('begin', () => act('start', {protocol:'arena-v2'}));
+  on('begin', () => act('start', {protocol:'arena-v2',manualClaims:true}));
   for (const source of ['open', 'hidden'])
     on(source, () =>
       act('draw', { source, target: Number(document.querySelector('#target').value) }),

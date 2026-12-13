@@ -2,12 +2,12 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
-import {start,begin,give,place,reveal,returnPending,destinations,match,TYPES} from '../src/domain/mesa-teste.js';
+import {start,begin,give,place,reveal,returnPending,destinations,match,TYPES,availableClaims,confirmClaim,deferClaim} from '../src/domain/mesa-teste.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(await fs.readFile(p,'utf8'))}));
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}}
 const result=[];
 for(let n=2;n<=6;n++)for(let seed=1;seed<=30;seed++){
- const random=rng(seed*1009+n),s=start(catalog,n,random),initial=s.deck.length+1;
+ const random=rng(seed*1009+n),s=start(catalog,n,random,{manualClaims:true}),initial=s.deck.length+1;
  let returns=0,bursts=0,allocations=0,turns=0;
  const check=()=>{const cards=[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])]))];assert.equal(cards.length,initial);assert.equal(new Set(cards.map(c=>c.uid)).size,initial);};
  const score=(p,c,t)=>{const z=p.zones[t];return (match(t,[...z,c])?(p.wins[t]?-100:100):0)+(p.wins[t]?-15:0)+(t==='metalica'?6:0)-z.length;};
@@ -20,8 +20,9 @@ for(let n=2;n<=6;n++)for(let seed=1;seed<=30;seed++){
    // Fechada: estratégia não lê o topo privado do motor antes de distribuir.
    let target=actor;
    if(kind==='open'&&s.open){const c=s.open;let best=-Infinity;for(let i=0;i<n;i++){const p=s.players[i],opts=c.abordagens.filter(t=>p.zones[t].length<5);if(!opts.length)continue;const value=Math.max(...opts.map(t=>score(p,c,t)))*(i===actor?1:-1)+(i===actor?5:0);if(value>best){best=value;target=i;}}}
-   const before=s.discard.length;give(s,target,random);
-   if(s.phase==='recipient'){const opts=destinations(s);if(!opts.length){returnPending(s);returns++;}else{const p=s.players[target],c=s.pending.card;opts.sort((a,b)=>score(p,c,b)-score(p,c,a));place(s,opts[0]);allocations++;}}
+   const resolve=()=>{while(s.phase==='claim'){const owner=s.claimReview.owner,c=availableClaims(s,owner)[0];if(c)confirmClaim(s,owner,c.type,c.uids);else deferClaim(s,owner);}};
+   const before=s.discard.length;give(s,target,random);resolve();
+   if(s.phase==='recipient'){const opts=destinations(s);if(!opts.length){returnPending(s);returns++;}else{const p=s.players[target],c=s.pending.card;opts.sort((a,b)=>score(p,c,b)-score(p,c,a));place(s,opts[0]);resolve();allocations++;}}
    if(s.discard.length>before)bursts++;
    check();
   }

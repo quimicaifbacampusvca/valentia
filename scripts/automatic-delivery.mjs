@@ -84,6 +84,7 @@ async function run(n){
     else s=await action(owner,'arena-return','[data-action=return]');
     await synchronize(s);
    }
+   while(s.state.phase==='claim'){s=await action(s.state.claimReview.owner,'arena-claim','[data-action=claim] >> nth=0');await synchronize(s);}
   }
   s=await action(0,'arena-reveal','[data-action=reveal]');await verifyEvent(s,'reveal');
   assert.equal(s.state.active,1);assert.equal(s.state.turn,2);

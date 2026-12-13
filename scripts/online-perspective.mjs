@@ -85,6 +85,7 @@ try{
       if(state.state.options.length)await action(owner,'arena-place','[data-action=place][data-type="'+state.state.options[0]+'"]');
       else await action(owner,'arena-return','[data-action=return]');
      }
+     while(state.state.phase==='claim')await action(state.state.claimReview.owner,'arena-claim','[data-action=claim] >> nth=0');
      assert.equal(state.state.phase,next);
      if(next==='reveal')for(let i=0;i<2;i++){await sync(i);assert.equal(await pages[i].locator('.mt-seat[data-reallocation="true"]').count(),0,'Realocação fechada antes do terceiro lance');}
      deliveries[owner]++;

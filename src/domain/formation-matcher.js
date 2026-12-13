@@ -163,3 +163,23 @@ export function positionedContinuation(type,cards){
  }
  if(prefixCache.size<100000)prefixCache.set(key,possible);return possible;
 }
+
+// Catálogo consultivo: correspondência por variantes e quantidade, sem
+// confundir correspondência parcial com ligação concluída por posição.
+export function suggestModels(type,cards,limit=6){
+ if(!cards.length||!['ionica','covalente'].includes(type))return [];
+ const result=[];
+ for(const m of MODELS.filter(m=>m.type===type)){
+  let best=[];
+  function assign(i,used,pairs){
+   if(i===cards.length){if(pairs.length>best.length)best=[...pairs];return;}
+   assign(i+1,used,pairs);
+   for(let j=0;j<m.nodes.length;j++)if(!used.has(j)&&compatibleNode(m,j,cards[i])){
+    used.add(j);pairs.push(j);assign(i+1,used,pairs);pairs.pop();used.delete(j);
+   }
+  }
+  assign(0,new Set(),[]);
+  if(best.length)result.push({id:m.id,label:m.label,matched:best.length,total:m.nodes.length,missing:m.nodes.filter((_,i)=>!best.includes(i)).map(n=>n.symbol),needsOrder:best.length===m.nodes.length});
+ }
+ return result.sort((a,b)=>b.matched-a.matched||a.missing.length-b.missing.length||a.label.localeCompare(b.label)).slice(0,limit);
+}

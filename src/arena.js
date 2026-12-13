@@ -1,9 +1,10 @@
+import {suggestModels} from './domain/formation-matcher.js';
 import {localPreparation,fillNames} from './ui/preparation-view.js';
 import {createMotionPlayer} from './ui/motion-player.js';
 import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
-import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending,canMove} from './domain/mesa-teste.js';
+import {TYPES,LABELS,start,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
 import {groupLayout,groupScene,viewerSeats,ovalSeat} from './ui/mesa-layout.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
@@ -45,6 +46,7 @@ let localNames=[];
 function setup(){motion.reset();pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
 
 function controls(){
+  if(state.phase==='claim')return claimPanel();
   if(state.phase==='recipient'){
     const mine=!online||state.pending.target===mySeat;
     return '<button class="primary mt-distribute" data-action="pile" data-pile="pending">'+(mine?'Alocar carta recebida':'Acompanhar carta de '+esc(state.players[state.pending.target].name))+'</button>';
@@ -54,6 +56,17 @@ function controls(){
   if(state.phase==='reveal')return '<button class="primary" data-action="reveal">Revelar próxima e passar vez</button>';
   if(state.phase==='finished')return '<strong>'+(Number.isInteger(state.winner)?esc(state.players[state.winner].name)+' venceu!':esc(state.message))+'</strong>';
   return '<button class="primary mt-distribute" data-action="open-distribution">'+(state.phase==='hidden'?'1 · Escolher destinatário':'2 · Escolher destinatário')+'</button>';
+}
+function claimPanel(){
+ const owner=state.claimReview.owner,p=state.players[owner],mine=!online||owner===mySeat;
+ if(!mine)return '<strong>Aguardando '+esc(p.name)+' validar formação.</strong>';
+ const choices=availableClaims(state,owner);
+ return '<section class="mt-claim-panel" aria-label="Validar formação"><strong>'+esc(p.name)+' · validar formação</strong><div class="mt-claim-options">'+choices.map(c=>'<button class="mt-claim-choice" data-action="claim" data-type="'+c.type+'" data-uids="'+esc(JSON.stringify(c.uids))+'"><strong>'+esc(c.formed.label)+'</strong><small>'+LABELS[c.type]+' · posições '+(c.start+1)+'–'+(c.start+c.length)+' · '+(p.wins[c.type]?'duplicidade: −1 ponto':'+1 ponto')+'</small></button>').join('')+'</div><div class="mt-claim-tools"><button data-action="organize-claim">Organizar cartas</button><button data-action="defer" '+(canDeferClaim(state,owner)?'':'disabled')+'>Manter em construção</button></div>'+(!canDeferClaim(state,owner)?'<small>Bancada cheia: valide ou reorganize uma formação.</small>':'')+'</section>';
+}
+function suggestionPanel(type,cards){
+ if(type==='metalica')return '<small>Rede metálica: '+cards.length+'/5 metais.</small>';
+ const rows=suggestModels(type,cards);
+ return rows.length?'<details class="mt-suggestions"><summary>Catálogo · formações possíveis</summary>'+rows.map(r=>'<div><strong>'+esc(r.label)+'</strong><small>'+r.matched+'/'+r.total+' · '+(r.missing.length?'Faltam: '+esc(r.missing.join(', ')):'Confira ordem e encaixe')+'</small></div>').join('')+'</details>':'';
 }
 function movement(){return '';}
 function organizer(){
@@ -66,7 +79,7 @@ function organizer(){
     const c=slots[i],valid=editable&&(!chosen?!!c:dest===selected.type?!!c&&c.uid!==chosen.uid:!c?i===slots.length:c.abordagens.includes(selected.type));
     return '<button class="mt-slot" data-action="slot" data-index="'+i+'" '+(valid?'':'disabled')+' aria-pressed="'+(!!c&&c.uid===selected?.uid)+'" aria-label="Posição '+(i+1)+(c?' · '+esc(c.nome):' · livre')+'"><small>'+(i+1)+'</small>'+(c?img(c):'<span>+</span>')+'</button>';
   }).join('');
-  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar. A ordem das posições determina os encaixes.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(chosen?'<button data-action="zoom-selected" aria-label="Ampliar carta selecionada">Ampliar ↗</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div></aside>';
+  return '<aside class="mt-organizer" aria-label="Organizador de formação"><div class="mt-detail-head"><div><h2>'+esc(p.name)+'</h2><small>'+(editable?'Organizar formação':'Somente leitura')+'</small></div><button data-action="close" aria-label="Fechar organizador">×</button></div><div class="mt-dock-tabs">'+tabs+'</div><div class="mt-slots">'+positions+'</div><p class="mt-note">'+(chosen?'Selecione categoria e posição para mover ou trocar '+esc(chosen.simbolo)+'.':editable?'Selecione uma carta para reorganizar ou realocar. A ordem das posições determina os encaixes.':'Realocação disponível aos destinatários durante a decisão da carta aberta.')+'</p><div class="mt-dock-tools">'+(chosen?'<button data-action="cancel">Cancelar seleção</button>':'')+(chosen?'<button data-action="zoom-selected" aria-label="Ampliar carta selecionada">Ampliar ↗</button>':'')+(slots.length?'<button data-action="geometry">Ver formação ↗</button>':'')+'</div>'+suggestionPanel(dest,slots)+'</aside>';
 }
 function playerDetail(owner){
   const p=state.players[owner],choosing=['hidden','open'].includes(state.phase)&&(!online||state.active===mySeat);
@@ -185,11 +198,19 @@ const handleClick=async e=>{
   try{
     
     const a=b.dataset.action;
-    if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','slot','begin','target','inspect','inspect-player','geometry','zoom-card','zoom-selected','toggle-dock','pile'].includes(a))return;
+    if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','claim','defer','organize-claim','slot','begin','target','inspect','inspect-player','geometry','zoom-card','zoom-selected','toggle-dock','pile'].includes(a))return;
     if(a==='open-distribution'){if(!['hidden','open'].includes(state.phase)||(online&&state.active!==mySeat))return;target=null;pileView=state.phase;inspected=null;selected=null;render();return;}
     if(a==='choose-recipient'){target=Number(b.dataset.owner);render();return;}
     if(a==='pile'){if(motion.busy())return;if(['hidden','open'].includes(b.dataset.pile)&&state.phase===b.dataset.pile&&(!online||state.active===mySeat))target=null;pileView=b.dataset.pile;inspected=null;selected=null;destination=null;geometry=false;render();return;}
     if(a==='close-pile'){pileView=null;render();return;}
+    if(a==='organize-claim'){const owner=state.claimReview?.owner;if(owner==null||!canEdit(owner))return;const type=availableClaims(state,owner)[0]?.type??TYPES.find(t=>state.players[owner].zones[t].length)??TYPES[0];inspected={owner,type,locked:false};selected=null;destination=null;geometry=false;render();return;}
+    if(a==='claim'||a==='defer'){
+      const owner=state.claimReview?.owner;if(owner==null||(online&&owner!==mySeat)||submitting)return;
+      previousAnchors=motion.capture(state);const payload=a==='claim'?{type:b.dataset.type,uids:JSON.parse(b.dataset.uids)}:{};
+      inspected=null;selected=null;destination=null;geometry=false;pileView=null;
+      if(online){submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;}
+      if(a==='claim')confirmClaim(state,owner,payload.type,payload.uids);else deferClaim(state,owner);render();return;
+    }
     if(a==='organize-pending'){const owner=state.pending?.target;if(owner==null||!canEdit(owner))return;const type=TYPES.find(t=>state.players[owner].zones[t].length)||TYPES[0];pileView=null;inspected={owner,type,locked:false};selected=null;destination=null;geometry=false;render();return;}
     if(a==='give-pile'){
       if(submitting||target===null||!['hidden','open'].includes(state.phase)||pileView!==state.phase||(online&&state.active!==mySeat))return;
@@ -231,7 +252,7 @@ const handleClick=async e=>{
       const payload=a==='place'?{type:b.dataset.type}:{};
       if(submitting)return;submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;
     }
-    if(a==='start'){motion.reset();reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value));state.players.forEach((p,i)=>p.name=names[i]);target=null;}
+    if(a==='start'){motion.reset();reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
     else if(a==='begin')begin(state);
     else if(a==='place')place(state,b.dataset.type);
     else if(a==='return')returnPending(state);

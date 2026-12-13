@@ -405,3 +405,12 @@
  .mt-board-shell{grid-template-columns:minmax(70px,10%) minmax(0,1fr) minmax(70px,10%)}
  .mt-marker .mt-player{padding:2px 4px}
 }
+
+/* Validação e catálogo ficam fora da superfície de cartas. */
+.mt-claim-panel{display:grid;gap:.45rem;max-width:100%;padding:.5rem}
+.mt-claim-options{display:flex;gap:.4rem;flex-wrap:wrap;max-height:10rem;overflow:auto}
+.mt-claim-choice{display:grid;gap:.15rem;text-align:left;min-width:6rem;padding:.45rem .65rem}
+.mt-claim-choice small,.mt-suggestions small{display:block;font-size:.72rem}
+.mt-claim-tools{display:flex;flex-wrap:wrap;gap:.4rem}
+.mt-suggestions{max-height:9rem;overflow:auto;padding:.25rem; font-size:.8rem}
+.mt-suggestions>div{padding:.3rem 0;border-bottom:1px solid #ffffff22}
