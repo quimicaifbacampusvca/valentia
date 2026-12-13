@@ -9,3 +9,6 @@ Base: main d68ba1e (PR10 integrado), Supabase v4. O padrão proporcional antigo 
 
 ## Descarte virado para baixo
 Todas as cartas destinadas ao descarte (saturação, excesso eletrônico/metálico e duplicidade) são animadas com o verso visível e permanecem de face para baixo no monte e na consulta. O servidor projeta apenas backUrl e quantidade do descarte. Eventos antigos recebem o mesmo tratamento no cliente; reciclagem e conservação de cartas não mudam. Testes de eventos, projeção e inspeção do monte adicionados.
+
+## Animação de retirada do monte
+Prévia automática no turno: verso desloca do monte até a consulta privada e vira (850 ms), uma vez por turno; decisões bloqueadas apenas durante essa apresentação, fechamento disponível. Somente o jogador ativo recebe a frente privada. A entrega/revelação pública existente (1850 ms) começa pelo verso quando a origem é o monte fechado e vira no centro antes do deslocamento final. Sem nova compra ou alteração de estado; acessibilidade respeita movimento reduzido. Verificação unitária e espera de apresentação atualizadas; inspeção em navegador ainda necessária.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {motionCardSource} from '../src/ui/motion-player.js';
+import {motionCardSource,motionStartsClosed} from '../src/ui/motion-player.js';
 import {loadCatalog} from '../src/catalog-library.js';
 import {classifyFormation,start,begin,give,place,move,reveal,match,destinations} from '../src/domain/mesa-teste.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
@@ -62,4 +62,11 @@ test('animações para descarte usam sempre o verso, inclusive eventos antigos',
  for(const kind of ['burst','saturation','excess-electronic','excess-metallic'])assert.equal(motionCardSource({kind},leg),leg.backUrl);
  assert.equal(motionCardSource({kind:'return'},{...leg,to:{kind:'hidden'}}),leg.backUrl);
  for(const kind of ['give','reveal','place','move'])assert.equal(motionCardSource({kind},{...leg,to:{kind:'group'}}),leg.frontUrl);
+});
+
+test('retirada do monte começa pelo verso apenas em compra e revelação fechadas',()=>{
+ const leg={from:{kind:'hidden'},to:{kind:'recipient',owner:0},frontUrl:'frente.webp',backUrl:'verso.webp'};
+ for(const kind of ['give','reveal'])assert.equal(motionStartsClosed({kind},leg),true);
+ assert.equal(motionStartsClosed({kind:'give'},{...leg,from:{kind:'open'}}),false);
+ assert.equal(motionStartsClosed({kind:'burst'},leg),false);
 });

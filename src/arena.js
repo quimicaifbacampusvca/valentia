@@ -1,6 +1,6 @@
 import {suggestModels} from './domain/formation-matcher.js';
 import {localPreparation,fillNames} from './ui/preparation-view.js';
-import {createMotionPlayer} from './ui/motion-player.js';
+import {createMotionPlayer,animatePrivateDraw} from './ui/motion-player.js';
 import {mountVictory} from './ui/victory-view.js';
 import {loadCatalog} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
@@ -21,7 +21,7 @@ const motion=createMotionPlayer(root,{onEvent(event){reviewedSeq=event.seq;syncP
  if(!guided()||state.phase!=='hidden'||firstPromptTurn===state.turn||(online&&state.active!==mySeat))return;
  firstPromptTurn=state.turn;target=null;pileView='hidden';render();
 }});motion.reset(initial?.motionSeq??0);
-let previousAnchors=null;
+let previousAnchors=null,drawPreviewTurn=0;
 // Perspectiva visual móvel local: muda somente na passagem de dispositivo.
 // Manter a vista anterior durante a animação de revelação/encerramento.
 let localViewer=0;
@@ -48,7 +48,7 @@ function playerMarker(p,i,position){
  return '<div class="mt-marker mt-marker-'+pos+(active?' mt-active':'')+'" data-marker-owner="'+i+'" data-eligible="'+canMove(state,i)+'" data-recipient="'+(state.phase==='recipient'&&state.pending?.target===i)+'"><button class="mt-player '+(target===i?'mt-target':'')+'" data-action="inspect-player" data-owner="'+i+'" title="'+esc(p.name)+'" aria-label="Consultar cartas de '+esc(p.name)+'" '+(active?'aria-current="true"':'')+'><span class="mt-avatar" aria-hidden="true">'+(i+1)+'</span><span class="mt-player-name">'+esc(p.name)+(online&&i===mySeat?' · Você':'')+'</span><span class="mt-player-name-compact" aria-hidden="true">'+esc(/^Jogador\s+\d+$/i.test(p.name)?'J'+(i+1):p.name.trim().split(/\s+/)[0])+'</span><span class="mt-player-stats" aria-label="'+total+' cartas, '+scores(p)+' de 3 conquistas"><span class="mt-stat-total">'+total+' · </span><span class="mt-mini-wins">'+TYPES.map(t=>'<span class="mt-mini-win'+(p.wins[t]?' mt-mini-won':'')+'" title="'+LABELS[t]+(p.wins[t]?' conquistada':' não conquistada')+'" aria-hidden="true">'+LABELS[t][0]+'</span>').join('')+'</span></span></button></div>';
 }
 let localNames=[];
-function setup(){motion.reset();pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
+function setup(){motion.reset();drawPreviewTurn=0;pileView=null;review=null;firstPromptTurn=0;reviewedSeq=0;pendingPromptUid=null;clearTimeout(victoryTimer);knownWins=null;newWins.clear();state=null;selected=null;inspected=null;target=null;destination=null;geometry=false;root.innerHTML=localPreparation();fillNames(root,localNames);}
 
 function controls(){
   if(state.phase==='claim')return claimPanel();
@@ -187,7 +187,12 @@ function render(){
   const markers=places.map(({owner,position})=>playerMarker(state.players[owner],owner,position)).join('');
   root.innerHTML='<div class="mt-toolbar"><strong>Rodada '+Math.ceil(state.turn/state.players.length)+' · Jogada '+state.turn+' · '+stepNumber()+'/3</strong><span class="mt-turn-owner">'+(online&&state.active===mySeat?'Sua jogada':'Jogada de '+esc(state.players[state.active].name))+'</span><span role="status">'+esc(state.message)+'</span><small>'+(online?state.remaining:state.deck.length)+' no monte</small><span class="mt-event-status" aria-live="polite"></span></div><div class="mt-workspace '+(organizer()?'mt-workspace-open':'')+'"><div class="mt-board-area"><div class="mt-board-shell"><div class="mt-table" data-players="'+state.players.length+'"><div class="mt-plane"><div class="mt-surface" aria-hidden="true"><img class="mt-texture" src="assets/arena/mesa-valentia.webp" alt=""></div>'+seats+'<section class="mt-center"><div class="mt-piles">'+pile('hidden')+pile('open')+pile('discard')+'</div></section></div></div>'+markers+'</div><div class="mt-pile-legend" aria-label="Montes disponíveis">'+(['hidden','open','discard'].filter(k=>pileCard(k)).map(k=>pileLabels[k]).join(' · ')||'Sem cartas nos montes')+'</div><div class="mt-action">'+controls()+'</div></div>'+organizer()+'</div>'+(!organizer()?activeDock():'')+detail()+pileDialog();
   syncPresentation();
-  const pd=root.querySelector('#mt-pile-dialog');if(pd){pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault(); pileView=null;render();});}
+  const pd=root.querySelector('#mt-pile-dialog');if(pd){
+    const preview=pileView==='hidden'&&state.phase==='hidden'&&(!online||state.active===mySeat)&&(online?state.privateCard:pileCard('hidden'));
+    const origin=preview?root.querySelector('[data-pile="hidden"] img')?.getBoundingClientRect():null;
+    pd.showModal();pd.addEventListener('cancel',e=>{e.preventDefault(); pileView=null;render();});
+    if(preview&&drawPreviewTurn!==state.turn){drawPreviewTurn=state.turn;void animatePrivateDraw(pd,origin,preview.backUrl);}
+  }
   if(state.phase==='finished'&&Number.isInteger(state.winner)&&!review&&!motion.busy()&&Number(root.dataset.motionPlayed??0)>=(state.motionSeq??0)){
     const show=()=>{victoryTimer=null;if(!disposed&&state.phase==='finished'&&!root.querySelector('.ve-dialog'))mountVictory(root,state,undefined,{mode:online?'online':'mesa-local'});};
     if(newWins.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)victoryTimer=setTimeout(show,680);
@@ -203,6 +208,7 @@ const handleClick=async e=>{
   try{
     
     const a=b.dataset.action;
+    if(root.querySelector('#mt-pile-dialog[data-draw-animating]')&&['choose-recipient','give-pile','target'].includes(a))return;
     if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','claim','defer','organize-claim','slot','begin','target','inspect','inspect-player','geometry','zoom-card','zoom-selected','toggle-dock','pile'].includes(a))return;
     if(a==='open-distribution'){if(!['hidden','open'].includes(state.phase)||(online&&state.active!==mySeat))return;target=null;pileView=state.phase;inspected=null;selected=null;render();return;}
     if(a==='choose-recipient'){target=Number(b.dataset.owner);render();return;}
@@ -257,7 +263,7 @@ const handleClick=async e=>{
       const payload=a==='place'?{type:b.dataset.type}:{};
       if(submitting)return;submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;
     }
-    if(a==='start'){localViewer=0;motion.reset();reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
+    if(a==='start'){localViewer=0;motion.reset();drawPreviewTurn=0;reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
     else if(a==='begin'){begin(state);localViewer=state.active;}
     else if(a==='place')place(state,b.dataset.type);
     else if(a==='return')returnPending(state);

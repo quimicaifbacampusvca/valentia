@@ -2,6 +2,36 @@
 // locais a cada observador, sem trocar índices de dono ou executar jogadas.
 // Descartes e devoluções viajam com o verso visível, inclusive eventos antigos.
 export const motionCardSource=(event,leg)=>leg.to.kind==='discard'||event.kind==='return'?leg.backUrl:leg.frontUrl;
+// Apenas a apresentação; nenhuma carta é consumida por esta prévia.
+export const motionStartsClosed=(event,leg)=>['give','reveal'].includes(event.kind)&&leg.from.kind==='hidden';
+const waitAnimation=(el,frames,duration)=>{
+ const a=el.animate(frames,{duration,easing:'ease-in-out',fill:'forwards'});
+ return Promise.race([a.finished.catch(()=>{}),new Promise(r=>setTimeout(r,duration+120))]).finally(()=>a.cancel());
+};
+export async function animatePrivateDraw(dialog,origin,backUrl){
+ const image=dialog.querySelector('.mt-pile-enlarged img'),panel=dialog.querySelector('.mt-recipient-panel');
+ if(!image||!origin||!backUrl||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const front=image.getAttribute('src'),target=image.getBoundingClientRect();
+ if(!target.width||!target.height)return;
+ const card=document.createElement('img');
+ card.className='mt-private-draw-card';card.alt='';card.setAttribute('aria-hidden','true');card.src=backUrl;
+ Object.assign(card.style,{position:'fixed',left:'0',top:'0',width:target.width+'px',height:target.height+'px',objectFit:'contain',pointerEvents:'none',zIndex:'2',filter:'drop-shadow(0 5px 8px #38262666)'});
+ const at=(x,y,s,flip=1)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+s+') scaleX('+flip+')';
+ const x=target.left+target.width/2,y=target.top+target.height/2,scale=Math.min(1,origin.width/target.width,origin.height/target.height);
+ dialog.dataset.drawAnimating='true';dialog.dataset.drawStage='verso';image.style.visibility='hidden';if(panel)panel.inert=true;
+ dialog.append(card);
+ try{
+  await waitAnimation(card,[{transform:at(origin.left+origin.width/2,origin.top+origin.height/2,scale)},{transform:at(x,y,1.06)},{transform:at(x,y,1)}],540);
+  if(!dialog.isConnected||!dialog.open)return;
+  await waitAnimation(card,[{transform:at(x,y,1)},{transform:at(x,y,1,.02)}],130);
+  if(!dialog.isConnected||!dialog.open)return;
+  card.src=front;dialog.dataset.drawStage='frente';
+  await waitAnimation(card,[{transform:at(x,y,1,.02)},{transform:at(x,y,1)}],180);
+ }finally{
+  card.remove();image.style.visibility='';if(panel)panel.inert=false;
+  delete dialog.dataset.drawAnimating;delete dialog.dataset.drawStage;
+ }
+}
 export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onIdle=()=>{}}={}){
  let seen=0,queue=[],running=false,disposed=false,layer=null,generation=0;
  const point=endpoint=>{
@@ -34,16 +64,24 @@ export function createMotionPlayer(root,{beforeEvent=()=>true,onEvent=()=>{},onI
     const publicFlight=['give','reveal'].includes(event.kind);
     root.dataset.motionPlaying=String(event.seq);root.dataset.motionKind=event.kind;
     const duration=reduced?60:publicFlight?1850:760;
-    const flights=event.legs.map(leg=>{
+    const flights=event.legs.map(async leg=>{
      const a=anchors?.get(JSON.stringify(leg.from))??point(leg.from),b=point(leg.to);
      if(!a||!b)return Promise.resolve();
-     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.dataset.eventSeq=String(event.seq);image.dataset.eventKind=event.kind;image.dataset.owner=String(leg.to.owner??'');image.src=motionCardSource(event,leg);layer.append(image);
+     const image=document.createElement('img');image.className='mt-motion-card';image.alt='';image.dataset.eventSeq=String(event.seq);image.dataset.eventKind=event.kind;image.dataset.owner=String(leg.to.owner??'');const closed=motionStartsClosed(event,leg)&&!reduced;image.src=closed?leg.backUrl:motionCardSource(event,leg);layer.append(image);
      const pos=(p,scale)=>'translate('+p.x+'px,'+p.y+'px) translate(-50%,-50%) scale('+scale+')';
      const table=root.querySelector('.mt-center')?.getBoundingClientRect(),center=table?{x:table.left+table.width/2,y:table.top+table.height/2}:{x:(a.x+b.x)/2,y:(a.y+b.y)/2};
      const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2-16};
      const frames=publicFlight&&!reduced?[{transform:pos(a,.8),offset:0},{transform:pos(center,1.65),offset:.18},{transform:pos(center,1.65),offset:.56},{transform:pos(b,.72),offset:1}]:[{transform:pos(a,.8),opacity:.95},{transform:pos(mid,1.08),opacity:1},{transform:pos(b,.72),opacity:.9}];
-     const anim=image.animate(frames,{duration,easing:'ease-in-out',fill:'forwards'});
-     return Promise.race([anim.finished.catch(()=>{}),new Promise(r=>setTimeout(r,duration+150))]).finally(()=>image.remove());
+     try{
+      if(closed){
+       // Retirada visível do monte, virada no centro, depois entrega.
+       const edge=pos(center,1.65)+' scaleX(.02)';
+       await waitAnimation(image,[{transform:pos(a,.8),offset:0},{transform:pos(center,1.65),offset:.65},{transform:edge,offset:1}],duration*.36);
+       if(disposed||run!==generation)return;
+       image.src=motionCardSource(event,leg);
+       await waitAnimation(image,[{transform:edge,offset:0},{transform:pos(center,1.65),offset:.16},{transform:pos(center,1.65),offset:.34},{transform:pos(b,.72),offset:1}],duration*.64);
+      }else await waitAnimation(image,frames,duration);
+     }finally{image.remove();}
     });
     await Promise.all([new Promise(r=>setTimeout(r,duration)),...flights]);
     if(status)status.textContent='';if(run!==generation||disposed)break;root.dataset.motionPlayed=String(event.seq);delete root.dataset.motionPlaying;onEvent(event,state);
