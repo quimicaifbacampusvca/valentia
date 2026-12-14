@@ -1,12 +1,26 @@
 // Adaptador solo: todas as consequências de cartas vêm do motor de produção.
-import {start,begin,give,place,reveal,move,returnPending,confirmClaim,deferClaim,availableClaims,canMove,TYPES} from './mesa-teste.js';
+import {start,begin,give,place,reveal,move,returnPending,confirmClaim,deferClaim,availableClaims,canMove,TYPES,makeDeck} from './mesa-teste.js';
+import {MODELS} from './formation-matcher.js';
+import {buildAtlas,formationName,enumerateVariants} from './atlas.js';
+const goalCache=new WeakMap();
+export function trainingGoals(catalog){
+ if(goalCache.has(catalog))return goalCache.get(catalog);
+ const rows=buildAtlas(catalog),byId=new Map(rows.map(r=>[r.model.id,r]));
+ const doubled=makeDeck(catalog,2,()=>.999999,{deckSize:'double'});
+ const goals=MODELS.map(m=>{
+  const r=byId.get(m.id),example=r?.at(0)??enumerateVariants(m,doubled)[0];
+  return {id:m.id,type:m.type,label:m.label,name:formationName(m),deckSize:r?'single':example?'double':null,example};
+ });
+ goals.push({id:'metal',type:'metalica',label:'Rede metálica',name:'Qualquer conjunto de cinco metais',deckSize:'single'});
+ for(const r of rows.filter(r=>r.model.type==='metalica'&&!r.conceptual))goals.push({id:r.model.id,type:'metalica',label:r.model.label,name:r.name,composition:r.composition,example:r.at(0),deckSize:'single'});
+ goalCache.set(catalog,goals);return goals;
+}
 export const MODES=['free','random','challenge'];
-export const GOALS=[{id:'C-H2O',type:'covalente',label:'Água (H₂O)'},{id:'I-NaCl',type:'ionica',label:'Sal (NaCl)'},{id:'metal',type:'metalica',label:'Rede metálica'}];
 export function newTraining(catalog,mode='free',goal='C-H2O',random=Math.random){
- if(!MODES.includes(mode)||!GOALS.some(g=>g.id===goal))throw Error('Treino inválido.');
+ const goals=trainingGoals(catalog),target=goals.find(g=>g.id===goal);if(!MODES.includes(mode)||!target||(mode==='challenge'&&!target.deckSize))throw Error('Desafio sem encaixe disponível.');
  // O contrato do motor exige dois lugares; o segundo fica inativo e vazio.
- const state=start(catalog,2,random,{manualClaims:true});state.players[0].name='Você';state.players[1].name='Lugar inativo';begin(state,random);
- return {state,mode,goal,history:[],random};
+ const deckSize=mode==='challenge'?target.deckSize:'single';const state=start(catalog,2,random,{manualClaims:true,deckSize});state.players[0].name='Você';state.players[1].name='Lugar inativo';begin(state,random);
+ return {state,mode,goal,goals,deckSize,history:[],random};
 }
 export function selectable(t){const s=t.state;return t.mode!=='random'&&['hidden','open'].includes(s.phase)?[...s.deck,...(s.open?[s.open]:[])]:[];}
 export function chooseCard(t,uid){
@@ -16,7 +30,7 @@ export function chooseCard(t,uid){
  else{if(i<0)return;const card=s.deck[i];if(s.open)s.deck[i]=s.open;else s.deck.splice(i,1);s.open=card;}
 }
 export function trainingScore(t){return TYPES.filter(k=>t.state.players[0].wins[k]).length;}
-export function goalReached(t){const g=GOALS.find(g=>g.id===t.goal),w=t.state.players[0].wins[g.type];return !!w&&(g.id==='metal'||w.modelId===g.id);}
+export function goalReached(t){const g=t.goals.find(g=>g.id===t.goal),w=t.state.players[0].wins[g.type];if(!w)return false;if(g.composition){const counts={};for(const c of w.cards)counts[c.simbolo]=(counts[c.simbolo]??0)+1;return Object.keys(counts).length===Object.keys(g.composition).length&&Object.entries(g.composition).every(([s,n])=>counts[s]===n);}return g.id==='metal'||w.modelId===g.id;}
 export function act(t,action,arg={}){
  const s=t.state;if(s.phase==='finished')throw Error('Treinamento encerrado. Reinicie para continuar.');
  switch(action){

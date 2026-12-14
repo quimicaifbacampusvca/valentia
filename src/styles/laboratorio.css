@@ -85,3 +85,53 @@
  .lab-piles{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center}
  .lab-dock{grid-template-columns:repeat(2,minmax(0,1fr)) 48px}
 }
+
+/* Cartas completas: nenhuma linha automática pode encolher abaixo da arte. */
+.lab-cards{grid-auto-rows:max-content;align-items:start;align-content:start}
+.lab-cards button{display:flex;justify-content:center;align-items:center;min-height:0;height:auto;min-width:0;overflow:hidden}
+.lab-cards button img{display:block;flex:none;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain}
+.lab-top [data-reset]{width:44px;justify-content:center;padding:0}
+.lab-library-heading [data-library]{display:inline-flex;align-items:center;gap:4px}
+.lab-feedback:empty{display:none}
+.lab-goalbar{display:flex;align-items:center;gap:6px;margin:0 0 8px;min-width:0;font-size:.85rem}
+.lab-goalbar select{flex:0 1 430px;width:0;min-width:0;max-width:100%;padding:6px 8px}
+.lab-deck-size{font-size:.75rem;flex:none;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.lab-rules{font-size:.85rem}
+.lab-rules summary{cursor:pointer}
+@media(max-width:800px),(max-width:950px) and (max-height:500px){
+ .lab-goalbar{margin:0;flex:none}
+ .lab-goalbar select{flex:1 1 0;height:34px;padding:3px 5px;font-size:.8rem}
+ .lab-goalbar label{flex:none}
+ .lab-library{position:relative;display:flex;flex-direction:column;gap:4px}
+ .lab-library-heading{display:flex;justify-content:flex-end;flex:none;min-height:44px}
+ .lab-library-heading h2{margin-right:auto;display:block;font-size:.92rem}
+ .lab-library-heading [data-library]{padding:4px 7px}
+ .lab-library-heading [data-library]:disabled{display:none}
+ .lab-library:has(.lab-picker:not([hidden])) .lab-library-heading{position:absolute;right:6px;top:6px;min-height:0}
+ .lab-library:has(.lab-picker:not([hidden])) .lab-library-heading h2,.lab-library:has(.lab-picker:not([hidden])) .lab-library-heading [data-library] span{display:none}
+ .lab-library:has(.lab-picker:not([hidden])) .lab-library-heading [data-library]{width:44px;height:44px;justify-content:center;padding:0}
+ .lab-library:has(.lab-picker:not([hidden])) .lab-piles,.lab-library:has(.lab-picker:not([hidden])) .lab-turn{display:none}
+ .lab-picker:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,29%);grid-template-rows:44px minmax(0,1fr);gap:4px;padding-right:0}
+ .lab-picker label{font-size:0;min-width:0;align-self:center}
+ .lab-picker label:first-of-type{padding-left:0}
+ .lab-picker label:nth-of-type(2){margin-right:49px;min-width:0}
+ .lab-picker input,.lab-picker select{height:36px;width:100%;min-width:0;font-size:.78rem}
+ .lab-picker select{padding:3px}
+ .lab-picker #lab-stock{grid-column:1/-1;min-height:0}
+ .lab-cards{container-type:size;grid-auto-rows:max-content;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;align-content:start;max-height:none;min-height:0}
+ .lab-cards button{width:100%;height:auto;min-height:0;padding:2px}
+ .lab-cards button img{height:auto;width:auto;max-width:100%;max-height:min(160px,calc(100cqh - 6px));aspect-ratio:9/16}
+ .lab-library:not(:has(.lab-picker:not([hidden]))) .lab-piles{margin:auto;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+ .lab-library:not(:has(.lab-picker:not([hidden]))) .lab-piles>div{min-width:0}
+ .lab-library:not(:has(.lab-picker:not([hidden]))) .lab-piles img,.lab-library:not(:has(.lab-picker:not([hidden]))) .lab-empty{width:min(90%,108px,calc((100dvh - 240px)*9/16));max-width:100%;height:auto;aspect-ratio:9/16}
+ .lab-library:not(:has(.lab-picker:not([hidden]))) .lab-turn{margin-top:auto}
+}
+@media(max-width:950px) and (orientation:landscape) and (max-height:500px){
+ .lab-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .lab-library:not(:has(.lab-picker:not([hidden]))) .lab-piles img,.lab-library:not(:has(.lab-picker:not([hidden]))) .lab-empty{width:min(90%,65px,calc((100dvh - 270px)*9/16))}
+}
+
+@media(max-width:800px),(max-width:950px) and (max-height:500px){
+ .lab-picker:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(70px,24%) 44px}
+ .lab-picker label:nth-of-type(2){margin-right:0}
+}
