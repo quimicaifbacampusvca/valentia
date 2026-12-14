@@ -1,2 +1,5940 @@
 /* Modelos químicos autorizados para ensaio; fonte: docs/homologacao-quimica-v2.json e catálogo v1. */
-export const MODELS=[{"id":"C-Br2","type":"covalente","label":"Br₂","nodes":[{"symbol":"Br","ids":["035-01","035-02"]},{"symbol":"Br","ids":["035-01","035-02"]}],"edges":[[0,1,1]]},{"id":"C-BrCl","type":"covalente","label":"BrCl","nodes":[{"symbol":"Br","ids":["035-01","035-02"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1]]},{"id":"C-Cl2","type":"covalente","label":"Cl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1]]},{"id":"C-ClF","type":"covalente","label":"ClF","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1]]},{"id":"C-F2","type":"covalente","label":"F₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1]]},{"id":"C-H2","type":"covalente","label":"H₂","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1]]},{"id":"C-HBr","type":"covalente","label":"HBr","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Br","ids":["035-01","035-02"]}],"edges":[[0,1,1]]},{"id":"C-HCl","type":"covalente","label":"HCl","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1]]},{"id":"C-HF","type":"covalente","label":"HF","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1]]},{"id":"C-HI","type":"covalente","label":"HI","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"I","ids":["053-01","053-02","053-03"]}],"edges":[[0,1,1]]},{"id":"C-I2","type":"covalente","label":"I₂","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"]},{"symbol":"I","ids":["053-01","053-02","053-03"]}],"edges":[[0,1,1]]},{"id":"C-IBr","type":"covalente","label":"IBr","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"]},{"symbol":"Br","ids":["035-01","035-02"]}],"edges":[[0,1,1]]},{"id":"C-ICl","type":"covalente","label":"ICl","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1]]},{"id":"C-N2","type":"covalente","label":"N₂","nodes":[{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]}],"edges":[[0,1,3]]},{"id":"C-O2","type":"covalente","label":"O₂","nodes":[{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"O","ids":["008-01","008-02","008-03"]}],"edges":[[0,1,2]]},{"id":"C-BeCl2","type":"covalente","label":"BeCl₂","nodes":[{"symbol":"Be","ids":["004-01","004-02"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1]]},{"id":"C-Cl2O","type":"covalente","label":"Cl₂O","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-CO2","type":"covalente","label":"CO₂","nodes":[{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"O","ids":["008-01","008-02","008-03"]}],"edges":[[0,1,2],[1,2,2]]},{"id":"C-CS2","type":"covalente","label":"CS₂","nodes":[{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"S","ids":["016-01","016-02","016-03"]}],"edges":[[0,1,2],[1,2,2]]},{"id":"C-H2O","type":"covalente","label":"H₂O","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-H2S","type":"covalente","label":"H₂S","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-H2Se","type":"covalente","label":"H₂Se","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Se","ids":["034-01","034-02","034-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-H2Te","type":"covalente","label":"H₂Te","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Te","ids":["052-01","052-02","052-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-HCN","type":"covalente","label":"HCN","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]}],"edges":[[0,1,1],[1,2,3]]},{"id":"C-OF2","type":"covalente","label":"OF₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-SCl2","type":"covalente","label":"SCl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[1,2,1]]},{"id":"C-SO2","type":"covalente","label":"SO₂","nodes":[{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"O","ids":["008-01","008-02","008-03"]}],"edges":[[0,1,2],[1,2,2]]},{"id":"C-AsH3","type":"covalente","label":"AsH₃","nodes":[{"symbol":"As","ids":["033-01","033-02"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-BCl3","type":"covalente","label":"BCl₃","nodes":[{"symbol":"B","ids":["005-01","005-02","005-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-BF3","type":"covalente","label":"BF₃","nodes":[{"symbol":"B","ids":["005-01","005-02","005-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-C2H2","type":"covalente","label":"C₂H₂","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,3],[2,3,1]]},{"id":"C-CH2O","type":"covalente","label":"CH₂O","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"O","ids":["008-01","008-02","008-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,2]]},{"id":"C-H2O2","type":"covalente","label":"H₂O₂","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"O","ids":["008-01","008-02","008-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,1],[2,3,1]]},{"id":"C-N2H2","type":"covalente","label":"N₂H₂","nodes":[{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[1,2,2],[2,3,1]]},{"id":"C-NH3","type":"covalente","label":"NH₃","nodes":[{"symbol":"N","ids":["007-01","007-02","007-03","007-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-PBr3","type":"covalente","label":"PBr₃","nodes":[{"symbol":"P","ids":["015-01","015-02","015-03"]},{"symbol":"Br","ids":["035-01","035-02"]},{"symbol":"Br","ids":["035-01","035-02"]},{"symbol":"Br","ids":["035-01","035-02"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-PCl3","type":"covalente","label":"PCl₃","nodes":[{"symbol":"P","ids":["015-01","015-02","015-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-PF3","type":"covalente","label":"PF₃","nodes":[{"symbol":"P","ids":["015-01","015-02","015-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-PH3","type":"covalente","label":"PH₃","nodes":[{"symbol":"P","ids":["015-01","015-02","015-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"C-S2Cl2","type":"covalente","label":"S₂Cl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"S","ids":["016-01","016-02","016-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[1,2,1],[2,3,1]]},{"id":"C-CCl4","type":"covalente","label":"CCl₄","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CF4","type":"covalente","label":"CF₄","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH2Cl2","type":"covalente","label":"CH₂Cl₂","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH3Br","type":"covalente","label":"CH₃Br","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Br","ids":["035-01","035-02"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH3Cl","type":"covalente","label":"CH₃Cl","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH3F","type":"covalente","label":"CH₃F","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH3I","type":"covalente","label":"CH₃I","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"I","ids":["053-01","053-02","053-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CH4","type":"covalente","label":"CH₄","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-CHCl3","type":"covalente","label":"CHCl₃","nodes":[{"symbol":"C","ids":["006-01","006-02","006-03","006-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-GeH4","type":"covalente","label":"GeH₄","nodes":[{"symbol":"Ge","ids":["032-01","032-02"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-SiCl4","type":"covalente","label":"SiCl₄","nodes":[{"symbol":"Si","ids":["014-01","014-02","014-03"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-SiF4","type":"covalente","label":"SiF₄","nodes":[{"symbol":"Si","ids":["014-01","014-02","014-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]},{"symbol":"F","ids":["009-01","009-02","009-03"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"C-SiH4","type":"covalente","label":"SiH₄","nodes":[{"symbol":"Si","ids":["014-01","014-02","014-03"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]},{"symbol":"H","ids":["001-02","001-03","001-04"]}],"edges":[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},{"id":"I-AlN","type":"ionica","label":"AlN","nodes":[{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3}],"edges":[[0,1,3]]},{"id":"I-BaO","type":"ionica","label":"BaO","nodes":[{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-BaS","type":"ionica","label":"BaS","nodes":[{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-BaSe","type":"ionica","label":"BaSe","nodes":[{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-BaTe","type":"ionica","label":"BaTe","nodes":[{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-CaO","type":"ionica","label":"CaO","nodes":[{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-CaS","type":"ionica","label":"CaS","nodes":[{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-CaSe","type":"ionica","label":"CaSe","nodes":[{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-CaTe","type":"ionica","label":"CaTe","nodes":[{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-CsBr","type":"ionica","label":"CsBr","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-CsCl","type":"ionica","label":"CsCl","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-CsF","type":"ionica","label":"CsF","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-CsI","type":"ionica","label":"CsI","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-KBr","type":"ionica","label":"KBr","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-KCl","type":"ionica","label":"KCl","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-KF","type":"ionica","label":"KF","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-KI","type":"ionica","label":"KI","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-LiBr","type":"ionica","label":"LiBr","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-LiCl","type":"ionica","label":"LiCl","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-LiF","type":"ionica","label":"LiF","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-LiI","type":"ionica","label":"LiI","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-MgO","type":"ionica","label":"MgO","nodes":[{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-MgS","type":"ionica","label":"MgS","nodes":[{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-MgSe","type":"ionica","label":"MgSe","nodes":[{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-MgTe","type":"ionica","label":"MgTe","nodes":[{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-NaBr","type":"ionica","label":"NaBr","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-NaCl","type":"ionica","label":"NaCl","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-NaF","type":"ionica","label":"NaF","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-NaI","type":"ionica","label":"NaI","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-PbO","type":"ionica","label":"PbO","nodes":[{"symbol":"Pb","ids":["082-01","082-02"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-PbS","type":"ionica","label":"PbS","nodes":[{"symbol":"Pb","ids":["082-01","082-02"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-RbBr","type":"ionica","label":"RbBr","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-RbCl","type":"ionica","label":"RbCl","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-RbF","type":"ionica","label":"RbF","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-RbI","type":"ionica","label":"RbI","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[0,1,1]]},{"id":"I-SnO","type":"ionica","label":"SnO","nodes":[{"symbol":"Sn","ids":["050-01","050-02","050-03"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-SnS","type":"ionica","label":"SnS","nodes":[{"symbol":"Sn","ids":["050-01","050-02","050-03"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-SrO","type":"ionica","label":"SrO","nodes":[{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-SrS","type":"ionica","label":"SrS","nodes":[{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-SrSe","type":"ionica","label":"SrSe","nodes":[{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-SrTe","type":"ionica","label":"SrTe","nodes":[{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2}],"edges":[[0,1,2]]},{"id":"I-BaBr2","type":"ionica","label":"BaBr₂","nodes":[{"symbol":"Br","ids":["035-01","035-02"],"charge":-1},{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-BaCl2","type":"ionica","label":"BaCl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1},{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-BaF2","type":"ionica","label":"BaF₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-BaI2","type":"ionica","label":"BaI₂","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1},{"symbol":"Ba","ids":["056-01","056-02"],"charge":2},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-CaBr2","type":"ionica","label":"CaBr₂","nodes":[{"symbol":"Br","ids":["035-01","035-02"],"charge":-1},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-CaCl2","type":"ionica","label":"CaCl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-CaF2","type":"ionica","label":"CaF₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-CaI2","type":"ionica","label":"CaI₂","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-Cs2O","type":"ionica","label":"Cs₂O","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"Cs","ids":["055-01","055-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Cs2S","type":"ionica","label":"Cs₂S","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"Cs","ids":["055-01","055-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Cs2Se","type":"ionica","label":"Cs₂Se","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2},{"symbol":"Cs","ids":["055-01","055-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Cs2Te","type":"ionica","label":"Cs₂Te","nodes":[{"symbol":"Cs","ids":["055-01","055-02"],"charge":1},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2},{"symbol":"Cs","ids":["055-01","055-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-K2O","type":"ionica","label":"K₂O","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"K","ids":["019-01","019-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-K2S","type":"ionica","label":"K₂S","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"K","ids":["019-01","019-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-K2Se","type":"ionica","label":"K₂Se","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2},{"symbol":"K","ids":["019-01","019-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-K2Te","type":"ionica","label":"K₂Te","nodes":[{"symbol":"K","ids":["019-01","019-02"],"charge":1},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2},{"symbol":"K","ids":["019-01","019-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Li2O","type":"ionica","label":"Li₂O","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"Li","ids":["003-01"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Li2S","type":"ionica","label":"Li₂S","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"Li","ids":["003-01"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Li2Se","type":"ionica","label":"Li₂Se","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2},{"symbol":"Li","ids":["003-01"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Li2Te","type":"ionica","label":"Li₂Te","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2},{"symbol":"Li","ids":["003-01"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-MgBr2","type":"ionica","label":"MgBr₂","nodes":[{"symbol":"Br","ids":["035-01","035-02"],"charge":-1},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-MgCl2","type":"ionica","label":"MgCl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-MgF2","type":"ionica","label":"MgF₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-MgI2","type":"ionica","label":"MgI₂","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-Na2O","type":"ionica","label":"Na₂O","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"Na","ids":["011-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Na2S","type":"ionica","label":"Na₂S","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"Na","ids":["011-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Na2Se","type":"ionica","label":"Na₂Se","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2},{"symbol":"Na","ids":["011-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Na2Te","type":"ionica","label":"Na₂Te","nodes":[{"symbol":"Na","ids":["011-02"],"charge":1},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2},{"symbol":"Na","ids":["011-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Rb2O","type":"ionica","label":"Rb₂O","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"Rb","ids":["037-01","037-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Rb2S","type":"ionica","label":"Rb₂S","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"Rb","ids":["037-01","037-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Rb2Se","type":"ionica","label":"Rb₂Se","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"Se","ids":["034-01","034-02","034-03"],"charge":-2},{"symbol":"Rb","ids":["037-01","037-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-Rb2Te","type":"ionica","label":"Rb₂Te","nodes":[{"symbol":"Rb","ids":["037-01","037-02"],"charge":1},{"symbol":"Te","ids":["052-01","052-02","052-03"],"charge":-2},{"symbol":"Rb","ids":["037-01","037-02"],"charge":1}],"edges":[[0,1,1],[2,1,1]]},{"id":"I-SrBr2","type":"ionica","label":"SrBr₂","nodes":[{"symbol":"Br","ids":["035-01","035-02"],"charge":-1},{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"Br","ids":["035-01","035-02"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-SrCl2","type":"ionica","label":"SrCl₂","nodes":[{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1},{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"Cl","ids":["017-01","017-02","017-03","017-04"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-SrF2","type":"ionica","label":"SrF₂","nodes":[{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-SrI2","type":"ionica","label":"SrI₂","nodes":[{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1},{"symbol":"Sr","ids":["038-01","038-02"],"charge":2},{"symbol":"I","ids":["053-01","053-02","053-03"],"charge":-1}],"edges":[[1,0,1],[1,2,1]]},{"id":"I-AlF3","type":"ionica","label":"AlF₃","nodes":[{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1},{"symbol":"F","ids":["009-01","009-02","009-03"],"charge":-1}],"edges":[[0,1,1],[0,2,1],[0,3,1]]},{"id":"I-Li3N","type":"ionica","label":"Li₃N","nodes":[{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"Li","ids":["003-01"],"charge":1},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3}],"edges":[[0,3,1],[1,3,1],[2,3,1]]},{"id":"I-Al2O3","type":"ionica","label":"Al₂O₃","nodes":[{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2},{"symbol":"O","ids":["008-01","008-02","008-03"],"charge":-2}],"edges":[[0,2,2],[0,3,1],[1,3,1],[1,4,2]]},{"id":"I-Al2S3","type":"ionica","label":"Al₂S₃","nodes":[{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"Al","ids":["013-01","013-02","013-03"],"charge":3},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2},{"symbol":"S","ids":["016-01","016-02","016-03"],"charge":-2}],"edges":[[0,2,2],[0,3,1],[1,3,1],[1,4,2]]},{"id":"I-Ca3N2","type":"ionica","label":"Ca₃N₂","nodes":[{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"Ca","ids":["020-01","020-02","020-03"],"charge":2},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3}],"edges":[[0,3,2],[1,3,1],[1,4,1],[2,4,2]]},{"id":"I-Mg3N2","type":"ionica","label":"Mg₃N₂","nodes":[{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"Mg","ids":["012-01","012-02","012-03"],"charge":2},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3},{"symbol":"N","ids":["007-01","007-02","007-03","007-04"],"charge":-3}],"edges":[[0,3,2],[1,3,1],[1,4,1],[2,4,2]]}];
+export const MODELS=[
+  {
+    "id": "C-Br2",
+    "type": "covalente",
+    "label": "Br₂",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-BrCl",
+    "type": "covalente",
+    "label": "BrCl",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-Cl2",
+    "type": "covalente",
+    "label": "Cl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-ClF",
+    "type": "covalente",
+    "label": "ClF",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-F2",
+    "type": "covalente",
+    "label": "F₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-H2",
+    "type": "covalente",
+    "label": "H₂",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-HBr",
+    "type": "covalente",
+    "label": "HBr",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-HCl",
+    "type": "covalente",
+    "label": "HCl",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-HF",
+    "type": "covalente",
+    "label": "HF",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-HI",
+    "type": "covalente",
+    "label": "HI",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-I2",
+    "type": "covalente",
+    "label": "I₂",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-IBr",
+    "type": "covalente",
+    "label": "IBr",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-ICl",
+    "type": "covalente",
+    "label": "ICl",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-N2",
+    "type": "covalente",
+    "label": "N₂",
+    "nodes": [
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "C-O2",
+    "type": "covalente",
+    "label": "O₂",
+    "nodes": [
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "C-BeCl2",
+    "type": "covalente",
+    "label": "BeCl₂",
+    "nodes": [
+      {
+        "symbol": "Be",
+        "ids": [
+          "004-01",
+          "004-02"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-Cl2O",
+    "type": "covalente",
+    "label": "Cl₂O",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CO2",
+    "type": "covalente",
+    "label": "CO₂",
+    "nodes": [
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "C-CS2",
+    "type": "covalente",
+    "label": "CS₂",
+    "nodes": [
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "C-H2O",
+    "type": "covalente",
+    "label": "H₂O",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-H2S",
+    "type": "covalente",
+    "label": "H₂S",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-H2Se",
+    "type": "covalente",
+    "label": "H₂Se",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-H2Te",
+    "type": "covalente",
+    "label": "H₂Te",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-HCN",
+    "type": "covalente",
+    "label": "HCN",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "C-OF2",
+    "type": "covalente",
+    "label": "OF₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-SCl2",
+    "type": "covalente",
+    "label": "SCl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-SO2",
+    "type": "covalente",
+    "label": "SO₂",
+    "nodes": [
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "C-AsH3",
+    "type": "covalente",
+    "label": "AsH₃",
+    "nodes": [
+      {
+        "symbol": "As",
+        "ids": [
+          "033-01",
+          "033-02"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-BCl3",
+    "type": "covalente",
+    "label": "BCl₃",
+    "nodes": [
+      {
+        "symbol": "B",
+        "ids": [
+          "005-01",
+          "005-02",
+          "005-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-BF3",
+    "type": "covalente",
+    "label": "BF₃",
+    "nodes": [
+      {
+        "symbol": "B",
+        "ids": [
+          "005-01",
+          "005-02",
+          "005-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-C2H2",
+    "type": "covalente",
+    "label": "C₂H₂",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH2O",
+    "type": "covalente",
+    "label": "CH₂O",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "C-H2O2",
+    "type": "covalente",
+    "label": "H₂O₂",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-N2H2",
+    "type": "covalente",
+    "label": "N₂H₂",
+    "nodes": [
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-NH3",
+    "type": "covalente",
+    "label": "NH₃",
+    "nodes": [
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-PBr3",
+    "type": "covalente",
+    "label": "PBr₃",
+    "nodes": [
+      {
+        "symbol": "P",
+        "ids": [
+          "015-01",
+          "015-02",
+          "015-03"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-PCl3",
+    "type": "covalente",
+    "label": "PCl₃",
+    "nodes": [
+      {
+        "symbol": "P",
+        "ids": [
+          "015-01",
+          "015-02",
+          "015-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-PF3",
+    "type": "covalente",
+    "label": "PF₃",
+    "nodes": [
+      {
+        "symbol": "P",
+        "ids": [
+          "015-01",
+          "015-02",
+          "015-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-PH3",
+    "type": "covalente",
+    "label": "PH₃",
+    "nodes": [
+      {
+        "symbol": "P",
+        "ids": [
+          "015-01",
+          "015-02",
+          "015-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-S2Cl2",
+    "type": "covalente",
+    "label": "S₂Cl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CCl4",
+    "type": "covalente",
+    "label": "CCl₄",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CF4",
+    "type": "covalente",
+    "label": "CF₄",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH2Cl2",
+    "type": "covalente",
+    "label": "CH₂Cl₂",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH3Br",
+    "type": "covalente",
+    "label": "CH₃Br",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH3Cl",
+    "type": "covalente",
+    "label": "CH₃Cl",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH3F",
+    "type": "covalente",
+    "label": "CH₃F",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH3I",
+    "type": "covalente",
+    "label": "CH₃I",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CH4",
+    "type": "covalente",
+    "label": "CH₄",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-CHCl3",
+    "type": "covalente",
+    "label": "CHCl₃",
+    "nodes": [
+      {
+        "symbol": "C",
+        "ids": [
+          "006-01",
+          "006-02",
+          "006-03",
+          "006-04",
+          "006-05"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-GeH4",
+    "type": "covalente",
+    "label": "GeH₄",
+    "nodes": [
+      {
+        "symbol": "Ge",
+        "ids": [
+          "032-01",
+          "032-02"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-SiCl4",
+    "type": "covalente",
+    "label": "SiCl₄",
+    "nodes": [
+      {
+        "symbol": "Si",
+        "ids": [
+          "014-01",
+          "014-02",
+          "014-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-SiF4",
+    "type": "covalente",
+    "label": "SiF₄",
+    "nodes": [
+      {
+        "symbol": "Si",
+        "ids": [
+          "014-01",
+          "014-02",
+          "014-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C-SiH4",
+    "type": "covalente",
+    "label": "SiH₄",
+    "nodes": [
+      {
+        "symbol": "Si",
+        "ids": [
+          "014-01",
+          "014-02",
+          "014-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-AlN",
+    "type": "ionica",
+    "label": "AlN",
+    "nodes": [
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "I-BaO",
+    "type": "ionica",
+    "label": "BaO",
+    "nodes": [
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-BaS",
+    "type": "ionica",
+    "label": "BaS",
+    "nodes": [
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-BaSe",
+    "type": "ionica",
+    "label": "BaSe",
+    "nodes": [
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-BaTe",
+    "type": "ionica",
+    "label": "BaTe",
+    "nodes": [
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-CaO",
+    "type": "ionica",
+    "label": "CaO",
+    "nodes": [
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-CaS",
+    "type": "ionica",
+    "label": "CaS",
+    "nodes": [
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-CaSe",
+    "type": "ionica",
+    "label": "CaSe",
+    "nodes": [
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-CaTe",
+    "type": "ionica",
+    "label": "CaTe",
+    "nodes": [
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-CsBr",
+    "type": "ionica",
+    "label": "CsBr",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CsCl",
+    "type": "ionica",
+    "label": "CsCl",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CsF",
+    "type": "ionica",
+    "label": "CsF",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CsI",
+    "type": "ionica",
+    "label": "CsI",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-KBr",
+    "type": "ionica",
+    "label": "KBr",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-KCl",
+    "type": "ionica",
+    "label": "KCl",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-KF",
+    "type": "ionica",
+    "label": "KF",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-KI",
+    "type": "ionica",
+    "label": "KI",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-LiBr",
+    "type": "ionica",
+    "label": "LiBr",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-LiCl",
+    "type": "ionica",
+    "label": "LiCl",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-LiF",
+    "type": "ionica",
+    "label": "LiF",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-LiI",
+    "type": "ionica",
+    "label": "LiI",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-MgO",
+    "type": "ionica",
+    "label": "MgO",
+    "nodes": [
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-MgS",
+    "type": "ionica",
+    "label": "MgS",
+    "nodes": [
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-MgSe",
+    "type": "ionica",
+    "label": "MgSe",
+    "nodes": [
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-MgTe",
+    "type": "ionica",
+    "label": "MgTe",
+    "nodes": [
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-NaBr",
+    "type": "ionica",
+    "label": "NaBr",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-NaCl",
+    "type": "ionica",
+    "label": "NaCl",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-NaF",
+    "type": "ionica",
+    "label": "NaF",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-NaI",
+    "type": "ionica",
+    "label": "NaI",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-PbO",
+    "type": "ionica",
+    "label": "PbO",
+    "nodes": [
+      {
+        "symbol": "Pb",
+        "ids": [
+          "082-01",
+          "082-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-PbS",
+    "type": "ionica",
+    "label": "PbS",
+    "nodes": [
+      {
+        "symbol": "Pb",
+        "ids": [
+          "082-01",
+          "082-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-RbBr",
+    "type": "ionica",
+    "label": "RbBr",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-RbCl",
+    "type": "ionica",
+    "label": "RbCl",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-RbF",
+    "type": "ionica",
+    "label": "RbF",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-RbI",
+    "type": "ionica",
+    "label": "RbI",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-SnO",
+    "type": "ionica",
+    "label": "SnO",
+    "nodes": [
+      {
+        "symbol": "Sn",
+        "ids": [
+          "050-01",
+          "050-02",
+          "050-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-SnS",
+    "type": "ionica",
+    "label": "SnS",
+    "nodes": [
+      {
+        "symbol": "Sn",
+        "ids": [
+          "050-01",
+          "050-02",
+          "050-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-SrO",
+    "type": "ionica",
+    "label": "SrO",
+    "nodes": [
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-SrS",
+    "type": "ionica",
+    "label": "SrS",
+    "nodes": [
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-SrSe",
+    "type": "ionica",
+    "label": "SrSe",
+    "nodes": [
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-SrTe",
+    "type": "ionica",
+    "label": "SrTe",
+    "nodes": [
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-BaBr2",
+    "type": "ionica",
+    "label": "BaBr₂",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-BaCl2",
+    "type": "ionica",
+    "label": "BaCl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-BaF2",
+    "type": "ionica",
+    "label": "BaF₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-BaI2",
+    "type": "ionica",
+    "label": "BaI₂",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ba",
+        "ids": [
+          "056-01",
+          "056-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CaBr2",
+    "type": "ionica",
+    "label": "CaBr₂",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CaCl2",
+    "type": "ionica",
+    "label": "CaCl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CaF2",
+    "type": "ionica",
+    "label": "CaF₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-CaI2",
+    "type": "ionica",
+    "label": "CaI₂",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Cs2O",
+    "type": "ionica",
+    "label": "Cs₂O",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Cs2S",
+    "type": "ionica",
+    "label": "Cs₂S",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Cs2Se",
+    "type": "ionica",
+    "label": "Cs₂Se",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Cs2Te",
+    "type": "ionica",
+    "label": "Cs₂Te",
+    "nodes": [
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Cs",
+        "ids": [
+          "055-01",
+          "055-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-K2O",
+    "type": "ionica",
+    "label": "K₂O",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-K2S",
+    "type": "ionica",
+    "label": "K₂S",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-K2Se",
+    "type": "ionica",
+    "label": "K₂Se",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-K2Te",
+    "type": "ionica",
+    "label": "K₂Te",
+    "nodes": [
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "K",
+        "ids": [
+          "019-01",
+          "019-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Li2O",
+    "type": "ionica",
+    "label": "Li₂O",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Li2S",
+    "type": "ionica",
+    "label": "Li₂S",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Li2Se",
+    "type": "ionica",
+    "label": "Li₂Se",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Li2Te",
+    "type": "ionica",
+    "label": "Li₂Te",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-MgBr2",
+    "type": "ionica",
+    "label": "MgBr₂",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-MgCl2",
+    "type": "ionica",
+    "label": "MgCl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-MgF2",
+    "type": "ionica",
+    "label": "MgF₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-MgI2",
+    "type": "ionica",
+    "label": "MgI₂",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Na2O",
+    "type": "ionica",
+    "label": "Na₂O",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Na2S",
+    "type": "ionica",
+    "label": "Na₂S",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Na2Se",
+    "type": "ionica",
+    "label": "Na₂Se",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Na2Te",
+    "type": "ionica",
+    "label": "Na₂Te",
+    "nodes": [
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Na",
+        "ids": [
+          "011-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Rb2O",
+    "type": "ionica",
+    "label": "Rb₂O",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Rb2S",
+    "type": "ionica",
+    "label": "Rb₂S",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Rb2Se",
+    "type": "ionica",
+    "label": "Rb₂Se",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Se",
+        "ids": [
+          "034-01",
+          "034-02",
+          "034-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Rb2Te",
+    "type": "ionica",
+    "label": "Rb₂Te",
+    "nodes": [
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Te",
+        "ids": [
+          "052-01",
+          "052-02",
+          "052-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "Rb",
+        "ids": [
+          "037-01",
+          "037-02"
+        ],
+        "charge": 1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-SrBr2",
+    "type": "ionica",
+    "label": "SrBr₂",
+    "nodes": [
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-SrCl2",
+    "type": "ionica",
+    "label": "SrCl₂",
+    "nodes": [
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-SrF2",
+    "type": "ionica",
+    "label": "SrF₂",
+    "nodes": [
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-SrI2",
+    "type": "ionica",
+    "label": "SrI₂",
+    "nodes": [
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "Sr",
+        "ids": [
+          "038-01",
+          "038-02"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-AlF3",
+    "type": "ionica",
+    "label": "AlF₃",
+    "nodes": [
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ],
+        "charge": -1
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Li3N",
+    "type": "ionica",
+    "label": "Li₃N",
+    "nodes": [
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "Li",
+        "ids": [
+          "003-01"
+        ],
+        "charge": 1
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      }
+    ],
+    "edges": [
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        1
+      ],
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "I-Al2O3",
+    "type": "ionica",
+    "label": "Al₂O₃",
+    "nodes": [
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "O",
+        "ids": [
+          "008-01",
+          "008-02",
+          "008-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        1
+      ],
+      [
+        1,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-Al2S3",
+    "type": "ionica",
+    "label": "Al₂S₃",
+    "nodes": [
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "Al",
+        "ids": [
+          "013-01",
+          "013-02",
+          "013-03",
+          "013-04"
+        ],
+        "charge": 3
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      },
+      {
+        "symbol": "S",
+        "ids": [
+          "016-01",
+          "016-02",
+          "016-03"
+        ],
+        "charge": -2
+      }
+    ],
+    "edges": [
+      [
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        1
+      ],
+      [
+        1,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-Ca3N2",
+    "type": "ionica",
+    "label": "Ca₃N₂",
+    "nodes": [
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Ca",
+        "ids": [
+          "020-01",
+          "020-02",
+          "020-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      }
+    ],
+    "edges": [
+      [
+        0,
+        3,
+        2
+      ],
+      [
+        1,
+        3,
+        1
+      ],
+      [
+        1,
+        4,
+        1
+      ],
+      [
+        2,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "I-Mg3N2",
+    "type": "ionica",
+    "label": "Mg₃N₂",
+    "nodes": [
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "Mg",
+        "ids": [
+          "012-01",
+          "012-02",
+          "012-03"
+        ],
+        "charge": 2
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      },
+      {
+        "symbol": "N",
+        "ids": [
+          "007-01",
+          "007-02",
+          "007-03",
+          "007-04"
+        ],
+        "charge": -3
+      }
+    ],
+    "edges": [
+      [
+        0,
+        3,
+        2
+      ],
+      [
+        1,
+        3,
+        1
+      ],
+      [
+        1,
+        4,
+        1
+      ],
+      [
+        2,
+        4,
+        2
+      ]
+    ]
+  }
+];
