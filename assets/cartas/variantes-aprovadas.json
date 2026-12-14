@@ -1,0 +1,69 @@
+[
+  {
+    "id": "013-04",
+    "numero_atomico": 13,
+    "simbolo": "Al",
+    "nome": "Alumínio",
+    "familia": "3A",
+    "grupo": 13,
+    "eletrons_valencia": 3,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "direita"
+    ],
+    "eletrons_a_direita": 3,
+    "abordagens": [
+      "ionica",
+      "covalente",
+      "metalica"
+    ],
+    "frente": "frentes/013-Al-3-direita.webp",
+    "camada": "camadas/013-Al-3-direita.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  },
+  {
+    "id": "006-05",
+    "numero_atomico": 6,
+    "simbolo": "C",
+    "nome": "Carbono",
+    "familia": "4A",
+    "grupo": 14,
+    "eletrons_valencia": 4,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicoes_eletrons": [
+      "direita",
+      "direita",
+      "esquerda",
+      "esquerda"
+    ],
+    "eletrons_a_direita": 2,
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/006-C-2-direita-2-esquerda.webp",
+    "camada": "camadas/006-C-2-direita-2-esquerda.webp",
+    "arte_verso": "versos/enigmatico.webp"
+  }
+]
