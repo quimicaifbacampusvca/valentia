@@ -101,3 +101,46 @@ body:has(.rules-main)>.nav-header{flex:none}
  .rules-practice{text-align:right}
 }
 @media(prefers-reduced-motion:reduce){.rules-scene-inner{animation:none}}
+
+/* Categorias do objetivo e vitória: dimensões fixas, inclusive quando vazias.
+   O formato estreito reserva a segunda fileira da metálica desde o primeiro passo. */
+.rules-scene-inner[data-layout=categories] .rules-group{
+ grid-template-columns:minmax(68px,16%) minmax(0,1fr);
+ min-height:calc(var(--rule-unit) + 12px);
+}
+.rules-scene-inner[data-layout=categories] .rules-cards{
+ min-height:var(--rule-unit);
+}
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-group{
+ grid-template-columns:62px minmax(0,1fr);
+}
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-cards{
+ display:grid;grid-template-columns:repeat(3,var(--face-width));
+ grid-auto-rows:var(--rule-unit);justify-content:center;align-content:center;
+ gap:4px;min-width:0;
+}
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-group:first-child{
+ min-height:calc(2*var(--rule-unit) + 16px);
+}
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-group:first-child .rules-cards{
+ min-height:calc(2*var(--rule-unit) + 4px);
+}
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-empty{
+ grid-column:2;justify-self:center;
+}
+.rules-detail[data-module=objetivo] .rules-explanation,
+.rules-detail[data-module=encerramento]:has(.rules-scene-inner[data-layout=categories]) .rules-explanation{
+ min-height:2.8em;display:grid;place-items:center;
+}
+@media(max-width:360px) and (orientation:portrait){
+ .rules-main{padding:4px}
+ .rules-panel{padding:4px}
+ .rules-stage{padding:4px;gap:3px}
+ .rules-scene-inner[data-layout=categories]{gap:4px}
+ .rules-scene-inner[data-layout=categories] .rules-group{padding:3px}
+ .rules-scene-inner[data-layout=categories] figcaption{padding-left:0;font-size:.69rem}
+ .rules-detail[data-module=objetivo] .rules-explanation,
+ .rules-detail[data-module=encerramento]:has(.rules-scene-inner[data-layout=categories]) .rules-explanation{
+  min-height:3.75em;
+ }
+}

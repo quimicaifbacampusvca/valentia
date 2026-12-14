@@ -18,8 +18,16 @@ function fitScene(){
  if(!inner||!scene.clientWidth||!scene.clientHeight)return;
  const w=scene.clientWidth,h=scene.clientHeight,layout=inner.dataset.layout;
  let limit=Math.min(300,Math.floor(w*.95));
- // Reserve the five-card metallic row even on the empty/partial victory frames.
- if(layout==='categories')limit=Math.min(limit,Math.floor((w-Math.max(68,w*.16)-34)/(5*16/9)),Math.floor((h-38)/3));
+ // Use a fixed three-category layout across all frames of the demonstration.
+ // Narrow scenes reserve 3+2 metallic cards, 2 ionic and 3 covalent.
+ // Wider scenes reserve a single row per category.
+ if(layout==='categories'){
+  const compact=w<500&&window.innerHeight>500;
+  inner.dataset.categoryMode=compact?'stacked':'wide';
+  const cols=compact?3:5,rows=compact?4:3;
+  const labelWidth=compact?62:Math.max(68,w*.16);
+  limit=Math.min(limit,Math.floor((w-labelWidth-30-(cols-1)*4)/(cols*16/9)),Math.floor((h-45-(rows-3)*4)/rows));
+ }
  if(layout==='piles')limit=Math.min(limit,Math.floor((w-42)/3),Math.floor((h-22)*9/16));
  let lo=20,hi=Math.max(lo,limit),best=lo;
  function fits(n){

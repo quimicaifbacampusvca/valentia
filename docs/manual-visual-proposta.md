@@ -4,3 +4,6 @@ Complemento: preparação mostra os identificadores de 2–6 jogadores e turno d
 
 ## Aproveitamento da viewport e dimensões das cartas
 A região central utiliza a altura disponível. Escala por cena calculada a partir de largura e altura reais, mantendo 9:16 ou rotação horizontal nas conquistas. Monte fechado, aberta e descarte têm três colunas iguais e espaços vazios com a mesma dimensão da carta. Categorias do objetivo e vitória em três faixas fixas. Preparação usa seletor numérico acessível; título redundante removido. Testes verificam retângulos dentro da cena, ausência de sobreposição, dimensões equivalentes dos montes, tamanhos mínimos por resolução, controles dentro da viewport e 366 capturas. Nenhuma mudança no motor ou artes.
+
+## Correção de conquistas em tela estreita
+O layout de categorias reserva duas fileiras para cinco cartas metálicas em telas estreitas (3 + 2); as categorias iônica e covalente têm uma fileira cada. A largura permanece igual entre categorias e o teste exige tamanho mínimo de 32 px de altura nas conquistas empilhadas, duas fileiras na metálica, ausência de sobreposição e 61 estados por resolução. Os montes não mudam de lógica.
