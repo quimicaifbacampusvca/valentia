@@ -139,3 +139,12 @@
  .lewis-comparison{flex-direction:column;gap:12px}
  .lewis-comparison-pair,.lewis-comparison-bridge{width:100%}
 }
+
+/* Os mesmos ícones das exceções, em uma barra contextual compacta. */
+.rule-modes{width:auto;justify-content:center}
+@media(min-width:801px), (orientation:landscape){
+ .lewis-comparison-pair,.lewis-comparison-bridge{display:contents}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .lewis-comparison .lewis-figure figcaption{overflow-wrap:normal}
+}

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {electronPair,bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,waterLewis,chlorineLewis,ruleExamples} from '../src/domain/lewis-diagrams.js';
+import {electronPair,bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,waterLewis,chlorineLewis,ruleExamples,ruleGameExamples} from '../src/domain/lewis-diagrams.js';
 import {loadCatalog} from '../src/catalog-library.js';import {buildAtlas} from '../src/domain/atlas.js';
 const count=m=>m.atoms.reduce((s,a)=>s+a.dots.length,0)+m.bonds.reduce((s,b)=>s+2*b.order,0);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7);
@@ -49,4 +49,19 @@ test('Dueto e octeto: exemplos simultâneos, conservação e contagem local de e
  const a=waterLewis(2),b=waterLewis(8);assert.deepEqual(a.atoms,b.atoms);assert.deepEqual(a.bonds,b.bonds);assert.deepEqual(a.focus,[1,2]);assert.deepEqual(b.focus,[0]);
  const [o,h1,h2]=a.atoms;const u=[h1.x-o.x,h1.y-o.y],v=[h2.x-o.x,h2.y-o.y];near(Math.hypot(...u),Math.hypot(...v));near(Math.acos((u[0]*v[0]+u[1]*v[1])/(84*84))*180/Math.PI,104.5);
  for(const m of [a,chlorineLewis()])for(const p of m.atoms.flatMap(x=>x.dots))for(const x of m.atoms)assert.ok(Math.hypot(p.x-x.x,p.y-x.y)>=27);
+});
+
+test('Dueto e octeto: encaixes homologados preservam elétrons e destaque',async()=>{
+ const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))})),rows=buildAtlas(catalog);
+ for(const rule of [2,8]){
+  const models=ruleGameExamples(rule,rows);
+  assert.equal(models.length,3);assert.equal(models[0].formationId,undefined);assert.match(models[0].caption,/sem carta/);
+  assert.deepEqual(models.slice(1).map(m=>m.formationId),[rule===2?'C-H2':'C-Cl2','C-H2O']);
+  for(const m of models.slice(1)){
+   for(const b of m.bonds){const a=m.atoms[b.a],c=m.atoms[b.b];assert.ok(a.x===c.x||a.y===c.y);}
+   const total=m.formationId==='C-H2'?2:m.formationId==='C-Cl2'?14:8;assert.equal(count(m),total);
+   for(const [i,a] of m.atoms.entries()){const around=a.dots.length+m.bonds.filter(b=>b.a===i||b.b===i).reduce((n,b)=>n+2*b.order,0);assert.equal(around,a.symbol==='H'?2:8);}
+  }
+  assert.deepEqual(models[2].focus.map(i=>models[2].atoms[i].symbol),rule===2?['H','H']:['O']);
+ }
 });

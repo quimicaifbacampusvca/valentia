@@ -1,7 +1,7 @@
 import {loadCatalog} from './catalog-library.js';
 import {buildAtlas} from './domain/atlas.js';
 import {TOPICS,PROPERTIES,catalogElements,IONIC_STEPS,COVALENT,APPLICATIONS} from './domain/chemistry-learning.js';
-import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,ruleExamples} from './domain/lewis-diagrams.js';
+import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,ruleExamples,ruleGameExamples} from './domain/lewis-diagrams.js';
 const el=id=>document.getElementById(id);
 const txt=(x,y,s,size=18,cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+size+'">'+s+'</text>';
 function diagram(model,label){
@@ -46,7 +46,7 @@ function controls(options,value,callback){
 function photo(card){const img=document.createElement('img');img.src=card.frontUrl;img.alt=card.nome;return img;}
 async function init(){
  const catalog=await loadCatalog(fetch),elements=catalogElements(catalog),rows=buildAtlas(catalog);
- let topic=0,property='en',oct='2',step=0,bond='1',metal='pure',selected='Na',exception='BF3',exceptionView='chemical',application='water';
+ let topic=0,property='en',oct='2',step=0,bond='1',metal='pure',selected='Na',exception='BF3',exceptionView='chemical',ruleView='chemical',application='water';
  const visual=el('lesson-visual'),list=el('lesson-list');
  TOPICS.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.topic=i;b.onclick=()=>go(i);list.append(b);});
  function go(i){topic=i;render();el('lesson-title').focus({preventScroll:true});}
@@ -75,12 +75,17 @@ async function init(){
     const wrapper=document.createElement('div');wrapper.className='lewis-wrap';wrapper.innerHTML=diagram(model,'Estrutura de Lewis '+exception);visual.append(wrapper);
     explain('Octeto incompleto',exception==='BeCl2'?'No BeCl₂ molecular, o berílio tem quatro elétrons ao redor.':'No BF₃ e BCl₃, o boro tem seis elétrons ao redor. '+(exceptionView==='game'&&row?'O encaixe usa as direções das cartas, não os ângulos moleculares.':'Na geometria trigonal plana, as ligações formam ângulos de aproximadamente 120°.'));
    }else{
-    const examples=ruleExamples(Number(oct));
-    const comparison=document.createElement('div');comparison.className='lewis-comparison';comparison.setAttribute('role','group');comparison.setAttribute('aria-label',oct==='2'?'Exemplos de dueto':'Exemplos de octeto');
+    const modes=document.createElement('div');modes.className='chemistry-controls exception-modes rule-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Representação');
+    for(const [key,label] of [['chemical','Lewis'],['game','Encaixe didático']]){const b=document.createElement('button');b.type='button';b.dataset.ruleView=key;iconButton(b,key,label);b.setAttribute('aria-pressed',String(ruleView===key));b.onclick=()=>{ruleView=key;render();el('lesson-subcontrols').querySelector('[data-rule-view="'+key+'"]')?.focus({preventScroll:true});};modes.append(b);}
+    sub.hidden=false;sub.append(modes);
+    const examples=ruleView==='game'?ruleGameExamples(Number(oct),rows):ruleExamples(Number(oct));
+    const comparison=document.createElement('div');comparison.className='lewis-comparison';comparison.dataset.view=ruleView;comparison.setAttribute('role','group');comparison.setAttribute('aria-label',oct==='2'?'Exemplos de dueto':'Exemplos de octeto');
     const pair=document.createElement('div');pair.className='lewis-comparison-pair';pair.innerHTML=examples.slice(0,2).map(m=>diagram(m,m.caption)).join('');
     const bridge=document.createElement('div');bridge.className='lewis-comparison-bridge';bridge.innerHTML=diagram(examples[2],examples[2].caption);
     comparison.append(pair,bridge);visual.append(comparison);
-    explain(oct==='2'?'Dueto':'Octeto',oct==='2'?'He tem dois elétrons de valência. Em H₂ e H₂O, cada H completa o dueto por compartilhamento. Na água, O também completa o octeto.':'Ne tem oito elétrons de valência. Em Cl₂, cada Cl completa o octeto. Na água, O tem oito elétrons ao seu redor e cada H, dois.');
+    const description=oct==='2'?'He tem dois elétrons de valência. Em H₂ e H₂O, cada H completa o dueto por compartilhamento. Na água, O também completa o octeto.':'Ne tem oito elétrons de valência. Em Cl₂, cada Cl completa o octeto. Na água, O tem oito elétrons ao seu redor e cada H, dois.';
+    explain(oct==='2'?'Dueto':'Octeto',description+(ruleView==='game'?' Encaixe didático: direções das cartas, não geometria molecular.':''));
+    if(ruleView==='game')for(const [i,figure] of [...comparison.querySelectorAll('.lewis-figure')].entries()){if(examples[i].formationId)figure.dataset.formation=examples[i].formationId;}
    }
   }else if(topic===2){
    controls([['0','Átomos'],['1','Transferência'],['2','Íons']],String(step),k=>{step=Number(k);render();});

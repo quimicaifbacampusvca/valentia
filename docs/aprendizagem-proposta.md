@@ -23,3 +23,6 @@ Restaurar a grade de uma coluna com largura explícita, áreas nomeadas e alinha
 
 ## Exemplos simultâneos de dueto e octeto
 Dueto: He, H₂, H₂O; octeto: Ne, Cl₂, H₂O. Água com geometria angular aproximada de 104,5°, dois pares livres e destaque dos H ou O conforme a regra; mesma estrutura nos dois casos. Comparação em uma linha no desktop quando couber; duas figuras acima e água abaixo no retrato. Sem novos controles ou alterações nas exceções, no motor ou no backend. Testes de contagem total/local, geometria e escala em todos os SVGs, molduras sem sobreposição. 126 capturas previstas. Em compacto, rolagem adicional limitada para os três exemplos em vez de ocultá-los.
+
+## Paridade Lewis / encaixe no dueto e octeto
+Mesmos dois ícones e barra contextual das exceções. H₂, Cl₂ e H₂O usam formações homologadas pelo Atlas no modo didático; He e Ne permanecem exemplos químicos, explicitamente sem carta. A água conserva o destaque H/O conforme o conceito. Em telas largas, os três exemplos podem ocupar a mesma linha; retrato preservado. Testes verificam alternância, IDs, contagem de elétrons, direções e dimensões; 23 estados por resolução (138 capturas previstas). Sem mudanças nas exceções, no motor ou backend.

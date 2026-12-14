@@ -70,3 +70,19 @@ export function ruleExamples(rule){
  const other=rule===2?diatomicLewis(1):chlorineLewis();if(rule===2)other.caption='H₂ · 2 e⁻ por H';
  return [shell,other,waterLewis(rule)];
 }
+
+// Alternância didática: usa o encaixe validado do baralho, não uma geometria inventada.
+export function ruleGameExamples(rule,rows){
+ const examples=ruleExamples(rule);
+ examples[0].caption+=' · sem carta';
+ for(const [i,id] of [[1,rule===2?'C-H2':'C-Cl2'],[2,'C-H2O']]){
+  const result=rows.find(r=>r.model.id===id)?.at(0);
+  if(!result)throw new Error('Encaixe didático indisponível: '+id);
+  const model=gameLewis(result);
+  model.caption=examples[i].caption;
+  model.formationId=id;
+  if(i===2)model.focus=model.atoms.flatMap((a,j)=>a.symbol===(rule===2?'H':'O')?[j]:[]);
+  examples[i]=model;
+ }
+ return examples;
+}
