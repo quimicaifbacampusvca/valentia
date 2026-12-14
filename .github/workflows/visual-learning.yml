@@ -6,6 +6,8 @@ on:
       - 'aprendizagem.html'
       - 'src/chemistry-learning.js'
       - 'src/domain/chemistry-learning.js'
+      - 'src/domain/lewis-diagrams.js'
+      - 'tests/lewis-diagrams.test.js'
       - 'src/styles/chemistry-learning.css'
       - 'scripts/visual-learning.mjs'
       - '.github/workflows/visual-learning.yml'

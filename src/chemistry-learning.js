@@ -1,13 +1,21 @@
 import {loadCatalog} from './catalog-library.js';
 import {buildAtlas} from './domain/atlas.js';
 import {TOPICS,PROPERTIES,catalogElements,IONIC_STEPS,COVALENT} from './domain/chemistry-learning.js';
+import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis} from './domain/lewis-diagrams.js';
 const el=id=>document.getElementById(id);
-const diagram=(body,label)=>'<svg class="chemistry-diagram" viewBox="0 0 360 220" role="img" aria-label="'+label+'">'+body+'</svg>';
-const dot=(x,y,kind='electron')=>'<circle class="'+kind+'" cx="'+x+'" cy="'+y+'" r="4.5"/>';
-const txt=(x,y,s,size=18)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'">'+s+'</text>';
-const line=(x,y,X,Y,cls='chem-line')=>'<line class="'+cls+'" x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'"/>';
-const atom=(x,y,s,cls='atom')=>'<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="25"/>'+txt(x,y+6,s,20);
-const dots=(points,kind)=>points.map(p=>dot(...p,kind)).join('');
+const txt=(x,y,s,size=18,cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+size+'">'+s+'</text>';
+function diagram(model,label){
+ const dot=(p,cls='electron')=>'<circle class="'+cls+'" cx="'+p.x+'" cy="'+p.y+'" r="3.8"/>';
+ let body='<defs><marker id="lewis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#9b6441"/></marker></defs>';
+ if(model.field)body+='<rect class="chem-metal-field" x="8" y="8" width="464" height="240" rx="12"/>'+model.field.map(p=>dot(p,'electron metal-electron')).join('');
+ for(const b of model.bonds){body+=bondLines(model.atoms[b.a],model.atoms[b.b],b.order).map(l=>'<line class="lewis-bond" x1="'+l.x1+'" y1="'+l.y1+'" x2="'+l.x2+'" y2="'+l.y2+'"/>').join('');}
+ for(const a of model.atoms){
+  if(a.charge)body+='<path class="lewis-bracket" d="M'+(a.x-44)+' '+(a.y-44)+' h-8 v88 h8 M'+(a.x+44)+' '+(a.y-44)+' h8 v88 h-8"/>'+txt(a.x+61,a.y-44,a.charge,19);
+  body+=txt(a.x,a.y,a.symbol,27,'lewis-symbol')+a.dots.map(p=>dot(p,p.transferred?'electron transferred':'electron')).join('');
+ }
+ if(model.transfer){const {source:s,target:t}=model.transfer;body+='<path class="chem-transfer" data-source-x="'+s.x+'" data-source-y="'+s.y+'" data-target-x="'+t.x+'" data-target-y="'+t.y+'" d="M'+s.x+' '+s.y+' C'+(s.x+45)+' 58 '+(t.x-45)+' 58 '+t.x+' '+t.y+'" marker-end="url(#lewis-arrow)"/>';}
+ return '<svg class="chemistry-diagram" viewBox="0 0 480 290" role="img" aria-label="'+label+'">'+body+txt(240,274,model.caption,17)+'</svg>';
+}
 function explain(title,description){el('lesson-explanation').replaceChildren();const h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=description;el('lesson-explanation').append(h,p);}
 function controls(options,value,callback){
  const wrap=el('lesson-controls');wrap.replaceChildren();
@@ -16,7 +24,7 @@ function controls(options,value,callback){
 function photo(card){const img=document.createElement('img');img.src=card.frontUrl;img.alt=card.nome;return img;}
 async function init(){
  const catalog=await loadCatalog(fetch),elements=catalogElements(catalog),rows=buildAtlas(catalog);
- let topic=0,property='en',oct='2',step=0,bond='1',metal='pure',selected='Na';
+ let topic=0,property='en',oct='2',step=0,bond='1',metal='pure',selected='Na',exception='BF3',exceptionView='chemical';
  const visual=el('lesson-visual'),list=el('lesson-list'),select=el('lesson-select');
  TOPICS.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.topic=i;b.onclick=()=>go(i);list.append(b);const o=document.createElement('option');o.value=i;o.textContent=name;select.append(o);});
  function go(i){topic=i;render();el('lesson-title').focus({preventScroll:true});}
@@ -34,34 +42,28 @@ async function init(){
   }else if(topic===1){
    controls([['2','Dueto'],['8','Octeto'],['ex','Exceções']],oct,k=>{oct=k;render();});
    if(oct==='ex'){
-    const points=[[180,39],[95,165],[265,165]];
-    const svg=points.map(([x,y])=>line(180,110,x,y)+atom(x,y,'F','atom-secondary')).join('')+atom(180,110,'B')+txt(180,211,'BF₃ · 6 elétrons ao redor de B',15);
-    visual.innerHTML=diagram(svg,'Estrutura de Lewis simplificada de BF3');explain('Octeto incompleto','No BF₃ e BCl₃, o boro é representado com seis elétrons ao redor; no BeCl₂ molecular, o berílio tem quatro. O octeto não é universal.');
+    const bar=document.createElement('div');bar.className='chemistry-controls exception-controls';
+    for(const [key,label] of [['BF3','BF₃'],['BCl3','BCl₃'],['BeCl2','BeCl₂']]){const b=document.createElement('button');b.type='button';b.dataset.exception=key;b.textContent=label;b.setAttribute('aria-pressed',String(exception===key));b.onclick=()=>{exception=key;render();};bar.append(b);}
+    const row=rows.find(r=>r.model.id==='C-'+exception);
+    if(row)for(const [key,label] of [['chemical','Lewis'],['game','Encaixe didático']]){const b=document.createElement('button');b.type='button';b.dataset.exceptionView=key;b.textContent=label;b.setAttribute('aria-pressed',String(exceptionView===key));b.onclick=()=>{exceptionView=key;render();};bar.append(b);}
+    visual.append(bar);const model=exceptionView==='game'&&row?gameLewis(row.at(0)):exceptionLewis(exception);
+    const wrapper=document.createElement('div');wrapper.className='lewis-wrap';wrapper.innerHTML=diagram(model,'Estrutura de Lewis '+exception);visual.append(wrapper);
+    explain('Octeto incompleto',exception==='BeCl2'?'No BeCl₂ molecular, o berílio tem quatro elétrons ao redor.':'No BF₃ e BCl₃, o boro tem seis elétrons ao redor. '+(exceptionView==='game'&&row?'O encaixe usa as direções das cartas, não os ângulos moleculares.':'Na geometria trigonal plana, as ligações formam ângulos de aproximadamente 120°.'));
    }else{
-    const n=Number(oct),symbol=n===2?'He':'Ne';let svg=atom(180,99,symbol);
-    if(n===8)svg+='<circle class="chem-orbit" cx="180" cy="99" r="38"/>'+dots([[142,99],[218,99]]);
-    svg+='<circle class="chem-orbit" cx="180" cy="99" r="76"/>'+dots(Array.from({length:n},(_,i)=>[180+76*Math.cos(i*2*Math.PI/n),99+76*Math.sin(i*2*Math.PI/n)]))+txt(180,207,n+' elétrons na camada externa',15);
-    visual.innerHTML=diagram(svg,'Modelo esquemático de camadas eletrônicas');explain(n===2?'Dueto':'Octeto',n===2?'A primeira camada comporta dois elétrons. O hidrogênio pode completar o dueto compartilhando um par.':'Muitos elementos representativos podem ser descritos com oito elétrons ao redor em estruturas de Lewis. É um modelo, não a causa universal da ligação.');
+    visual.innerHTML=diagram(shellLewis(Number(oct)),'Símbolo de Lewis '+(oct==='2'?'He':'Ne'));
+    explain(oct==='2'?'Dueto':'Octeto',oct==='2'?'O hélio possui dois elétrons na primeira camada. O hidrogênio pode completar o dueto compartilhando um par.':'O neônio possui oito elétrons de valência. Muitos elementos representativos podem atingir um octeto; não é uma regra universal.');
    }
   }else if(topic===2){
    controls([['0','Átomos'],['1','Transferência'],['2','Íons']],String(step),k=>{step=Number(k);render();});
-   const cl=[[259,73],[271,73],[290,99],[290,111],[259,137],[271,137],[235,99]];
-   let svg=atom(85,105,step===2?'Na⁺':'Na')+atom(265,105,step===2?'Cl⁻':'Cl','atom-secondary')+dots(cl,'electron-secondary');
-   svg+=step===0?dot(115,105):step===1?'<path class="chem-transfer" d="M115 105 Q180 10 235 111"/><path class="chem-transfer" d="M224 104 L235 111 L233 98"/>'+dot(175,58):dot(235,111)+line(120,105,230,105,'chem-attraction');
-   visual.innerHTML=diagram(svg+txt(180,205,IONIC_STEPS[step][0],15),'Modelo de formação de íons de sódio e cloreto');explain(...IONIC_STEPS[step]);
+   visual.innerHTML=diagram(ionicLewis(step),'Lewis: transferência eletrônica entre sódio e cloro');explain(...IONIC_STEPS[step]);
   }else if(topic===3){
    controls([['1','Simples'],['2','Dupla'],['3','Tripla']],bond,k=>{bond=k;render();});
-   const d=COVALENT[bond],n=d.pairs;
-   let svg='<circle class="chem-cloud" cx="130" cy="100" r="65"/><circle class="chem-cloud second" cx="230" cy="100" r="65"/>'+txt(113,107,d.symbol,28)+txt(247,107,d.symbol,28);
-   for(let i=0;i<n;i++){const y=100+(i-(n-1)/2)*23;svg+=dot(173,y)+dot(187,y,'electron-secondary');}
-   for(let i=0;i<d.lone;i++)for(const x of [80,280])svg+=dots([[x-6,82+i*34],[x+6,82+i*34]]);
-   visual.innerHTML=diagram(svg+txt(180,205,d.formula+' · '+(2*n)+' elétrons compartilhados',17),'Representação de pares ligantes e não ligantes');explain(n+' '+(n===1?'par compartilhado':'pares compartilhados'),'A densidade eletrônica compartilhada entre os núcleos contribui para a estabilidade. As ligações podem ser simples, duplas ou triplas; o desenho não representa orbitais reais.');
+   const n=Number(bond);visual.innerHTML=diagram(diatomicLewis(n),'Lewis: '+COVALENT[bond].formula);
+   explain(n+' '+(n===1?'par compartilhado':'pares compartilhados'),'Cada traço representa um par de elétrons compartilhado; os pontos representam pares não ligantes. A interação entre núcleos e densidade eletrônica contribui para a estabilidade.');
   }else if(topic===4){
    controls([['pure','Metal puro'],['mixed','Liga metálica']],metal,k=>{metal=k;render();});
-   let svg='<rect class="chem-metal-field" x="12" y="10" width="336" height="175" rx="14"/>';
-   for(let i=0;i<15;i++){const x=42+i%5*69,y=38+Math.floor(i/5)*59;svg+=atom(x,y,metal==='mixed'&&i%3===0?'Pb':'Sn',metal==='mixed'&&i%3===0?'atom-secondary':'atom');}
-   for(let i=0;i<24;i++)svg+=dot(16+i%8*46,15+Math.floor(i/8)*79);
-   visual.innerHTML=diagram(svg+txt(180,210,'Elétrons deslocalizados · esquema',15),'Rede metálica de estanho ou liga estanho-chumbo');explain(metal==='pure'?'Rede de estanho':'Liga estanho-chumbo','Elétrons deslocalizados contribuem para a coesão e condutividade. A ligação não direcional ajuda a explicar maleabilidade e ductilidade. O arranjo é ilustrativo, não uma estrutura cristalina ou composição real.');
+   visual.innerHTML=diagram(metalLewis(metal==='mixed'),'Rede metálica: representação didática dos elétrons deslocalizados');
+   explain(metal==='pure'?'Rede de estanho':'Liga estanho-chumbo','Não há estrutura de Lewis molecular para a ligação metálica. Os pontos ilustram elétrons de valência deslocalizados, sem contagem estequiométrica. A deslocalização contribui para a coesão e condutividade.');
   }else{
    const row=rows.find(r=>r.model.id==='C-H2O');const result=row.at(0);
    const cards=document.createElement('div');cards.className='chemistry-example-cards';for(const c of result.cards)cards.append(photo(c));visual.append(cards);

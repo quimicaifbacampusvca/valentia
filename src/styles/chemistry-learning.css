@@ -22,3 +22,9 @@
 .chemistry-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}.chemistry-nav button{padding:0;height:44px;font-size:1.7rem}
 .chemistry-example-cards{display:flex;justify-content:center;gap:8px;width:100%}.chemistry-example-cards img{width:min(28%,150px);height:auto;object-fit:contain}
 @media(max-width:800px),(max-width:950px) and (max-height:500px){.chemistry-workspace{grid-template-columns:minmax(0,1fr)}.chemistry-list{display:none}.chemistry-mobile-select{display:grid;gap:3px;font-size:.8rem}.chemistry-mobile-select select{width:100%;min-width:0}.chemistry-detail{gap:7px}.chemistry-controls button{padding:6px;font-size:.76rem}.chemistry-diagram{height:clamp(165px,36dvh,320px)}.periodic-layout{grid-template-columns:minmax(0,1fr)}.periodic-card{grid-template-columns:60px 1fr;text-align:left;justify-items:start;align-items:center}.periodic-card img{grid-row:span 2;width:60px;max-height:105px}.chemistry-explanation p{font-size:.85rem}.chemistry-heading{margin-bottom:8px}}
+
+.lewis-wrap{width:100%;min-width:0}.chemistry-diagram .lewis-symbol{font-weight:700;font-family:Georgia,serif}
+.lewis-bond,.lewis-bracket{stroke:#593d51;stroke-width:2.6;fill:none;stroke-linecap:round}
+.chemistry-diagram .transferred{fill:#9b6441}.chemistry-diagram .metal-electron{opacity:.72}
+.chemistry-diagram .chem-transfer{stroke-width:2.2;stroke-dasharray:none}
+.exception-controls{width:100%}
