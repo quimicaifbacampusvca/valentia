@@ -52,7 +52,7 @@ async function init(){
  function render(){
   el('lesson-title').textContent=TOPICS[topic];el('lesson-page').textContent=(topic+1)+' / '+TOPICS.length;el('lesson-prev').disabled=topic===0;el('lesson-next').disabled=topic===5;
   [...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)));
-  visual.replaceChildren();visual.dataset.topic=topic;el('lesson-controls').replaceChildren();const sub=el('lesson-subcontrols');sub.replaceChildren();sub.hidden=true;
+  visual.replaceChildren();visual.dataset.topic=topic;visual.closest('.chemistry-detail').dataset.topic=topic;el('lesson-controls').replaceChildren();const sub=el('lesson-subcontrols');sub.replaceChildren();sub.hidden=true;
   if(topic===0){
    controls(Object.entries(PROPERTIES).map(([k,p])=>[k,p.label]),property,k=>{property=k;render();});
    const layout=document.createElement('div');layout.className='periodic-layout';const table=document.createElement('div');table.className='chem-periodic';
@@ -65,9 +65,12 @@ async function init(){
    if(oct==='ex'){
     const bar=document.createElement('div');bar.className='chemistry-controls exception-controls';bar.setAttribute('role','group');bar.setAttribute('aria-label','Escolher composto');const modes=document.createElement('div');modes.className='chemistry-controls exception-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Representação');
     for(const [key,label] of [['BF3','BF₃'],['BCl3','BCl₃'],['BeCl2','BeCl₂']]){const b=document.createElement('button');b.type='button';b.dataset.exception=key;b.textContent=label;b.setAttribute('aria-pressed',String(exception===key));b.onclick=()=>{exception=key;render();};bar.append(b);}
+    const picker=document.createElement('select');picker.id='exception-select';picker.className='exception-select';picker.setAttribute('aria-label','Composto da exceção ao octeto');
+    for(const [key,label] of [['BF3','BF₃'],['BCl3','BCl₃'],['BeCl2','BeCl₂']]){const option=document.createElement('option');option.value=key;option.textContent=label;picker.append(option);}
+    picker.value=exception;picker.onchange=()=>{exception=picker.value;render();el('exception-select')?.focus({preventScroll:true});};
     const row=rows.find(r=>r.model.id==='C-'+exception);
     if(row)for(const [key,label] of [['chemical','Lewis'],['game','Encaixe didático']]){const b=document.createElement('button');b.type='button';b.dataset.exceptionView=key;iconButton(b,key,label);b.setAttribute('aria-pressed',String(exceptionView===key));b.onclick=()=>{exceptionView=key;render();};modes.append(b);}
-    sub.hidden=false;sub.append(bar,modes);const model=exceptionView==='game'&&row?gameLewis(row.at(0)):exceptionLewis(exception);
+    sub.hidden=false;sub.append(bar,picker,modes);const model=exceptionView==='game'&&row?gameLewis(row.at(0)):exceptionLewis(exception);
     const wrapper=document.createElement('div');wrapper.className='lewis-wrap';wrapper.innerHTML=diagram(model,'Estrutura de Lewis '+exception);visual.append(wrapper);
     explain('Octeto incompleto',exception==='BeCl2'?'No BeCl₂ molecular, o berílio tem quatro elétrons ao redor.':'No BF₃ e BCl₃, o boro tem seis elétrons ao redor. '+(exceptionView==='game'&&row?'O encaixe usa as direções das cartas, não os ângulos moleculares.':'Na geometria trigonal plana, as ligações formam ângulos de aproximadamente 120°.'));
    }else{

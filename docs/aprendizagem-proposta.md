@@ -14,3 +14,6 @@ Uma única escala responsiva por resolução para símbolos (27 unidades), ponto
 
 ## Revisão de navegação e aplicação
 Lista lateral exclusivamente no desktop; setas e indicador exclusivamente no mobile, sem seletor redundante. Ícones com nomes acessíveis para dueto, octeto, exceções e representação. Link contextual do Atlas apenas em aplicação. Arco de transferência mais baixo, origem e destino inalterados. Água, NaCl e solda Sn–Pb com diagramas e cartas de formações disponíveis. 21 estados por resolução, 126 capturas previstas. Testes de navegação exclusiva, acessibilidade dos ícones, arco, quantidade de cartas e escala comum.
+
+## Aproveitamento vertical mobile
+Em retrato, o painel ocupa no mínimo a altura útil: navegação no topo, desenho centralizado na área flexível, explicação na base, rolagem natural quando necessária. No dueto/octeto, as exceções passam a usar uma única barra contextual inferior com seletor de composto e dois ícones de representação; desktop mantém os botões. Escala comum preservada. Testes verificam barra em uma linha, posição fora do desenho, ausência de espaço externo inferior e os 21 estados em seis resoluções.
