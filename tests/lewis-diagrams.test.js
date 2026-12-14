@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {electronPair,bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis} from '../src/domain/lewis-diagrams.js';
+import {electronPair,bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,waterLewis,chlorineLewis,ruleExamples} from '../src/domain/lewis-diagrams.js';
 import {loadCatalog} from '../src/catalog-library.js';import {buildAtlas} from '../src/domain/atlas.js';
 const count=m=>m.atoms.reduce((s,a)=>s+a.dots.length,0)+m.bonds.reduce((s,b)=>s+2*b.order,0);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7);
@@ -38,4 +38,15 @@ test('Escala comum: exemplos compactos cabem na largura de referência',()=>{
  const xs=m.atoms.flatMap(a=>[a.x-24,a.x+24,...a.dots.map(p=>p.x)]);if(m.field)xs.push(114,366);assert.ok(Math.max(...xs)-Math.min(...xs)+28<=340);
  }
  for(const m of [1,2,3].map(diatomicLewis))for(const b of m.bonds)for(const l of bondLines(m.atoms[b.a],m.atoms[b.b],b.order))assert.ok(Math.hypot(l.x2-l.x1,l.y2-l.y1)<=40.01);
+});
+
+test('Dueto e octeto: exemplos simultâneos, conservação e contagem local de elétrons',()=>{
+ const around=(m,i)=>m.atoms[i].dots.length+m.bonds.filter(b=>b.a===i||b.b===i).reduce((n,b)=>n+2*b.order,0);
+ for(const [rule,expected,totals] of [[2,[[2],[2,2],[8,2,2]],[2,2,8]],[8,[[8],[8,8],[8,2,2]],[8,14,8]]]){
+  const models=ruleExamples(rule);assert.equal(models.length,3);
+  models.forEach((m,j)=>{assert.equal(count(m),totals[j]);assert.deepEqual(m.atoms.map((_,i)=>around(m,i)),expected[j]);});
+ }
+ const a=waterLewis(2),b=waterLewis(8);assert.deepEqual(a.atoms,b.atoms);assert.deepEqual(a.bonds,b.bonds);assert.deepEqual(a.focus,[1,2]);assert.deepEqual(b.focus,[0]);
+ const [o,h1,h2]=a.atoms;const u=[h1.x-o.x,h1.y-o.y],v=[h2.x-o.x,h2.y-o.y];near(Math.hypot(...u),Math.hypot(...v));near(Math.acos((u[0]*v[0]+u[1]*v[1])/(84*84))*180/Math.PI,104.5);
+ for(const m of [a,chlorineLewis()])for(const p of m.atoms.flatMap(x=>x.dots))for(const x of m.atoms)assert.ok(Math.hypot(p.x-x.x,p.y-x.y)>=27);
 });

@@ -1,24 +1,24 @@
 import {loadCatalog} from './catalog-library.js';
 import {buildAtlas} from './domain/atlas.js';
 import {TOPICS,PROPERTIES,catalogElements,IONIC_STEPS,COVALENT,APPLICATIONS} from './domain/chemistry-learning.js';
-import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis} from './domain/lewis-diagrams.js';
+import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,ruleExamples} from './domain/lewis-diagrams.js';
 const el=id=>document.getElementById(id);
 const txt=(x,y,s,size=18,cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+size+'">'+s+'</text>';
 function diagram(model,label){
  const dot=(p,cls='electron')=>'<circle class="'+cls+'" cx="'+p.x+'" cy="'+p.y+'" r="3.8"/>';
- let body='<defs><marker id="lewis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#9b6441"/></marker></defs>';
+ let body=model.transfer?'<defs><marker id="lewis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#9b6441"/></marker></defs>':'';
  if(model.field)body+='<rect class="chem-metal-field" x="114" y="18" width="252" height="214" rx="12"/>'+model.field.map(p=>dot(p,'electron metal-electron')).join('');
  for(const b of model.bonds){body+=bondLines(model.atoms[b.a],model.atoms[b.b],b.order).map(l=>'<line class="lewis-bond" x1="'+l.x1+'" y1="'+l.y1+'" x2="'+l.x2+'" y2="'+l.y2+'"/>').join('');}
- for(const a of model.atoms){
+ for(const [i,a] of model.atoms.entries()){
   if(a.charge)body+='<path class="lewis-bracket" d="M'+(a.x-44)+' '+(a.y-44)+' h-8 v88 h8 M'+(a.x+44)+' '+(a.y-44)+' h8 v88 h-8"/>'+txt(a.x+61,a.y-44,a.charge,19);
-  body+=txt(a.x,a.y,a.symbol,27,'lewis-symbol')+a.dots.map(p=>dot(p,p.transferred?'electron transferred':'electron')).join('');
+  body+=txt(a.x,a.y,a.symbol,27,'lewis-symbol'+(model.focus?.includes(i)?' rule-focus':''))+a.dots.map(p=>dot(p,p.transferred?'electron transferred':model.focus?.includes(i)?'electron rule-focus':'electron')).join('');
  }
  if(model.transfer){const {source:s,target:t}=model.transfer;body+='<path class="chem-transfer" data-source-x="'+s.x+'" data-source-y="'+s.y+'" data-target-x="'+t.x+'" data-target-y="'+t.y+'" d="M'+s.x+' '+s.y+' C'+(s.x+25)+' 99 '+(t.x-25)+' 99 '+t.x+' '+t.y+'" marker-end="url(#lewis-arrow)"/>';}
  return '<figure class="lewis-figure"><svg class="chemistry-diagram" viewBox="0 0 480 290" role="img" aria-label="'+label+'"><g class="lewis-drawing">'+body+'</g></svg><figcaption>'+model.caption+'</figcaption></figure>';
 }
 // Enquadrar o conteúdo real, sem deformar o desenho; legenda independente da escala.
 function fitDiagram(){
- const svg=el('lesson-visual').querySelector('.chemistry-diagram');if(!svg)return;
+ for(const svg of el('lesson-visual').querySelectorAll('.chemistry-diagram')){
  const b=svg.querySelector('.lewis-drawing').getBBox();
  // Margem proporcional ao conteúdo: símbolos isolados não herdam o quadro de moléculas grandes.
  const pad=Math.min(14,Math.max(5,Math.max(b.width,b.height)*.14));
@@ -28,6 +28,7 @@ function fitDiagram(){
  figure.style.setProperty('--diagram-width',String(w));
  figure.style.setProperty('--diagram-height',String(h));
  svg.style.setProperty('--diagram-ratio',String(w/h));
+ }
 }
 function explain(title,description){el('lesson-explanation').replaceChildren();const h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=description;el('lesson-explanation').append(h,p);}
 const iconSvg=(key)=>{
@@ -74,8 +75,12 @@ async function init(){
     const wrapper=document.createElement('div');wrapper.className='lewis-wrap';wrapper.innerHTML=diagram(model,'Estrutura de Lewis '+exception);visual.append(wrapper);
     explain('Octeto incompleto',exception==='BeCl2'?'No BeCl₂ molecular, o berílio tem quatro elétrons ao redor.':'No BF₃ e BCl₃, o boro tem seis elétrons ao redor. '+(exceptionView==='game'&&row?'O encaixe usa as direções das cartas, não os ângulos moleculares.':'Na geometria trigonal plana, as ligações formam ângulos de aproximadamente 120°.'));
    }else{
-    visual.innerHTML=diagram(shellLewis(Number(oct)),'Símbolo de Lewis '+(oct==='2'?'He':'Ne'));
-    explain(oct==='2'?'Dueto':'Octeto',oct==='2'?'O hélio possui dois elétrons na primeira camada. O hidrogênio pode completar o dueto compartilhando um par.':'O neônio possui oito elétrons de valência. Muitos elementos representativos podem atingir um octeto; não é uma regra universal.');
+    const examples=ruleExamples(Number(oct));
+    const comparison=document.createElement('div');comparison.className='lewis-comparison';comparison.setAttribute('role','group');comparison.setAttribute('aria-label',oct==='2'?'Exemplos de dueto':'Exemplos de octeto');
+    const pair=document.createElement('div');pair.className='lewis-comparison-pair';pair.innerHTML=examples.slice(0,2).map(m=>diagram(m,m.caption)).join('');
+    const bridge=document.createElement('div');bridge.className='lewis-comparison-bridge';bridge.innerHTML=diagram(examples[2],examples[2].caption);
+    comparison.append(pair,bridge);visual.append(comparison);
+    explain(oct==='2'?'Dueto':'Octeto',oct==='2'?'He tem dois elétrons de valência. Em H₂ e H₂O, cada H completa o dueto por compartilhamento. Na água, O também completa o octeto.':'Ne tem oito elétrons de valência. Em Cl₂, cada Cl completa o octeto. Na água, O tem oito elétrons ao seu redor e cada H, dois.');
    }
   }else if(topic===2){
    controls([['0','Átomos'],['1','Transferência'],['2','Íons']],String(step),k=>{step=Number(k);render();});

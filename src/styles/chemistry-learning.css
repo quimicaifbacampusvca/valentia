@@ -124,3 +124,18 @@
  .chemistry-explanation p{max-width:52ch;margin:4px auto}
  .chemistry-panel #lesson-error[hidden]{display:none}
 }
+
+/* Comparação didática: mesma unidade gráfica, molduras independentes. */
+.lewis-comparison{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.lewis-comparison-pair{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.lewis-comparison-bridge{display:flex;justify-content:center;min-width:0;max-width:100%}
+.lewis-comparison .lewis-figure{flex:none;width:min(100%,max(92px,calc(var(--diagram-width,280) * var(--lewis-unit) + 24px)));padding:8px;gap:4px}
+.lewis-comparison .lewis-figure figcaption{font-size:.8rem}
+.chemistry-diagram .lewis-symbol.rule-focus,.chemistry-diagram .electron.rule-focus{fill:#246f64}
+@media(max-width:800px),(max-width:950px) and (max-height:500px){
+ .lewis-comparison{gap:12px}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .lewis-comparison{flex-direction:column;gap:12px}
+ .lewis-comparison-pair,.lewis-comparison-bridge{width:100%}
+}

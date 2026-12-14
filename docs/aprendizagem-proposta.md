@@ -20,3 +20,6 @@ Em retrato, o painel ocupa no mínimo a altura útil: navegação no topo, desen
 
 ## Correção da regressão visual #8
 Restaurar a grade de uma coluna com largura explícita, áreas nomeadas e alinhamento stretch, evitando colapso de largura intrínseca do container inline-size. O painel em retrato cresce até a altura útil; desenho na faixa flexível e barra contextual abaixo. Desktop preservado. Guardas de largura da coluna, texto, dimensões físicas de SVG/glifos, seletor e rolagem. Manter 126 capturas e testes químicos.
+
+## Exemplos simultâneos de dueto e octeto
+Dueto: He, H₂, H₂O; octeto: Ne, Cl₂, H₂O. Água com geometria angular aproximada de 104,5°, dois pares livres e destaque dos H ou O conforme a regra; mesma estrutura nos dois casos. Comparação em uma linha no desktop quando couber; duas figuras acima e água abaixo no retrato. Sem novos controles ou alterações nas exceções, no motor ou no backend. Testes de contagem total/local, geometria e escala em todos os SVGs, molduras sem sobreposição. 126 capturas previstas. Em compacto, rolagem adicional limitada para os três exemplos em vez de ocultá-los.

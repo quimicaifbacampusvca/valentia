@@ -54,3 +54,19 @@ export function gameLewis(result){
  });
  return {atoms,bonds:result.edges.map(([a,b,order])=>({a,b,order})),caption:'Encaixe validado · adaptação didática'};
 }
+
+// Exemplos simultâneos: a água liga os dois conceitos sem mudar sua geometria.
+export function waterLewis(rule){
+ const x=240,y=100,angle=52.25*Math.PI/180;
+ const dx=84*Math.sin(angle),dy=84*Math.cos(angle);
+ const o=atom('O',x,y,[[-Math.SQRT1_2,-Math.SQRT1_2],[Math.SQRT1_2,-Math.SQRT1_2]].flatMap(d=>electronPair(x,y,d)));
+ return {atoms:[o,atom('H',x-dx,y+dy),atom('H',x+dx,y+dy)],bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],focus:rule===2?[1,2]:[0],caption:rule===2?'H₂O · 2 e⁻ por H':'H₂O · 8 e⁻ no O'};
+}
+export function chlorineLewis(){
+ return {atoms:[atom('Cl',198,125,pairs(198,125,['top','bottom','left'])),atom('Cl',282,125,pairs(282,125,['top','bottom','right']))],bonds:[{a:0,b:1,order:1}],caption:'Cl₂ · 8 e⁻ por Cl'};
+}
+export function ruleExamples(rule){
+ const shell=shellLewis(rule);shell.caption=rule===2?'He · 2 e⁻':'Ne · 8 e⁻';
+ const other=rule===2?diatomicLewis(1):chlorineLewis();if(rule===2)other.caption='H₂ · 2 e⁻ por H';
+ return [shell,other,waterLewis(rule)];
+}
