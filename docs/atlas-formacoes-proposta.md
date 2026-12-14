@@ -49,3 +49,8 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Nome da liga e símbolos dos constituintes, sem fórmula molecular, com aviso de que quantidades de cartas não representam porcentagens, fase ou composição industrial. Fr, Ra e Po são representações conceituais, não instruções experimentais.
 - Ligações metálicas: bancada linear e rede com campo ilustrativo de elétrons deslocalizados. Seletor de variantes oculto (um exemplo por modelo). Nomes e quantidades descritos em src/domain/atlas.js.
 - Referências: https://patents.google.com/patent/EP2882567A1/en (Rose, Field, Cerrolow 174); https://www.indium.com/blog/a-guide-to-low-temperature-solder-alloys/ e https://www.indium.com/blog/making-bismuth-solder-less-brittle/ (soldas); https://www.sciencedirect.com/science/article/pii/S2589152922003234 (Ga-In-Sn, Galinstan); https://doi.org/10.1016/j.jre.2026.02.009 (Mg-Li e Mg-Li-Al); https://www.sciencedirect.com/topics/materials-science/aluminum-magnesium-alloys (Al-Mg).
+
+## Refinamento final: versos não distinguem formações
+- Agrupar combinações aceitas pelo motor pela distribuição eletrônica de cada frente (símbolo e contagem em cada lado), ignorando IDs, classes e versos para a deduplicação visual. A busca ainda utiliza IDs reais distintos e só registra a chave depois de encontrar um encaixe aceito, preservando a disponibilidade do baralho.
+- Ocultar a navegação secundária quando existe um único encaixe; quando houver diferenças eletrônicas reais, rotular como Encaixe. Remover classe de verso e ID dos textos de consulta do Atlas; manter o link individual da carta para a biblioteca.
+- Preservar os 30 modelos metálicos, navegação principal, vistas e motor local/online. Testar ausência de duplicatas e casos NaCl, H₂O e variantes de O.

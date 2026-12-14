@@ -11,12 +11,16 @@ export function formationName(model){
  const positive=model.nodes.find(n=>n.charge>0),negative=model.nodes.find(n=>n.charge<0);
  return positive&&negative&&anions[negative.symbol]&&cations[positive.symbol]?anions[negative.symbol]+' de '+cations[positive.symbol]:model.label;
 }
+// Versos, IDs e classes não alteram a representação eletrônica da frente.
+export function electronicKey(cards){
+ return cards.map(c=>JSON.stringify([c.simbolo,...['direita','base','esquerda','topo'].map(side=>(c.posicoes_eletrons??[c.posicao_eletron]).filter(p=>p===side).length)])).sort().join('|');
+}
 export function enumerateVariants(model,pool){
  const candidates=model.nodes.map((_,i)=>pool.filter(c=>compatibleNode(model,i,c)));
  const found=new Map(),assigned=[],used=new Set(),orders=modelSlotOrders(model);
  function visit(i){
   if(i===candidates.length){
-   const key=assigned.map(c=>c.id).sort().join('|');if(found.has(key))return;
+   const key=electronicKey(assigned);if(found.has(key))return;
    for(const order of orders){
     const result=match(model.type,order.map(n=>assigned[n]));
     if(result?.modelId===model.id){found.set(key,result);break;}

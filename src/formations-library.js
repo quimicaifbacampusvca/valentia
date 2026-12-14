@@ -2,7 +2,7 @@ import {loadCatalog} from './catalog-library.js';
 import {buildAtlas,labels,normalizeQuery} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
 const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
-function zoom(card){el('atlas-zoom-title').textContent=card.nome+' · '+card.classe;el('atlas-zoom-image').src=card.frontUrl;el('atlas-zoom-image').alt=card.nome;el('atlas-library-link').href='baralho.html?carta='+encodeURIComponent(card.id);el('atlas-zoom').showModal();}
+function zoom(card){el('atlas-zoom-title').textContent=card.nome;el('atlas-zoom-image').src=card.frontUrl;el('atlas-zoom-image').alt=card.nome;el('atlas-library-link').href='baralho.html?carta='+encodeURIComponent(card.id);el('atlas-zoom').showModal();}
 function draw(result,type,view){
  const metallic=type==='metalica',bench=view==='bench',layout=bench?result.cards.map((_,i)=>({x:i,y:0,angle:0})):metallic?result.cards.map((_,i)=>({x:i<3?i:(i-3)+.5,y:i<3?0:1,angle:0})):result.layout;
  const pitch=bench?106:180,w=92,h=164,points=layout.map(p=>({x:p.x*(metallic&&!bench?112:pitch),y:p.y*(metallic&&!bench?180:pitch),angle:p.angle}));
@@ -19,9 +19,9 @@ function draw(result,type,view){
   for(let k=0;k<order;k++){const off=(k-(order-1)/2)*5;stage.append(svg('line',{x1:a.x+dx*extent(a)-dy*off,y1:a.y+dy*extent(a)+dx*off,x2:b.x-dx*extent(b)-dy*off,y2:b.y-dy*extent(b)+dx*off,class:'atlas-bond'}));}
  }
  result.cards.forEach((c,i)=>{
-  const p=points[i],g=svg('g',{transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+')',tabindex:0,role:'button','aria-label':'Ampliar '+c.nome+' '+c.classe,'data-card-id':c.id,'data-angle':p.angle,class:'atlas-card'});
+  const p=points[i],g=svg('g',{transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+')',tabindex:0,role:'button','aria-label':'Ampliar '+c.nome,'data-card-id':c.id,'data-angle':p.angle,class:'atlas-card'});
   const im=svg('image',{href:c.frontUrl,x:-w/2,y:-h/2,width:w,height:h});g.append(im);
-  const title=svg('title');title.textContent=c.nome+' · '+c.classe;g.append(title);
+  const title=svg('title');title.textContent=c.nome;g.append(title);
   g.addEventListener('click',()=>zoom(c));g.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();zoom(c);}});stage.append(g);
  });
  el('atlas-stage').replaceChildren(stage);
@@ -37,12 +37,12 @@ async function init(){
   el('atlas-formula').textContent=row.model.label;el('atlas-kind').textContent=labels[row.model.type];el('atlas-name').textContent=row.name;
   el('formation-page').textContent=(index+1)+' / '+filtered.length;
   el('formation-prev').disabled=index===0;el('formation-next').disabled=index===filtered.length-1;
-  el('variant-page').textContent='Variante '+(variant+1).toLocaleString('pt-BR')+' / '+row.count.toLocaleString('pt-BR');
-  el('variant-prev').disabled=variant===0;el('variant-next').disabled=variant===row.count-1;el('variant-page').parentElement.hidden=row.model.type==='metalica';
+  el('variant-page').textContent='Encaixe '+(variant+1).toLocaleString('pt-BR')+' / '+row.count.toLocaleString('pt-BR');
+  el('variant-prev').disabled=variant===0;el('variant-next').disabled=variant===row.count-1;el('variant-page').parentElement.hidden=row.count<=1;
   const metal=row.model.type==='metalica';const note=el('atlas-metal-note');note.hidden=!metal;note.textContent=metal?(row.conceptual?'Modelo conceitual: '+r.cards.length+' carta(s) disponível(is); não completa a conquista de cinco cartas.':'Liga real de referência · cinco cartas distintas · proporção ilustrativa, não composição industrial.')+(view==='point'?' Mar de elétrons ilustrativo.':''):'';
   el('atlas-view-point').textContent=row.conceptual?'Rede conceitual':'Formação do ponto';
   el('atlas-explanation').textContent=row.model.type==='metalica'?(row.conceptual?'Metal puro: exemplo conceitual de deslocalização eletrônica. Não é uma conquista possível com o estoque atual.':'Liga metálica de referência com cinco cartas distintas elegíveis no motor. O arranjo não representa composição percentual, fase ou estrutura cristalina real.'):row.model.type==='ionica'?'Modelo didático de transferência eletrônica e atração entre íons de cargas opostas.':'Modelo didático de compartilhamento de pares eletrônicos, com ordens de ligação validadas pelo motor.';
-  el('atlas-cards').textContent=r.cards.map(c=>c.nome+' ('+c.id+')').join(' · ');
+  el('atlas-cards').textContent=r.cards.map(c=>c.nome).join(' · ');
   el('atlas-view-bench').setAttribute('aria-pressed',String(view==='bench'));el('atlas-view-point').setAttribute('aria-pressed',String(view==='point'));draw(r,row.model.type,view);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const active=list.children[index];if(active&&list.clientHeight&&active.offsetTop-list.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop;
  }
