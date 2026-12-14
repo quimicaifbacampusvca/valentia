@@ -18,3 +18,9 @@ export const IONIC_STEPS=[
  ['Atração eletrostática','Na⁺ e Cl⁻ se atraem. No sólido, os íons formam uma rede cristalina; não moléculas isoladas de NaCl.']
 ];
 export const COVALENT={1:{symbol:'H',formula:'H₂',pairs:1,lone:0},2:{symbol:'O',formula:'O₂',pairs:2,lone:2},3:{symbol:'N',formula:'N₂',pairs:3,lone:1}};
+
+export const APPLICATIONS=[
+ {key:'water',id:'C-H2O',formula:'H₂O',name:'Água',type:'Covalente',description:'Duas ligações simples O–H. O oxigênio conserva dois pares livres. O encaixe das cartas é uma adaptação didática, não o ângulo molecular.'},
+ {key:'salt',id:'I-NaCl',formula:'NaCl',name:'Cloreto de sódio',type:'Iônica',description:'O sódio perde um elétron e o cloro o recebe. As cartas ilustram a proporção 1:1 dos íons; o sal sólido forma uma rede cristalina.'},
+ {key:'alloy',id:'metal-sn-pb',formula:'Sn–Pb',name:'Solda estanho-chumbo',type:'Metálica',description:'Cinco cartas metálicas compatíveis formam um ponto. A rede esquemática mostra elétrons deslocalizados; a liga não possui fórmula molecular fixa nem proporção experimental definida pelas cartas.'}
+];

@@ -11,3 +11,6 @@ Correção da execução visual #4: substituir mínimos fixos de enquadramento p
 
 ## Escala gráfica uniforme
 Uma única escala responsiva por resolução para símbolos (27 unidades), pontos e traços; não cresce quando o átomo está isolado. Moldura acompanha o desenho, ligações diatômicas com centros separados por 84 unidades e traços de 40 unidades. Campo metálico ilustrativo de nove centros, mais compacto, sem relação estequiométrica. Teste mede escala efetiva via matriz SVG, tolerância de 2,5% entre todos os diagramas na mesma resolução, símbolo de no mínimo 16 px, mantendo ocupação, direção e ausência de recortes. 114 capturas previstas.
+
+## Revisão de navegação e aplicação
+Lista lateral exclusivamente no desktop; setas e indicador exclusivamente no mobile, sem seletor redundante. Ícones com nomes acessíveis para dueto, octeto, exceções e representação. Link contextual do Atlas apenas em aplicação. Arco de transferência mais baixo, origem e destino inalterados. Água, NaCl e solda Sn–Pb com diagramas e cartas de formações disponíveis. 21 estados por resolução, 126 capturas previstas. Testes de navegação exclusiva, acessibilidade dos ícones, arco, quantidade de cartas e escala comum.

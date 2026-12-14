@@ -68,3 +68,18 @@
 }
 @media(max-width:800px){.lewis-figure{--lewis-unit:min(1.5px,calc((100cqw - 32px) / 340),calc(38dvh / 250));}}
 @media(max-height:500px) and (orientation:landscape){.lewis-figure{--lewis-unit:min(1.5px,calc((100cqw - 32px) / 340),calc(46dvh / 250));}}
+
+/* A navegação segue uma única via em cada dispositivo. */
+.chemistry-nav{grid-template-columns:minmax(0,1fr)}
+.chemistry-nav>button,.chemistry-current #lesson-page{display:none}
+.chemistry-controls .lesson-icon{flex:0 0 44px;min-width:44px;width:44px;height:44px;padding:8px;display:grid;place-items:center}
+.chemistry-subcontrols{grid-template-columns:minmax(0,1fr);gap:5px;justify-items:center}
+.chemistry-subcontrols .chemistry-controls{width:auto}
+.chemistry-visual[data-topic="5"] .chemistry-example-cards{display:grid;grid-template-columns:repeat(var(--card-count),minmax(0,1fr));max-width:640px;gap:5px;padding:5px;box-sizing:border-box}
+.chemistry-visual[data-topic="5"] .chemistry-example-cards img{width:100%;min-width:0;max-width:120px;justify-self:center}
+@media(max-width:800px),(max-width:950px) and (max-height:500px){
+ .chemistry-nav{grid-template-columns:42px minmax(0,1fr) 42px}
+ .chemistry-nav>button,.chemistry-current #lesson-page{display:block}
+ .chemistry-subcontrols .chemistry-controls{width:auto}
+ .chemistry-visual[data-topic="5"] .chemistry-example-cards{max-width:100%}
+}
