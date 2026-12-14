@@ -43,20 +43,20 @@ function objective(c){
 }
 function deck(c){
  const sample=c.find(x=>x.id==='008-01');
- return [demo('frente','Frente',[frame('Anatomia da carta','Número atômico, família, símbolo, elétrons de valência e categorias permitidas.',[group('Frente', [sample],'detail')],[stat('Baralho',98),stat('Famílias',7),stat('Elementos',38)])]),
+ return [demo('frente','Frente',[frame('Anatomia da carta','Número atômico, família, símbolo, elétrons de valência e categorias permitidas.',[group('Frente', [sample],'detail')],[stat('Número atômico',sample.numero_atomico),stat('Família',sample.familia),stat('Elétrons de valência',sample.eletrons_valencia),stat('Categorias',sample.abordagens.map(k=>LABELS[k]).join(' · '))])]),
  ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.',[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Revele a frente somente após definir o destinatário.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
 }
 function preparation(c,n){
  const s=fresh(c,n);
- return demo('j'+n,n+' jogadores',[frame('Mesa inicial','De dois a seis participantes. Cada jogador começa sem cartas na bancada; há uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',97),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
+ return demo('j'+n,n+' jogadores',[frame('Mesa inicial','Baralho de 98 cartas, para dois a seis participantes. Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',97),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
 }
 function turn(c){
- const s=fresh(c);top(s,'012-01');opened(s,'001-02');begin(s,rng);
+ const s=fresh(c);opened(s,'001-02');top(s,'012-01');begin(s,rng);
  const fs=[frame('1 · Carta fechada','O jogador da vez escolhe o destinatário pelo verso, sem ver a frente.',piles(s),[stat('Vez','J1'),stat('Destino','J2')],s)];
  give(s,1,rng);fs.push(frame('2 · Revelação','A carta fechada é revelada ao destinatário escolhido.',[group('J2 recebe',[s.pending.card],'detail')],[stat('Categorias',destinations(s).map(k=>LABELS[k]).join(' · '))],s));
- place(s,'ionica');fs.push(frame('3 · Incorporar','O destinatário escolhe uma categoria permitida. Se houver apenas uma opção na fechada, a incorporação pode ser automática.',[banks(s,'ionica',1),...piles(s).slice(1,2)],[stat('Realocação',canMove(s,1)?'J2':'—')],s));
+ place(s,'ionica');fs.push(frame('3 · Incorporar','O destinatário escolhe a categoria. Na fechada com uma única categoria permitida e disponível, a incorporação é automática.',[banks(s,'ionica',1),...piles(s).slice(1,2)],[stat('Realocação',canMove(s,1)?'J2':'—')],s));
  give(s,2,rng);fs.push(frame('4 · Carta aberta','Escolha o destinatário da carta aberta. Pode ser a mesma pessoa, outro jogador ou você.',[group('J3 recebe',[s.pending.card],'detail'),banks(s,'ionica',1)],[stat('Realocação','J2 e J3')],s));
- place(s,'covalente');fs.push(frame('5 · Incorporar e validar','A aberta exige confirmação de categoria. Conquistas disponíveis são validadas pelo dono, inclusive após a fechada.',[banks(s,'ionica',1),banks(s,'covalente',2)],[],s));
+ place(s,'covalente');fs.push(frame('5 · Incorporar e validar','A aberta exige confirmação. O dono valida as formações disponíveis, inclusive após a fechada.',[banks(s,'ionica',1),banks(s,'covalente',2)],[],s));
  reveal(s,rng);fs.push(frame('6 · Próxima vez','Revele a próxima carta aberta e passe a vez. No modo local, passe também o dispositivo.',piles(s),[stat('Vez','J'+(s.active+1)),stat('Turno',s.turn)],s));
  return demo('ciclo','Ciclo completo',fs);
 }
@@ -81,7 +81,7 @@ function reallocate(c,swap=false){
  return demo(swap?'troca':'mover',swap?'Trocar':'Mover',fs);
 }
 function windowDemo(c){
- const s=fresh(c);top(s,'012-01');opened(s,'001-02');begin(s,rng);
+ const s=fresh(c);opened(s,'001-02');top(s,'012-01');begin(s,rng);
  const fs=[frame('Antes da distribuição','Nenhum jogador pode realocar nesta fase.',piles(s),[stat('Realocação','Bloqueada')],s)];
  give(s,1,rng);place(s,'ionica');fs.push(frame('Decisão da aberta','O destinatário da fechada incorporada pode realocar.',[banks(s,'ionica',1)],[stat('Pode realocar','J2')],s));
  give(s,2,rng);fs.push(frame('Aberta entregue','Os dois destinatários podem realocar até a incorporação da aberta. Na validação, somente o dono da formação pode realocar.',[banks(s,'ionica',1),group('J3 recebe',[s.pending.card])],[stat('Pode realocar','J2 e J3')],s));
@@ -107,10 +107,10 @@ function recycle(c){
  const s=fresh(c);s.discard=s.deck.splice(0);const fs=[frame('Monte esgotado','Quando o monte acaba, somente o descarte pode ser embaralhado novamente.',piles(s),counter(s),s)];
  begin(s,rng);fs.push(frame('Monte reabastecido','As cartas abertas, em construção e conquistadas não entram na reciclagem.',piles(s),counter(s),s));return demo('reciclagem','Reposição',fs);
 }
-function end(c){
- const s=fresh(c);const pool=[...s.deck,s.open];s.deck=[];s.open=null;for(let i=0;i<pool.length;i++)s.players[i%3].zones[pool[i].abordagens[0]].push(pool[i]);
- // Caso limite de disponibilidade: recorte didático, não bancada legal.
- begin(s,rng);return demo('sem-vencedor','Sem vencedor',[frame('Sem cartas disponíveis','Se não houver cartas no monte, descarte ou carta aberta e ninguém conquistou as três categorias, a partida termina sem vencedor.',piles(s),[stat('Vencedor','Nenhum')],s)]);
+function end(){
+ // Condição de término, sem inventar uma distribuição de 98 cartas
+ // em bancadas acima dos limites. A transição é testada no motor.
+ return demo('sem-vencedor','Sem vencedor',[frame('Sem cartas disponíveis','Sem monte, descarte ou carta aberta, a partida termina sem vencedor se ninguém tiver os três pontos.',[group('Monte fechado',[],'pile',true),group('Aberta',[],'pile'),group('Descarte',[],'pile',true)],[stat('Vencedor','Nenhum')])]);
 }
 export function buildRules(catalog){
  return MODULES.map(m=>({...m,demos:({

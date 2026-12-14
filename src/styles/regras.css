@@ -5,3 +5,13 @@
 }
 @media(max-width:360px){.rules-stage{min-height:185px}.rules-group{padding:3px}.rules-card{width:32px}.rules-group[data-kind=conquest] .rules-card{width:42px}.rules-group[data-kind=detail] .rules-card{width:75px}.rules-examples button{padding:3px 5px}}
 @media(max-width:950px) and (orientation:landscape) and (max-height:500px){.rules-detail,.rules-detail:has(.rules-examples:empty){grid-template-columns:120px minmax(0,1fr) 180px;grid-template-areas:"nav nav nav" "rail stage explanation" "rail stage player";align-items:start}.rules-examples{flex-direction:column}.rules-stage{min-height:195px}.rules-card{width:36px}.rules-group[data-kind=detail] .rules-card{width:70px}.rules-group[data-kind=conquest] .rules-card{width:46px}.rules-group[data-kind=discard] .rules-card{width:29px}.rules-player{flex-wrap:wrap;gap:3px}.rules-explanation{text-align:left}.rules-practice{text-align:right}}
+
+/* Identificadores dos jogadores: mesmo código visual nas cenas de preparação e turno. */
+.rules-seats{display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.5vw,16px);flex-wrap:wrap}
+.rules-seat{display:grid;justify-items:center;gap:2px;min-width:36px}
+.rules-avatar{width:34px;height:34px;border:1px solid #c7af9b;border-radius:50%;background:#f1e4d6;display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.rules-seat small{font-size:.68rem}
+.rules-seat.active-seat .rules-avatar{background:#805981;color:white}
+.rules-seat.recipient-seat .rules-avatar{outline:2px solid #6d8b64;outline-offset:2px}
+.rules-seat.recipient-seat small{font-weight:700;color:#376343}
+@media(max-width:950px) and (max-height:500px){.rules-avatar{width:27px;height:27px}.rules-seat{min-width:30px}.rules-seats{gap:6px}}
