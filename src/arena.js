@@ -1,6 +1,5 @@
 import {suggestModels} from './domain/formation-matcher.js';
 import {localPreparation,fillNames} from './ui/preparation-view.js';
-import {openConsent} from './analytics/consent-view.js';
 import {createMotionPlayer,animatePrivateDraw} from './ui/motion-player.js';
 import {mountVictory} from './ui/victory-view.js';
 import {loadOfficialStock} from './catalog-library.js';
@@ -207,7 +206,6 @@ const handleClick=async e=>{
   const b=e.target.closest('button');if(!b){const seat=e.target.closest('.mt-seat');if(seat&&!motion.busy()){inspected={owner:Number(seat.dataset.seat)};selected=null;render();}return;}
   try{
     
-    if(b.hasAttribute('data-consent-open')&&!online&&!state){openConsent({count:Number(root.querySelector('#mt-count').value),trigger:b});return;}
     const a=b.dataset.action;
     if(root.querySelector('#mt-pile-dialog[data-draw-animating]')&&['choose-recipient','give-pile','target'].includes(a))return;
     if(motion.busy()&&['open-distribution','give-pile','place','return','reveal','claim','defer','organize-claim','slot','begin','target','inspect','inspect-player','geometry','zoom-card','zoom-selected','toggle-dock','dock-prev','dock-next','pile'].includes(a))return;

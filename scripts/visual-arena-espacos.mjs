@@ -2,13 +2,13 @@ import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {start,match,classifyFormation} from '../src/domain/mesa-teste.js';
-import {arenaCatalog as catalog} from '../supabase/functions/valentia-room/arena-catalog.js';
+import {officialStock as catalog} from '../supabase/functions/valentia-room/stock-156.js';
 import {project} from '../supabase/functions/valentia-room/room-model.js';
 const out='arena-espacos-capturas';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true}),results=[];
 const sizes=[['desktop',1440,900],['mobile',390,844],['compacto',320,568],['tablet',768,1024],['horizontal',844,390],['mobile-360',360,640],['mobile-412',412,915],['notebook',1366,768],['fullhd',1920,1080]];
 const kinds=['hidden','open','discard'];
-// Estado de teste visual construído com as 98 variantes únicas; conquistas
+// Estado de teste visual construído com as 156 instâncias homologadas; conquistas
 // passam pelo motor, sem criar cópias. Não é uma simulação de partidas.
 function fixture(n,mode,viewer=0){
  const s=start(catalog,n,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=null;
@@ -32,7 +32,7 @@ function fixture(n,mode,viewer=0){
  s.open=take(()=>true);s.discard=[take(()=>true),take(()=>true)];
  s.protocol='arena-v2';s.phase='open';s.turn=3;s.active=0;
  const all=[...s.deck,s.open,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])];
- assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);
+ assert.equal(all.length,156);assert.equal(new Set(all.map(c=>c.uid)).size,156);
  return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},String(viewer)).state;
 }
 // Medir os cartões efetivamente projetados, inclusive a orientação horizontal

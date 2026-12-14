@@ -20,6 +20,3 @@ if (open && close && dialog) {
     open.focus({ preventScroll: true });
   });
 }
-
-// Consulta permanente da minuta, sem solicitar consentimento durante a partida.
-if(dialog){const menu=dialog.querySelector('nav');if(menu&&!menu.querySelector('a[href="privacidade.html"]')){const section=document.createElement('section'),h=document.createElement('h3'),link=document.createElement('a');h.textContent='Privacidade';link.href='privacidade.html';link.textContent='Dados e consentimento';section.append(h,link);menu.append(section);}}

@@ -79,7 +79,7 @@ for (const [name, width, height] of [
     await capture('02-menu');
     await page.keyboard.press('Escape');
     await page.locator('#game-menu').waitFor({ state: 'hidden' });
-    if (width <= 800) await page.locator('#preview-toggle').click();
+    if (await page.locator('#preview-toggle').isVisible()) await page.locator('#preview-toggle').click();
     await page.locator('.deck-preview-card[data-slot="0"]').click();
     assert.equal(
       await page.locator('.deck-preview-card[data-slot="0"]').getAttribute('aria-pressed'),
@@ -208,7 +208,10 @@ for (const [name, width, height] of [
     await distribute(0,'covalente');await distribute(0,'covalente');
     await page.locator('.mt-seat[data-seat="0"] .mt-stack:not(.mt-won)').click();
     await page.locator('[data-action=geometry]').click();
-    await page.locator('.mt-suggested').waitFor();
+    // H₂ é um encaixe completo em construção, ainda não confirmado.
+    await page.locator('#mt-detail[open] .mt-overhead').waitFor();
+    assert.equal(await page.locator('#mt-detail .mt-detail-card').count(),2);
+    assert.equal(await page.locator('.mt-seat[data-seat="0"] .mt-won').count(),0,'A consulta não atribui ponto');
     assert.equal(await page.locator('.mt-bond').count(),1);
     await capture('17a-mesa-montagem-parcial');
     await page.locator('[data-action=close]').click();
