@@ -1,0 +1,24 @@
+name: Prévia das variantes C e Al
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/previa-variantes.py'
+      - '.github/workflows/previa-variantes.yml'
+permissions:
+  contents: read
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python scripts/previa-variantes.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valentia-previa-variantes
+          path: previa-variantes/
