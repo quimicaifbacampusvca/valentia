@@ -24,5 +24,5 @@ test('Diagramas: elétrons livres e campo metálico não invadem símbolos',()=>
 });
 test('Encaixes didáticos usam as direções homologadas do motor e conservam elétrons',async()=>{
  const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))})),rows=buildAtlas(catalog);
- for(const [id,total] of [['C-BF3',24],['C-BCl3',24],['C-BeCl2',16]]){const row=rows.find(r=>r.model.id===id);assert.ok(row,id);const r=row.at(0),m=gameLewis(r);assert.equal(count(m),total);for(const b of m.bonds){const a=m.atoms[b.a],c=m.atoms[b.b];assert.ok(a.x===c.x||a.y===c.y);}}
+ for(const [id,total] of [['C-BF3',24],['C-BCl3',24],['C-BeCl2',16]]){const row=rows.find(r=>r.model.id===id);assert.ok(row,id);const r=row.at(0),m=gameLewis(r);assert.equal(count(m),total);for(const p of m.atoms.flatMap(a=>a.dots)){assert.ok(p.x>=4&&p.x<=476&&p.y>=4&&p.y<=260);for(const a of m.atoms)assert.ok(Math.hypot(p.x-a.x,p.y-a.y)>=27);}for(const b of m.bonds){const a=m.atoms[b.a],c=m.atoms[b.b];assert.ok(a.x===c.x||a.y===c.y);}}
 });

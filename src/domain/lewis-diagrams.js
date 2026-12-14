@@ -45,8 +45,8 @@ export function metalLewis(mixed=false){
 // Encaixe do motor: preserva as posições e rotações efetivamente homologadas.
 export function gameLewis(result){
  const xs=result.layout.map(p=>p.x),ys=result.layout.map(p=>p.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
- const pitch=Math.min(100,220/Math.max(1,Math.max(...ys)-Math.min(...ys)),360/Math.max(1,Math.max(...xs)-Math.min(...xs)));
- const atoms=result.cards.map((c,i)=>{const p=result.layout[i],x=240+(p.x-cx)*pitch,y=125+(p.y-cy)*pitch;
+ const pitch=Math.min(100,176/Math.max(1,Math.max(...ys)-Math.min(...ys)),360/Math.max(1,Math.max(...xs)-Math.min(...xs)));
+ const atoms=result.cards.map((c,i)=>{const p=result.layout[i],x=240+(p.x-cx)*pitch,y=133+(p.y-cy)*pitch;
  const sides=['right','bottom','left','top'],local=['direita','base','esquerda','topo'];
  const used=new Set(result.edges.filter(e=>e[0]===i||e[1]===i).map(e=>{const q=result.layout[e[0]===i?e[1]:e[0]];return q.x>p.x?'right':q.x<p.x?'left':q.y>p.y?'bottom':'top';}));
  const free=sides.flatMap((side,k)=>{if(used.has(side))return [];const n=c.posicoes_eletrons.filter(v=>v===local[(k-p.angle/90+4)%4]).length;return electronPair(x,y,side,n,28);});
