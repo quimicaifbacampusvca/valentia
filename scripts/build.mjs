@@ -14,6 +14,7 @@ const pages = [
   'aprendizagem.html',
   'formacoes.html',
   'mesa-teste.html',
+  'laboratorio.html',
 ];
 
 // Publicar somente arquivos do cliente. Banco, scripts, testes e Edge Functions não fazem parte do site.

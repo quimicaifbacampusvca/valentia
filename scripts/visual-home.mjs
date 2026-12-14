@@ -26,7 +26,7 @@ for(const [name,width,height] of sizes){
   await page.locator('.lobby-play').waitFor();
   assert.equal(await page.locator('.lobby-play').getAttribute('href'),'jogar.html');
   const links=page.locator('.lobby-shortcuts a');
-  const targets=['aprendizagem.html#quimica','formacoes.html','aprendizagem.html#laboratorio','regras.html'];
+  const targets=['aprendizagem.html#quimica','formacoes.html','laboratorio.html','regras.html'];
   assert.deepEqual(await links.evaluateAll(els=>els.map(e=>e.getAttribute('href'))),targets);
   const columns=await page.locator('.lobby-shortcuts').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\s+/).length);
   const horizontal=width>=600&&width<=1050&&width>height&&height<=550;
@@ -98,7 +98,8 @@ for(const [name,width,height] of sizes){
    await page.locator('.lobby-shortcuts a[href="'+target+'"]').click();
    await page.waitForURL('**/'+target);
    if(target.includes('#')){const section=page.locator('#'+target.split('#')[1]);await section.waitFor();
-    if(target.endsWith('#laboratorio')){await section.locator('summary').first().click();assert.ok(await section.locator('details').first().getAttribute('open')!==null);}
+    
+   }else if(target==='laboratorio.html'){await page.locator('#lab[data-ready=true]').waitFor();assert.equal(await page.locator('[data-mode]').count(),3);
    }else if(target==='formacoes.html'){
     await page.locator('#formation-results[data-ready=true]').waitFor({timeout:30000});
     await page.locator('#formation-search').fill('H2O');
