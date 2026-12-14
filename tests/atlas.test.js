@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {loadCatalog} from '../src/catalog-library.js';import {buildAtlas,formationName,electronicKey} from '../src/domain/atlas.js';import {match} from '../src/domain/mesa-teste.js';
+import {loadCatalog} from '../src/catalog-library.js';import {buildAtlas,formationName,electronicKey,cardAvailability} from '../src/domain/atlas.js';import {match} from '../src/domain/mesa-teste.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
 const rows=buildAtlas(catalog);
 test('Atlas: apenas variantes montáveis, sem repetição de IDs e com orientação válida',()=>{
@@ -26,4 +26,14 @@ test('Atlas: versos diferentes não duplicam os encaixes eletrônicos',()=>{
  const h=catalog.filter(c=>c.simbolo==='H');
  assert.ok(h.length>1);assert.equal(new Set(h.map(c=>electronicKey([c]))).size,1);
  const o=catalog.filter(c=>c.simbolo==='O');assert.equal(new Set(o.map(c=>electronicKey([c]))).size,2);
+});
+
+test('Cartas e elétrons: estoque real agrupado por distribuição, sem contar versos como encaixes',()=>{
+ for(const row of rows)for(let i=0;i<row.count;i++){
+  const result=row.at(i),groups=cardAvailability(result,catalog,row.model.type);
+  assert.equal(groups.reduce((n,g)=>n+g.required,0),result.cards.length);assert.equal(new Set(groups.map(g=>g.key)).size,groups.length);
+  for(const g of groups){assert.ok(g.available>=g.required);assert.equal(Object.values(g.electrons).reduce((a,b)=>a+b,0),g.card.eletrons_valencia);}
+ }
+ const water=rows.find(r=>r.model.id==='C-H2O');
+ for(let i=0;i<water.count;i++){const groups=cardAvailability(water.at(i),catalog,'covalente');const h=groups.find(g=>g.card.simbolo==='H');assert.equal(h.required,2);assert.equal(h.available,3);assert.equal(h.electrons.direita,1);const o=groups.find(g=>g.card.simbolo==='O');assert.equal(o.required,1);assert.equal(o.available,o.electrons.direita===1?1:2);}
 });

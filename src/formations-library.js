@@ -1,5 +1,5 @@
 import {loadCatalog} from './catalog-library.js';
-import {buildAtlas,labels,normalizeQuery} from './domain/atlas.js';
+import {buildAtlas,labels,normalizeQuery,cardAvailability} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
 const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
 function zoom(card){el('atlas-zoom-title').textContent=card.nome;el('atlas-zoom-image').src=card.frontUrl;el('atlas-zoom-image').alt=card.nome;el('atlas-library-link').href='baralho.html?carta='+encodeURIComponent(card.id);el('atlas-zoom').showModal();}
@@ -26,6 +26,21 @@ function draw(result,type,view){
  });
  el('atlas-stage').replaceChildren(stage);
 }
+function drawAvailability(result,row,catalog){
+ const grid=document.createElement('div');grid.className='atlas-stock-grid';
+ grid.setAttribute('aria-label','Cartas e elétrons do encaixe selecionado');
+ const header=document.createElement('p');header.className='atlas-stock-caption';header.textContent='Distribuições do encaixe selecionado · estoque do baralho completo, não da mão atual.';
+ for(const group of cardAvailability(result,catalog,row.model.type)){
+  const tile=document.createElement('article');tile.className='atlas-stock-tile';tile.dataset.symbol=group.card.simbolo;tile.dataset.required=group.required;tile.dataset.available=group.available;
+  const button=document.createElement('button');button.type='button';button.className='atlas-stock-card';button.setAttribute('aria-label','Ampliar '+group.card.nome);
+  const image=document.createElement('img');image.src=group.card.frontUrl;image.alt=group.card.nome;button.append(image);button.onclick=()=>zoom(group.card);
+  const name=document.createElement('strong');name.textContent=group.card.nome;
+  const count=document.createElement('span');count.className='atlas-stock-count';count.textContent=group.required+(row.conceptual?' exibida(s)':' necessária(s)')+' / '+group.available+' no baralho';
+  const electronic=document.createElement('small');electronic.className='atlas-stock-electrons';electronic.textContent=Object.entries(group.electrons).filter(([,n])=>n).map(([side,n])=>n+' e⁻ '+side).join(' · ');
+  tile.append(button,name,count,electronic);grid.append(tile);
+ }
+ el('atlas-stage').replaceChildren(header,grid);
+}
 async function init(){
  const catalog=await loadCatalog(fetch),rows=buildAtlas(catalog);
  let filtered=[],index=0,variant=0,view='bench';
@@ -43,7 +58,7 @@ async function init(){
   el('atlas-view-point').textContent=row.conceptual?'Rede conceitual':'Formação do ponto';
   el('atlas-explanation').textContent=row.model.type==='metalica'?(row.conceptual?'Metal puro: exemplo conceitual de deslocalização eletrônica. Não é uma conquista possível com o estoque atual.':'Liga metálica de referência com cinco cartas distintas elegíveis no motor. O arranjo não representa composição percentual, fase ou estrutura cristalina real.'):row.model.type==='ionica'?'Modelo didático de transferência eletrônica e atração entre íons de cargas opostas.':'Modelo didático de compartilhamento de pares eletrônicos, com ordens de ligação validadas pelo motor.';
   el('atlas-cards').textContent=r.cards.map(c=>c.nome).join(' · ');
-  el('atlas-view-bench').setAttribute('aria-pressed',String(view==='bench'));el('atlas-view-point').setAttribute('aria-pressed',String(view==='point'));draw(r,row.model.type,view);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  el('atlas-view-bench').setAttribute('aria-pressed',String(view==='bench'));el('atlas-view-point').setAttribute('aria-pressed',String(view==='point'));el('atlas-view-stock').setAttribute('aria-pressed',String(view==='stock'));el('atlas-stage').dataset.view=view;if(view==='stock')drawAvailability(r,row,catalog);else draw(r,row.model.type,view);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const active=list.children[index];if(active&&list.clientHeight&&active.offsetTop-list.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop;
  }
  function filter(){
@@ -62,6 +77,7 @@ async function init(){
  el('variant-next').onclick=()=>{if(variant+1<filtered[index].count){variant++;detail();}};
  el('atlas-view-bench').onclick=()=>{view='bench';detail();};
  el('atlas-view-point').onclick=()=>{view='point';detail();};
+ el('atlas-view-stock').onclick=()=>{view='stock';detail();};
  el('atlas-zoom-close').onclick=()=>el('atlas-zoom').close();
  filter();list.dataset.ready='true';
 }

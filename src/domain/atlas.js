@@ -15,6 +15,21 @@ export function formationName(model){
 export function electronicKey(cards){
  return cards.map(c=>JSON.stringify([c.simbolo,...['direita','base','esquerda','topo'].map(side=>(c.posicoes_eletrons??[c.posicao_eletron]).filter(p=>p===side).length)])).sort().join('|');
 }
+// Uma linha por frente eletrônica utilizada no encaixe selecionado.
+export function cardAvailability(result,catalog,type){
+ const pool=makeDeck(catalog,2,()=>.999999,{deckSize:'single'}).filter(c=>c.abordagens.includes(type));
+ const groups=new Map();
+ for(const c of result.cards){
+  const key=electronicKey([c]);
+  if(!groups.has(key)){
+   const sides=['direita','base','esquerda','topo'];
+   const positions=c.posicoes_eletrons??[c.posicao_eletron];
+   groups.set(key,{key,card:c,required:0,available:pool.filter(p=>electronicKey([p])===key).length,electrons:Object.fromEntries(sides.map(s=>[s,positions.filter(p=>p===s).length]))});
+  }
+  groups.get(key).required++;
+ }
+ return [...groups.values()];
+}
 export function enumerateVariants(model,pool){
  const candidates=model.nodes.map((_,i)=>pool.filter(c=>compatibleNode(model,i,c)));
  const found=new Map(),assigned=[],used=new Set(),orders=modelSlotOrders(model);

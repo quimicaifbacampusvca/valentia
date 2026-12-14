@@ -54,3 +54,9 @@ Nenhuma mudança de código do jogo neste primeiro commit.
 - Agrupar combinações aceitas pelo motor pela distribuição eletrônica de cada frente (símbolo e contagem em cada lado), ignorando IDs, classes e versos para a deduplicação visual. A busca ainda utiliza IDs reais distintos e só registra a chave depois de encontrar um encaixe aceito, preservando a disponibilidade do baralho.
 - Ocultar a navegação secundária quando existe um único encaixe; quando houver diferenças eletrônicas reais, rotular como Encaixe. Remover classe de verso e ID dos textos de consulta do Atlas; manter o link individual da carta para a biblioteca.
 - Preservar os 30 modelos metálicos, navegação principal, vistas e motor local/online. Testar ausência de duplicatas e casos NaCl, H₂O e variantes de O.
+
+## Terceira vista — Cartas e elétrons
+- Seletor comum Bancada / Formação do ponto / Cartas e elétrons, mantendo fórmula, encaixe e filtros selecionados.
+- A terceira vista agrupa as frentes eletrônicas usadas no encaixe validado, exibe arte oficial ampliável, número de cartas necessárias, número total no baralho único elegível para o tipo de ligação e elétrons por face. O estoque é estático do baralho completo, não a mão de uma partida; não conta versos como diferenças químicas. Em redes conceituais, indicar cartas exibidas, não necessárias para pontuar.
+- Encaixes eletrônicos alternativos continuam acessíveis pelo seletor existente somente quando diferem de fato. Sem mudanças de motor, arte, backend ou regras.
+- Testar H₂O (2 H necessários, 3 cartas H disponíveis), contagem por distribuição de O, demais formações e as três vistas nas seis resoluções.
