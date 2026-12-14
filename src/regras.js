@@ -25,15 +25,24 @@ function fitScene(){
   const compact=w<500&&window.innerHeight>500;
   inner.dataset.categoryMode=compact?'stacked':'wide';
   const cols=compact?3:5,rows=compact?4:3;
-  const labelWidth=compact?62:Math.max(68,w*.16);
+  const labelWidth=compact?76:Math.max(76,Math.ceil(w*.16));
+  inner.style.setProperty('--category-label',labelWidth+'px');
   limit=Math.min(limit,Math.floor((w-labelWidth-30-(cols-1)*4)/(cols*16/9)),Math.floor((h-45-(rows-3)*4)/rows));
+ }
+ if(layout==='bench'){
+  // Five empty portrait construction slots and one horizontal victory slot.
+  // The unit is the height of a portrait slot in this schematic.
+  const labelWidth=w<500?76:Math.max(76,Math.ceil(w*.16));
+  inner.style.setProperty('--category-label',labelWidth+'px');
+  limit=Math.min(limit,Math.floor((w-labelWidth-32)/(5*9/16+16/9*.65)),Math.floor((h-30)/3));
  }
  if(layout==='piles')limit=Math.min(limit,Math.floor((w-42)/3),Math.floor((h-22)*9/16));
  let lo=20,hi=Math.max(lo,limit),best=lo;
  function fits(n){
   inner.style.setProperty('--rule-unit',n+'px');
   const r=scene.getBoundingClientRect(),b=inner.getBoundingClientRect();
-  return b.height<=h+1&&inner.scrollWidth<=w+1&&[...inner.querySelectorAll('.rules-group,.rules-card,.rules-empty')].every(el=>{const q=el.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top-1&&q.bottom<=r.bottom+1;});
+  const contains=(outer,q)=>q.left>=outer.left-1&&q.right<=outer.right+1&&q.top>=outer.top-1&&q.bottom<=outer.bottom+1;
+  return b.height<=h+1&&inner.scrollWidth<=w+1&&[...inner.querySelectorAll('.rules-group,.rules-card,.rules-empty')].every(el=>{const q=el.getBoundingClientRect(),group=el.closest('.rules-group');return contains(r,q)&&(el===group||contains(group.getBoundingClientRect(),q));});
  }
  while(lo<=hi){const n=(lo+hi)>>1;if(fits(n)){best=n;lo=n+1;}else hi=n-1;}
  inner.style.setProperty('--rule-unit',best+'px');
@@ -51,11 +60,11 @@ function observeScene(){
 
 function render(){
  const m=modules[topic],d=m.demos[example],f=d.frames[step];
- const layout=f.groups.every(g=>g.kind==='pile')?'piles':f.groups.length===3&&f.groups.every(g=>g.kind==='conquest')?'categories':'mixed';
+ const layout=m.id==='preparacao'&&step===1?'bench':f.groups.every(g=>g.kind==='pile')?'piles':f.groups.length===3&&f.groups.every(g=>g.kind==='conquest')?'categories':'mixed';
  root.innerHTML='<div class="rules-work"><nav class="rules-list" aria-label="Conteúdos">'+modules.map((x,i)=>'<button data-topic="'+i+'" aria-pressed="'+(i===topic)+'">'+icon(x.icon)+'<span>'+esc(x.name)+'</span></button>').join('')+'</nav><article class="rules-detail" data-module="'+m.id+'">'+
  '<nav class="rules-nav" aria-label="Módulos">'+btn('Módulo anterior','prev','data-module-prev',topic===0)+'<div><h2>'+esc(m.name)+'</h2><small>'+(topic+1)+'/8</small></div>'+btn('Próximo módulo','next','data-module-next',topic===modules.length-1)+'</nav>'+
  '<div class="rules-examples" role="group" aria-label="Demonstrações">'+(m.demos.length>1?m.demos.map((x,i)=>'<button type="button" data-example="'+i+'" aria-label="'+esc(x.label)+'" title="'+esc(x.label)+'" aria-pressed="'+(i===example)+'">'+esc(m.id==='preparacao'?String(i+2):x.label)+'</button>').join(''):'')+'</div>'+
- '<section class="rules-stage" aria-label="Demonstração visual"><h3>'+esc(f.title)+'</h3>'+seats(f,m.id)+'<div class="rules-scene" data-demo="'+d.id+'" data-step="'+step+'"><div class="rules-scene-inner" data-layout="'+layout+'">'+f.groups.map(g=>'<figure class="rules-group" data-kind="'+g.kind+'" style="--n:'+Math.max(1,g.cards.length)+'"><div class="rules-cards" style="--n:'+Math.max(1,g.cards.length)+'">'+(g.cards.length?g.cards.map(c=>'<span class="rules-card" data-card="'+esc(c.uid??c.id)+'"><img src="'+esc(g.back?c.backUrl:c.frontUrl)+'" alt="'+esc(g.back?'Verso da carta':c.nome)+'"></span>').join(''):'<span class="rules-empty" aria-label="Vazio">—</span>')+'</div><figcaption>'+esc(g.label)+'</figcaption></figure>').join('')+'</div></div><div class="rules-stats">'+f.stats.map(x=>'<span><small>'+esc(x.label)+'</small><strong>'+esc(x.value)+'</strong></span>').join('')+'</div></section>'+
+ '<section class="rules-stage" aria-label="Demonstração visual"><h3>'+esc(f.title)+'</h3>'+seats(f,m.id)+'<div class="rules-scene" data-demo="'+d.id+'" data-step="'+step+'"><div class="rules-scene-inner" data-layout="'+layout+'">'+f.groups.map(g=>'<figure class="rules-group" data-kind="'+(layout==='bench'?'bench':g.kind)+'" style="--n:'+Math.max(1,g.cards.length)+'"><div class="rules-cards" style="--n:'+Math.max(1,g.cards.length)+'">'+(layout==='bench'?'<div class="rules-bank-slots" role="group" aria-label="Cinco posições de construção">'+Array.from({length:5},(_,i)=>'<span class="rules-empty rules-bank-slot" aria-label="Posição de construção '+(i+1)+'"></span>').join('')+'</div><span class="rules-empty rules-bank-win" aria-label="Espaço de conquista">—</span>':g.cards.length?g.cards.map(c=>'<span class="rules-card" data-card="'+esc(c.uid??c.id)+'"><img src="'+esc(g.back?c.backUrl:c.frontUrl)+'" alt="'+esc(g.back?'Verso da carta':c.nome)+'"></span>').join(''):'<span class="rules-empty" aria-label="Vazio">—</span>')+'</div><figcaption>'+esc(g.label)+'</figcaption></figure>').join('')+'</div></div><div class="rules-stats">'+f.stats.map(x=>'<span><small>'+esc(x.label)+'</small><strong>'+esc(x.value)+'</strong></span>').join('')+'</div></section>'+
  '<div class="rules-explanation" aria-live="polite">'+esc(f.text)+'</div><nav class="rules-player" aria-label="Passos da demonstração">'+btn('Passo anterior','prev','data-step-prev',step===0)+btn(timer?'Pausar':'Reproduzir',timer?'pause':'play','data-play',d.frames.length===1)+btn('Próximo passo','next','data-step-next',step===d.frames.length-1)+btn('Reiniciar demonstração','reset','data-replay',step===0&&!timer)+'<span aria-live="polite">'+(step+1)+'/'+d.frames.length+'</span></nav></article></div><a class="rules-practice" href="laboratorio.html">Praticar no Laboratório</a>';
  observeScene();root.dataset.ready='true';root.setAttribute('aria-busy','false');
 }

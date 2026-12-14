@@ -7,3 +7,6 @@ A região central utiliza a altura disponível. Escala por cena calculada a part
 
 ## Correção de conquistas em tela estreita
 O layout de categorias reserva duas fileiras para cinco cartas metálicas em telas estreitas (3 + 2); as categorias iônica e covalente têm uma fileira cada. A largura permanece igual entre categorias e o teste exige tamanho mínimo de 32 px de altura nas conquistas empilhadas, duas fileiras na metálica, ausência de sobreposição e 61 estados por resolução. Os montes não mudam de lógica.
+
+## Bancada individual e limites internos
+A preparação agora utiliza um esquema próprio de três categorias, cada uma com cinco posições verticais de construção e um espaço horizontal de conquista, totalizando 15 posições e três conquistas. O tamanho mínimo de 32 px de altura no compacto permanece. A faixa de rótulos reserva 76 px para evitar a quebra de Covalente. A cena ocupa a largura real da grade e o dimensionamento/teste verifica também que cartas e espaços não ultrapassem seu grupo. Mantém-se a organização de 3+2 cartas nas conquistas metálicas estreitas e o layout dos montes. Não altera o motor nem antecipa a decisão sobre realocação.

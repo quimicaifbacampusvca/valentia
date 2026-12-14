@@ -144,3 +144,36 @@ body:has(.rules-main)>.nav-header{flex:none}
   min-height:3.75em;
  }
 }
+
+/* Fit the grid track itself, not only the scene; prevents cards extending past
+   their category when the intrinsic grid track previously shrank. */
+.rules-scene{grid-template-columns:minmax(0,1fr)}
+.rules-scene-inner[data-layout=categories],
+.rules-scene-inner[data-layout=bench]{width:100%;justify-self:stretch;box-sizing:border-box}
+.rules-scene-inner[data-layout=categories] .rules-group,
+.rules-scene-inner[data-layout=categories][data-category-mode=stacked] .rules-group{
+ grid-template-columns:var(--category-label,76px) minmax(0,1fr);
+ box-sizing:border-box;
+}
+.rules-scene-inner[data-layout=categories] figcaption,
+.rules-scene-inner[data-layout=bench] figcaption{
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;
+}
+.rules-scene-inner[data-layout=categories] .rules-cards{max-width:100%;box-sizing:border-box}
+.rules-scene-inner[data-layout=bench]{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.rules-scene-inner[data-layout=bench] .rules-group{
+ display:grid;grid-template-columns:var(--category-label,76px) minmax(0,1fr);
+ align-items:center;justify-items:stretch;width:100%;padding:3px;gap:4px;box-sizing:border-box;
+ min-height:calc(var(--rule-unit) + 8px);
+}
+.rules-scene-inner[data-layout=bench] figcaption{grid-column:1;grid-row:1;text-align:left;padding-left:2px;font-size:clamp(.69rem,1.15vw,.9rem)}
+.rules-scene-inner[data-layout=bench] .rules-cards{grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;align-items:center}
+.rules-bank-slots{display:flex;align-items:center;gap:3px;flex:none}
+.rules-scene-inner[data-layout=bench] .rules-bank-slot{
+ width:calc(var(--rule-unit)*9/16);height:var(--rule-unit);
+ border-radius:3px;aspect-ratio:auto;flex:none;background:#f8eee5
+}
+.rules-scene-inner[data-layout=bench] .rules-bank-win{
+ width:calc(var(--rule-unit)*16/9*.65);height:calc(var(--rule-unit)*.65);
+ aspect-ratio:auto;flex:none;border-radius:4px;border-style:solid;background:#f1e4d6
+}

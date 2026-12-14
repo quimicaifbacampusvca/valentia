@@ -10,10 +10,11 @@ for(const [name,width,height] of [['fullhd',1920,1080],['desktop',1440,900],['no
   const scene=document.querySelector('.rules-scene'),inner=scene.querySelector('.rules-scene-inner'),box=rect(scene),cards=[...inner.querySelectorAll('.rules-card,.rules-empty')].map(rect);
   const groups=[...inner.querySelectorAll('.rules-group')].map(rect),player=rect(document.querySelector('.rules-player')),practice=rect(document.querySelector('.rules-practice'));
   const within=q=>q.l>=box.l-1&&q.r<=box.r+1&&q.t>=box.t-1&&q.b<=box.b+1;
+  const groupInside=[...inner.querySelectorAll('.rules-group')].every(g=>{const b=rect(g);return [...g.querySelectorAll('.rules-card,.rules-empty')].every(el=>{const c=rect(el);return c.l>=b.l-1&&c.r<=b.r+1&&c.t>=b.t-1&&c.b<=b.b+1;});});
   const overlap=xs=>xs.some((a,i)=>xs.slice(i+1).some(b=>a.l<b.r-1&&a.r>b.l+1&&a.t<b.b-1&&a.b>b.t+1));
-  return {layout:inner.dataset.layout,categoryMode:inner.dataset.categoryMode,categoryCards:[...inner.querySelectorAll('.rules-group')].map(g=>[...g.querySelectorAll('.rules-card')].map(rect)),unit:Number(scene.dataset.unit),height:document.documentElement.scrollHeight,player,practice,scene:box,groups,cards,inside:cards.every(within)&&groups.every(within),overlap:overlap(cards)||overlap(groups)};
+  return {groupInside,benchSlots:inner.querySelectorAll('.rules-bank-slot').length,benchWins:inner.querySelectorAll('.rules-bank-win').length,labels:[...inner.querySelectorAll('figcaption')].map(e=>({text:e.textContent,w:e.clientWidth,scroll:e.scrollWidth,h:e.clientHeight,line:parseFloat(getComputedStyle(e).lineHeight)})),layout:inner.dataset.layout,categoryMode:inner.dataset.categoryMode,categoryCards:[...inner.querySelectorAll('.rules-group')].map(g=>[...g.querySelectorAll('.rules-card')].map(rect)),unit:Number(scene.dataset.unit),height:document.documentElement.scrollHeight,player,practice,scene:box,groups,cards,inside:cards.every(within)&&groups.every(within),overlap:overlap(cards)||overlap(groups)};
  });
- assert.ok(fit.inside&&!fit.overlap,label+' geometria das cartas: '+JSON.stringify(fit));
+ assert.ok(fit.inside&&fit.groupInside&&!fit.overlap,label+' geometria das cartas: '+JSON.stringify(fit));
  assert.ok(fit.player.b<=height+1&&fit.practice.b<=height+1&&fit.height<=height+2,label+' controles fora da viewport: '+JSON.stringify(fit));
  assert.ok(fit.unit>=20,label+' escala inválida');
  if(fit.layout==='categories'){
@@ -24,6 +25,16 @@ for(const [name,width,height] of [['fullhd',1920,1080],['desktop',1440,900],['no
    const rows=new Set(fit.categoryCards[0].map(c=>Math.round(c.t)));
    assert.equal(rows.size,2,label+' conquista metálica deve ocupar duas fileiras');
   }
+ }
+ if(['categories','bench'].includes(fit.layout)){
+  assert.ok(fit.labels.every(l=>l.scroll<=l.w+1&&(!Number.isFinite(l.line)||l.h<=l.line+2)),label+' rótulo cortado ou quebrado');
+ }
+ if(fit.layout==='bench'){
+  assert.equal(fit.groups.length,3);
+  assert.equal(fit.benchSlots,15,label+' cinco posições por categoria');
+  assert.equal(fit.benchWins,3,label+' três espaços de conquista');
+  assert.ok(fit.groups.every(g=>Math.abs(g.w-fit.groups[0].w)<2),label+' bancadas desiguais');
+  assert.ok(fit.unit>=(width===320?32:20),label+' posições pequenas: '+fit.unit);
  }
  if(fit.layout==='piles'){
   assert.equal(fit.groups.length,3);
