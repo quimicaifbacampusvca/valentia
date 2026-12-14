@@ -135,14 +135,14 @@ for (const [name, width, height] of [
     await page.locator('.mt-table').waitFor();
     await capture('10-arena-online-fixture');
     await go('baralho.html');
-    await page.locator('.library-item').first().waitFor();
+    await page.locator('.library-item').first().waitFor();assert.equal(await page.locator('.library-item').count(),156);
     await page.locator('#family').selectOption('1A');
     await capture('11-biblioteca');
     await page.locator('.library-item').first().click();
     await page.locator('#inspect[open]').waitFor();
     await capture('12-carta-ampliada');
     await page.locator('#detail-next').click();
-    assert.equal(await page.locator('#detail-position').textContent(), '2 / 14');
+    assert.equal(await page.locator('#detail-position').textContent(), '2 / 29');
     await capture('12b-proxima-carta');
     await go('regras.html');
     await capture('13-regras');
@@ -171,10 +171,10 @@ for (const [name, width, height] of [
     await page.locator('[data-action=close]').click();
     assert.equal(await page.locator('#mt-detail').count(),0);
     // Baralho determinístico via RNG: cartas reais e ações do usuário, sem fixture de estado.
-    const {loadCatalog}=await import('../src/catalog-library.js');
+    const {loadOfficialStock}=await import('../src/catalog-library.js');
     const {makeDeck}=await import('../src/domain/mesa-teste.js');
-    const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
-    const unshuffled=makeDeck(cat,4,()=>0.999999);
+    const cat=await loadOfficialStock(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
+    const unshuffled=makeDeck(cat,4,()=>0.999999);assert.equal(unshuffled.length,156);
     const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@1'];
     const a=[...unshuffled], rng=[];
     for(let i=a.length-1;i>0;i--){
@@ -267,7 +267,7 @@ for (const [name, width, height] of [
     const plan=Array.from({length:6},(_,owner)=>['metalica','ionica','covalente'].map(type=>{
       const card=cat.find(c=>c.abordagens.includes(type)&&!used.has(c.id));
       assert.ok(card,'Carta única disponível: '+type);used.add(card.id);
-      return {owner,type,uid:card.id+'@1'};
+      return {owner,type,uid:card.uid};
     })).flat();
     const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1].uid,x.uid]:[]);
     const pile=makeDeck(cat,6,()=>.999999),rolls=[];
