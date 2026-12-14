@@ -1,0 +1,57 @@
+name: Valentia — 15 mil partidas sem realocação
+on:
+  pull_request:
+    branches: [feat/previa-variantes-carbono-aluminio]
+    paths:
+      - '.github/workflows/simular-156-sem-realocacao.yml'
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        players: [2, 3, 4, 5, 6]
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Simular 600 partidas com rotação de assentos
+        run: |
+          case ${{ matrix.players }} in
+            2|5) blocks=20 ;;
+            3|4) blocks=10 ;;
+            6) blocks=100 ;;
+          esac
+          offset=$((blocks * ${{ matrix.shard }}))
+          node scripts/simular-perfis-156-sem-realocacao.mjs ${{ matrix.players }} "$blocks" "$offset" without
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perfis156-sem-${{ matrix.players }}-${{ matrix.shard }}
+          path: mixed-sim-results/
+          if-no-files-found: warn
+  comparativo:
+    needs: partidas
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: perfis156-sem-*
+          path: mixed-sim-input/
+      - run: node scripts/resumo-perfis-156-sem-realocacao.mjs without
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparativo-perfis156-sem-realocacao
+          path: mixed-sim-summary/
+          if-no-files-found: warn
