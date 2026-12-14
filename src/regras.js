@@ -13,14 +13,43 @@ function seats(f,module){
 
 const btn=(label,key,attrs='',disabled=false)=>'<button type="button" '+attrs+' aria-label="'+esc(label)+'" title="'+esc(label)+'" '+(disabled?'disabled':'')+'>'+icon(key)+'</button>';
 function stop(){if(timer){clearInterval(timer);timer=null;}}
+function fitScene(){
+ const scene=root.querySelector('.rules-scene'),inner=scene?.querySelector('.rules-scene-inner');
+ if(!inner||!scene.clientWidth||!scene.clientHeight)return;
+ const w=scene.clientWidth,h=scene.clientHeight,layout=inner.dataset.layout;
+ let limit=Math.min(300,Math.floor(w*.95));
+ // Reserve the five-card metallic row even on the empty/partial victory frames.
+ if(layout==='categories')limit=Math.min(limit,Math.floor((w-Math.max(68,w*.16)-34)/(5*16/9)),Math.floor((h-38)/3));
+ if(layout==='piles')limit=Math.min(limit,Math.floor((w-42)/3),Math.floor((h-22)*9/16));
+ let lo=20,hi=Math.max(lo,limit),best=lo;
+ function fits(n){
+  inner.style.setProperty('--rule-unit',n+'px');
+  const r=scene.getBoundingClientRect(),b=inner.getBoundingClientRect();
+  return b.height<=h+1&&inner.scrollWidth<=w+1&&[...inner.querySelectorAll('.rules-group,.rules-card,.rules-empty')].every(el=>{const q=el.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top-1&&q.bottom<=r.bottom+1;});
+ }
+ while(lo<=hi){const n=(lo+hi)>>1;if(fits(n)){best=n;lo=n+1;}else hi=n-1;}
+ inner.style.setProperty('--rule-unit',best+'px');
+ scene.dataset.unit=String(best);
+}
+let sceneObserver=null;
+function observeScene(){
+ sceneObserver?.disconnect();
+ const scene=root.querySelector('.rules-scene');
+ if(!scene)return;
+ fitScene();
+ document.fonts?.ready.then(()=>{if(scene.isConnected)fitScene();});
+ sceneObserver=new ResizeObserver(()=>fitScene());sceneObserver.observe(scene);
+}
+
 function render(){
  const m=modules[topic],d=m.demos[example],f=d.frames[step];
+ const layout=f.groups.every(g=>g.kind==='pile')?'piles':f.groups.length===3&&f.groups.every(g=>g.kind==='conquest')?'categories':'mixed';
  root.innerHTML='<div class="rules-work"><nav class="rules-list" aria-label="Conteúdos">'+modules.map((x,i)=>'<button data-topic="'+i+'" aria-pressed="'+(i===topic)+'">'+icon(x.icon)+'<span>'+esc(x.name)+'</span></button>').join('')+'</nav><article class="rules-detail" data-module="'+m.id+'">'+
  '<nav class="rules-nav" aria-label="Módulos">'+btn('Módulo anterior','prev','data-module-prev',topic===0)+'<div><h2>'+esc(m.name)+'</h2><small>'+(topic+1)+'/8</small></div>'+btn('Próximo módulo','next','data-module-next',topic===modules.length-1)+'</nav>'+
- '<div class="rules-examples" role="group" aria-label="Demonstrações">'+(m.demos.length>1?m.demos.map((x,i)=>'<button type="button" data-example="'+i+'" aria-pressed="'+(i===example)+'">'+esc(x.label)+'</button>').join(''):'')+'</div>'+
- '<section class="rules-stage" aria-label="Demonstração visual"><h3>'+esc(f.title)+'</h3>'+seats(f,m.id)+'<div class="rules-scene" data-demo="'+d.id+'" data-step="'+step+'">'+f.groups.map(g=>'<figure class="rules-group" data-kind="'+g.kind+'"><div class="rules-cards" style="--n:'+Math.max(1,g.cards.length)+'">'+(g.cards.length?g.cards.map(c=>'<span class="rules-card" data-card="'+esc(c.uid??c.id)+'"><img src="'+esc(g.back?c.backUrl:c.frontUrl)+'" alt="'+esc(g.back?'Verso da carta':c.nome)+'"></span>').join(''):'<span class="rules-empty" aria-label="Vazio">—</span>')+'</div><figcaption>'+esc(g.label)+'</figcaption></figure>').join('')+'</div><div class="rules-stats">'+f.stats.map(x=>'<span><small>'+esc(x.label)+'</small><strong>'+esc(x.value)+'</strong></span>').join('')+'</div></section>'+
+ '<div class="rules-examples" role="group" aria-label="Demonstrações">'+(m.demos.length>1?m.demos.map((x,i)=>'<button type="button" data-example="'+i+'" aria-label="'+esc(x.label)+'" title="'+esc(x.label)+'" aria-pressed="'+(i===example)+'">'+esc(m.id==='preparacao'?String(i+2):x.label)+'</button>').join(''):'')+'</div>'+
+ '<section class="rules-stage" aria-label="Demonstração visual"><h3>'+esc(f.title)+'</h3>'+seats(f,m.id)+'<div class="rules-scene" data-demo="'+d.id+'" data-step="'+step+'"><div class="rules-scene-inner" data-layout="'+layout+'">'+f.groups.map(g=>'<figure class="rules-group" data-kind="'+g.kind+'" style="--n:'+Math.max(1,g.cards.length)+'"><div class="rules-cards" style="--n:'+Math.max(1,g.cards.length)+'">'+(g.cards.length?g.cards.map(c=>'<span class="rules-card" data-card="'+esc(c.uid??c.id)+'"><img src="'+esc(g.back?c.backUrl:c.frontUrl)+'" alt="'+esc(g.back?'Verso da carta':c.nome)+'"></span>').join(''):'<span class="rules-empty" aria-label="Vazio">—</span>')+'</div><figcaption>'+esc(g.label)+'</figcaption></figure>').join('')+'</div></div><div class="rules-stats">'+f.stats.map(x=>'<span><small>'+esc(x.label)+'</small><strong>'+esc(x.value)+'</strong></span>').join('')+'</div></section>'+
  '<div class="rules-explanation" aria-live="polite">'+esc(f.text)+'</div><nav class="rules-player" aria-label="Passos da demonstração">'+btn('Passo anterior','prev','data-step-prev',step===0)+btn(timer?'Pausar':'Reproduzir',timer?'pause':'play','data-play',d.frames.length===1)+btn('Próximo passo','next','data-step-next',step===d.frames.length-1)+btn('Reiniciar demonstração','reset','data-replay',step===0&&!timer)+'<span aria-live="polite">'+(step+1)+'/'+d.frames.length+'</span></nav></article></div><a class="rules-practice" href="laboratorio.html">Praticar no Laboratório</a>';
- root.dataset.ready='true';root.setAttribute('aria-busy','false');
+ observeScene();root.dataset.ready='true';root.setAttribute('aria-busy','false');
 }
 function changeTopic(i){stop();topic=i;example=0;step=0;render();}
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!modules)return;const d=b.dataset;
