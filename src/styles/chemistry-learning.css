@@ -84,9 +84,22 @@
  .chemistry-visual[data-topic="5"] .chemistry-example-cards{max-width:100%}
 }
 
-/* A barra contextual fica separada do seletor de conceitos, sem empilhar controles. */
+/* Mobile: grade com largura explícita, inclusive com container inline-size. */
 .exception-select{display:none}
 @media(max-width:800px),(max-width:950px) and (max-height:500px){
+ .chemistry-workspace{grid-template-columns:minmax(0,1fr);align-items:stretch}
+ .chemistry-detail{width:100%;box-sizing:border-box;display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"nav" "controls" "visual" "sub" "explanation";
+  grid-template-rows:auto auto auto auto auto;align-items:stretch}
+ .chemistry-detail>.chemistry-nav{grid-area:nav}
+ .chemistry-detail>#lesson-controls{grid-area:controls}
+ .chemistry-detail>#lesson-visual{grid-area:visual}
+ .chemistry-detail>#lesson-subcontrols{grid-area:sub}
+ .chemistry-detail>#lesson-explanation{grid-area:explanation}
+ .chemistry-detail>.chemistry-nav,.chemistry-detail>#lesson-controls,
+ .chemistry-detail>#lesson-visual,.chemistry-detail>#lesson-subcontrols,
+ .chemistry-detail>#lesson-explanation{width:100%;min-width:0;box-sizing:border-box}
  .chemistry-detail[data-topic="1"] .chemistry-subcontrols:not([hidden]){
   display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;
  }
@@ -97,22 +110,17 @@
   border-radius:8px;background:#fffaf3;color:#663950
  }
  .chemistry-subcontrols .exception-modes{display:flex;flex-wrap:nowrap;gap:5px}
- .chemistry-detail[data-topic="1"] #lesson-visual{order:3}
- .chemistry-detail[data-topic="1"] #lesson-subcontrols{order:4}
- .chemistry-detail[data-topic="1"] #lesson-explanation{order:5}
- .chemistry-detail[data-topic="1"]{display:flex;flex-direction:column}
 }
 @media(max-width:800px) and (orientation:portrait){
- body:has(.chemistry-main){min-height:100dvh;display:flex;flex-direction:column}
+ body:has(.chemistry-main){min-height:100dvh;display:flex;flex-direction:column;align-items:stretch}
  body:has(.chemistry-main)>.nav-header{flex:none}
- .chemistry-main{flex:1 0 auto;display:flex;flex-direction:column;margin:0 auto;box-sizing:border-box}
- .chemistry-panel{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
- .chemistry-workspace{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
- .chemistry-detail{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
- .chemistry-nav{flex:none}
- .chemistry-detail>.chemistry-controls,.chemistry-detail>.chemistry-subcontrols{flex:none}
- .chemistry-visual{flex:1 0 auto;align-content:center;padding-block:10px}
+ .chemistry-main{width:100%;flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;margin:0 auto;box-sizing:border-box}
+ .chemistry-panel{width:100%;box-sizing:border-box;flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-width:0}
+ .chemistry-workspace{width:100%;min-width:0;align-items:stretch}
+ .chemistry-detail{grid-template-rows:auto auto minmax(min-content,1fr) auto auto}
+ .chemistry-visual{align-content:center;padding-block:10px}
  .chemistry-visual:has(.lewis-figure){padding-block:10px}
- .chemistry-explanation{flex:none;border-top:1px solid var(--line);padding:10px 4px 2px}
+ .chemistry-explanation{border-top:1px solid var(--line);padding:10px 4px 2px}
  .chemistry-explanation p{max-width:52ch;margin:4px auto}
+ .chemistry-panel #lesson-error[hidden]{display:none}
 }

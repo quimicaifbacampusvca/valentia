@@ -17,3 +17,6 @@ Lista lateral exclusivamente no desktop; setas e indicador exclusivamente no mob
 
 ## Aproveitamento vertical mobile
 Em retrato, o painel ocupa no mínimo a altura útil: navegação no topo, desenho centralizado na área flexível, explicação na base, rolagem natural quando necessária. No dueto/octeto, as exceções passam a usar uma única barra contextual inferior com seletor de composto e dois ícones de representação; desktop mantém os botões. Escala comum preservada. Testes verificam barra em uma linha, posição fora do desenho, ausência de espaço externo inferior e os 21 estados em seis resoluções.
+
+## Correção da regressão visual #8
+Restaurar a grade de uma coluna com largura explícita, áreas nomeadas e alinhamento stretch, evitando colapso de largura intrínseca do container inline-size. O painel em retrato cresce até a altura útil; desenho na faixa flexível e barra contextual abaixo. Desktop preservado. Guardas de largura da coluna, texto, dimensões físicas de SVG/glifos, seletor e rolagem. Manter 126 capturas e testes químicos.
