@@ -7,7 +7,7 @@ const txt=(x,y,s,size=18,cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" tex
 function diagram(model,label){
  const dot=(p,cls='electron')=>'<circle class="'+cls+'" cx="'+p.x+'" cy="'+p.y+'" r="3.8"/>';
  let body='<defs><marker id="lewis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#9b6441"/></marker></defs>';
- if(model.field)body+='<rect class="chem-metal-field" x="8" y="8" width="464" height="240" rx="12"/>'+model.field.map(p=>dot(p,'electron metal-electron')).join('');
+ if(model.field)body+='<rect class="chem-metal-field" x="114" y="18" width="252" height="214" rx="12"/>'+model.field.map(p=>dot(p,'electron metal-electron')).join('');
  for(const b of model.bonds){body+=bondLines(model.atoms[b.a],model.atoms[b.b],b.order).map(l=>'<line class="lewis-bond" x1="'+l.x1+'" y1="'+l.y1+'" x2="'+l.x2+'" y2="'+l.y2+'"/>').join('');}
  for(const a of model.atoms){
   if(a.charge)body+='<path class="lewis-bracket" d="M'+(a.x-44)+' '+(a.y-44)+' h-8 v88 h8 M'+(a.x+44)+' '+(a.y-44)+' h8 v88 h-8"/>'+txt(a.x+61,a.y-44,a.charge,19);
@@ -24,8 +24,10 @@ function fitDiagram(){
  const pad=Math.min(14,Math.max(5,Math.max(b.width,b.height)*.14));
  const w=b.width+2*pad,h=b.height+2*pad;
  svg.setAttribute('viewBox',[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h].join(' '));
+ const figure=svg.closest('.lewis-figure');
+ figure.style.setProperty('--diagram-width',String(w));
+ figure.style.setProperty('--diagram-height',String(h));
  svg.style.setProperty('--diagram-ratio',String(w/h));
- svg.dataset.single=String(svg.querySelectorAll('.lewis-symbol').length===1);
 }
 function explain(title,description){el('lesson-explanation').replaceChildren();const h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=description;el('lesson-explanation').append(h,p);}
 function controls(options,value,callback){

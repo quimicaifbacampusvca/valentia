@@ -50,3 +50,21 @@
  .lewis-figure .chemistry-diagram{width:min(100%,calc(var(--diagram-ratio,1.5) * clamp(145px,34dvh,290px)))}
  .lewis-figure .chemistry-diagram[data-single=true]{width:min(100%,calc(var(--diagram-ratio,1.5) * clamp(125px,26dvh,190px)))}
 }
+
+/* Escala comum por viewport: a moldura acompanha o desenho, nunca o contrário. */
+.chemistry-detail{container-type:inline-size}
+.chemistry-visual:has(.lewis-figure){background:transparent;border:0;padding:0}
+.lewis-wrap{display:grid;justify-items:center}
+.lewis-figure{
+ --lewis-unit:min(1.5px,calc((100cqw - 32px) / 340),calc(40dvh / 250));
+ box-sizing:border-box;
+ width:min(100%,max(220px,calc(var(--diagram-width,280) * var(--lewis-unit) + 32px)));
+ padding:12px;background:#f4e9df;border:1px solid var(--line);border-radius:12px
+}
+.lewis-figure .chemistry-diagram{
+ width:calc(var(--diagram-width,280) * var(--lewis-unit));
+ height:calc(var(--diagram-height,180) * var(--lewis-unit));
+ max-width:100%;max-height:none;aspect-ratio:var(--diagram-ratio,1.5)
+}
+@media(max-width:800px){.lewis-figure{--lewis-unit:min(1.5px,calc((100cqw - 32px) / 340),calc(38dvh / 250));}}
+@media(max-height:500px) and (orientation:landscape){.lewis-figure{--lewis-unit:min(1.5px,calc((100cqw - 32px) / 340),calc(46dvh / 250));}}

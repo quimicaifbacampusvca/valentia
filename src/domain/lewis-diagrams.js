@@ -15,7 +15,7 @@ export function shellLewis(n){
 }
 export function diatomicLewis(order){
  const s=['','H','O','N'][order],sides=order===1?[]:order===2?['top','bottom']:['left'];
- const a=atom(s,180,125,pairs(180,125,sides)),b=atom(s,300,125,pairs(300,125,order===3?['right']:sides));
+ const a=atom(s,198,125,pairs(198,125,sides)),b=atom(s,282,125,pairs(282,125,order===3?['right']:sides));
  return {atoms:[a,b],bonds:[{a:0,b:1,order}],caption:s+'₂ · '+(2*order)+' elétrons compartilhados'};
 }
 export function exceptionLewis(symbol='BF3',orthogonal=false){
@@ -31,15 +31,15 @@ export function exceptionLewis(symbol='BF3',orthogonal=false){
  return {atoms,bonds:directions.map((_,i)=>({a:0,b:i+1,order:1})),caption:(isBe?'BeCl₂':symbol==='BCl3'?'BCl₃':'BF₃')+' · '+(2*directions.length)+' elétrons ao redor de '+center.symbol};
 }
 export function ionicLewis(step){
- const a=atom('Na',145,125,step===2?[]:electronPair(145,125,'right',1),step===2?'+':'');
- const b=atom('Cl',335,125,pairs(335,125,['right','top','bottom']),step===2?'−':'');
- const left=electronPair(335,125,'left');b.dots.push(left[0]);if(step===2)b.dots.push({...left[1],transferred:true});
- const source=a.dots[0]??electronPair(115,125,'right',1)[0],target=left[1];
+ const a=atom('Na',166,125,step===2?[]:electronPair(166,125,'right',1),step===2?'+':'');
+ const b=atom('Cl',314,125,pairs(314,125,['right','top','bottom']),step===2?'−':'');
+ const left=electronPair(314,125,'left');b.dots.push(left[0]);if(step===2)b.dots.push({...left[1],transferred:true});
+ const source=a.dots[0]??electronPair(166,125,'right',1)[0],target=left[1];
  return {atoms:[a,b],bonds:[],transfer:step===1?{source,target,donor:0,receiver:1}:null,caption:['Átomos neutros','Transferência de um elétron','Íons de cargas opostas'][step]};
 }
 export function metalLewis(mixed=false){
- const atoms=Array.from({length:12},(_,i)=>atom(mixed&&i%3===0?'Pb':'Sn',75+i%4*110,55+Math.floor(i/4)*76));
- const dots=[];for(let y=25;y<=235;y+=30)for(let x=26;x<=454;x+=35)if(atoms.every(a=>Math.hypot(x-a.x,y-a.y)>30))dots.push({x,y});
+ const atoms=Array.from({length:9},(_,i)=>atom(mixed&&i%3===0?'Pb':'Sn',150+i%3*90,55+Math.floor(i/3)*70));
+ const dots=[];for(let y=27;y<=223;y+=28)for(let x=124;x<=356;x+=29)if(atoms.every(a=>Math.hypot(x-a.x,y-a.y)>30))dots.push({x,y});
  return {atoms,bonds:[],field:dots,caption:'Elétrons deslocalizados · esquema qualitativo'};
 }
 // Encaixe do motor: preserva as posições e rotações efetivamente homologadas.

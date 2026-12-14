@@ -32,3 +32,10 @@ test('Lewis: ligações compactas e distâncias proporcionais sem alterar a orde
   for(const b of m.bonds){const a=m.atoms[b.a],c=m.atoms[b.b];assert.ok(Math.hypot(c.x-a.x,c.y-a.y)<=120.01);for(const l of bondLines(a,c,b.order))assert.ok(Math.hypot(l.x2-l.x1,l.y2-l.y1)<=76.01);}
  }
 });
+
+test('Escala comum: exemplos compactos cabem na largura de referência',()=>{
+ for(const m of [shellLewis(2),shellLewis(8),...[1,2,3].map(diatomicLewis),...['BF3','BCl3','BeCl2'].map(s=>exceptionLewis(s)),ionicLewis(0),ionicLewis(1),ionicLewis(2),metalLewis(),metalLewis(true)]){
+ const xs=m.atoms.flatMap(a=>[a.x-24,a.x+24,...a.dots.map(p=>p.x)]);if(m.field)xs.push(114,366);assert.ok(Math.max(...xs)-Math.min(...xs)+28<=340);
+ }
+ for(const m of [1,2,3].map(diatomicLewis))for(const b of m.bonds)for(const l of bondLines(m.atoms[b.a],m.atoms[b.b],b.order))assert.ok(Math.hypot(l.x2-l.x1,l.y2-l.y1)<=40.01);
+});

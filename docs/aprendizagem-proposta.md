@@ -8,3 +8,6 @@ Símbolos de Lewis sem círculos/orbitais, pares livres explícitos, traços cen
 Enquadramento pelo conteúdo efetivo de cada SVG, legenda externa, escala uniforme e margem; átomos aproximados para reduzir traços longos. Navegação por setas junto ao título, seletores de composto e modo em grupos próprios fora do desenho. Teste de ocupação mínima em pelo menos um eixo, recortes, posição dos controles e comprimento das ligações; 114 capturas previstas. A escala não representa comprimento de ligação experimental.
 
 Correção da execução visual #4: substituir mínimos fixos de enquadramento por margem proporcional, preservando a exigência de ocupação de 60% em pelo menos um eixo. Registrar medições inclusive em falhas. Nenhuma mudança na geometria química.
+
+## Escala gráfica uniforme
+Uma única escala responsiva por resolução para símbolos (27 unidades), pontos e traços; não cresce quando o átomo está isolado. Moldura acompanha o desenho, ligações diatômicas com centros separados por 84 unidades e traços de 40 unidades. Campo metálico ilustrativo de nove centros, mais compacto, sem relação estequiométrica. Teste mede escala efetiva via matriz SVG, tolerância de 2,5% entre todos os diagramas na mesma resolução, símbolo de no mínimo 16 px, mantendo ocupação, direção e ausência de recortes. 114 capturas previstas.
