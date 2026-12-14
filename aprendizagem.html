@@ -6,7 +6,7 @@
       content="width=device-width,initial-scale=1" /><title>Valentia — Aprendizagem</title
     ><link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" /><link
       rel="stylesheet"
-      href="src/style.css" /><link rel="stylesheet" href="src/styles/learning.css" /></head
+      href="src/style.css" /><link rel="stylesheet" href="src/styles/learning.css" /><link rel="stylesheet" href="src/styles/chemistry-learning.css" /></head
   ><body
     ><header class="nav-header"
       ><a href="index.html" class="nav-control nav-back" aria-label="Voltar ao início"
@@ -128,14 +128,19 @@
           ></nav
         ></dialog
       ></header
-    ><main id="app" class="learning-main">
- <section class="panel learning-intro"><h1>Aprendizagem química</h1><p>Explore os conceitos por trás das cartas e das formações do Valentia.</p><nav aria-label="Conteúdos" class="learning-links"><a href="#quimica">Química</a><a href="formacoes.html">Formações</a><a href="#laboratorio">Laboratório</a></nav></section>
- <section class="panel learning-section" id="quimica"><h2>Fundamentos químicos</h2><p>Os elétrons de valência participam das ligações químicas. As estruturas de Lewis representam esses elétrons e ajudam a interpretar os símbolos das cartas.</p>
- <div class="learning-topics"><article><h3>Iônica</h3><p>Atração eletrostática entre íons de cargas opostas. Exemplo: cloreto de sódio (NaCl).</p></article><article><h3>Covalente</h3><p>Compartilhamento de pares de elétrons entre átomos. Exemplo: água (H₂O).</p></article><article><h3>Metálica</h3><p>Interação coletiva entre átomos de metais, com elétrons deslocalizados. Exemplo: cobre metálico.</p></article></div>
- <h3>Dueto e octeto</h3><p>São modelos úteis para interpretar muitas estruturas de Lewis, não leis universais. O hidrogênio frequentemente completa dois elétrons; muitos elementos representativos atingem oito. Existem espécies deficientes em elétrons, radicais e outras exceções.</p><p class="muted">As regras de formação e pontuação do jogo são modelos didáticos; não substituem a análise química de substâncias reais.</p></section>
- 
- <section class="panel learning-section" id="laboratorio"><h2>Laboratório de ligações</h2><p>Exploração guiada: examine os exemplos, formule uma hipótese e abra a explicação. Esta introdução não é o simulador de montagem livre, que será desenvolvido separadamente.</p>
- <div class="learning-topics"><details><summary>NaCl — como se forma?</summary><p>O modelo iônico representa Na⁺ e Cl⁻, atraídos eletrostaticamente. No sólido, os íons constituem uma rede cristalina, não moléculas isoladas de NaCl.</p></details><details><summary>H₂O — quantas ligações?</summary><p>Na estrutura de Lewis da água, o oxigênio compartilha um par eletrônico com cada hidrogênio e mantém dois pares não ligantes.</p></details><details><summary>Cu — por que conduz?</summary><p>No metal, elétrons deslocalizados podem responder a um campo elétrico, permitindo condução. Uma rede metálica não corresponde a uma molécula de cinco átomos.</p></details></div><p><a href="baralho.html">Explorar o baralho</a> · <a href="regras.html">Consultar as regras</a></p></section>
- </main
-    ><script type="module" src="src/navigation.js"></script></body
-></html>
+    ><main id="app" class="learning-main chemistry-main">
+<section class="panel chemistry-panel">
+ <div class="chemistry-heading"><h1>Aprendizagem de Química</h1><a href="formacoes.html">Atlas de Formações</a></div>
+ <div class="chemistry-workspace">
+  <nav id="lesson-list" aria-label="Conteúdos" class="chemistry-list"></nav>
+  <article class="chemistry-detail">
+   <label class="chemistry-mobile-select">Conteúdo <select id="lesson-select"></select></label>
+   <h2 id="lesson-title" tabindex="-1"></h2>
+   <div id="lesson-controls" class="chemistry-controls"></div>
+   <div id="lesson-visual" class="chemistry-visual"></div>
+   <div id="lesson-explanation" class="chemistry-explanation" aria-live="polite"></div>
+   <nav class="chemistry-nav" aria-label="Navegar entre conteúdos"><button id="lesson-prev" aria-label="Conteúdo anterior">‹</button><span id="lesson-page"></span><button id="lesson-next" aria-label="Próximo conteúdo">›</button></nav>
+  </article>
+ </div>
+ <p id="lesson-error" role="alert" hidden>Não foi possível carregar os conteúdos.</p>
+</section></main><script type="module" src="src/navigation.js"></script><script type="module" src="src/chemistry-learning.js"></script></body></html>
