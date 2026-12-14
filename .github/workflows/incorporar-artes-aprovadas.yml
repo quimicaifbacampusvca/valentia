@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/incorporar-artes-aprovadas.yml'
+      - 'src/domain/formation-models.js'
+      - 'supabase/functions/valentia-room/formation-models.js'
 permissions:
   contents: write
   actions: read
