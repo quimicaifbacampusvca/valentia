@@ -1,0 +1,36 @@
+name: Inspeção visual da Aprendizagem
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'aprendizagem.html'
+      - 'src/chemistry-learning.js'
+      - 'src/domain/chemistry-learning.js'
+      - 'src/domain/lewis-diagrams.js'
+      - 'tests/lewis-diagrams.test.js'
+      - 'src/styles/chemistry-learning.css'
+      - 'scripts/visual-learning.mjs'
+      - '.github/workflows/visual-learning.yml'
+permissions:
+  contents: read
+jobs:
+  learning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-learning.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/visual-learning.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valentia-aprendizagem-capturas
+          path: aprendizagem-capturas/
