@@ -19,8 +19,10 @@ function diagram(model,label){
 // Enquadrar o conteúdo real, sem deformar o desenho; legenda independente da escala.
 function fitDiagram(){
  const svg=el('lesson-visual').querySelector('.chemistry-diagram');if(!svg)return;
- const b=svg.querySelector('.lewis-drawing').getBBox(),pad=14;
- const w=Math.max(96,b.width+2*pad),h=Math.max(72,b.height+2*pad);
+ const b=svg.querySelector('.lewis-drawing').getBBox();
+ // Margem proporcional ao conteúdo: símbolos isolados não herdam o quadro de moléculas grandes.
+ const pad=Math.min(14,Math.max(5,Math.max(b.width,b.height)*.14));
+ const w=b.width+2*pad,h=b.height+2*pad;
  svg.setAttribute('viewBox',[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h].join(' '));
  svg.style.setProperty('--diagram-ratio',String(w/h));
  svg.dataset.single=String(svg.querySelectorAll('.lewis-symbol').length===1);
