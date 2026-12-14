@@ -14,7 +14,16 @@ function diagram(model,label){
   body+=txt(a.x,a.y,a.symbol,27,'lewis-symbol')+a.dots.map(p=>dot(p,p.transferred?'electron transferred':'electron')).join('');
  }
  if(model.transfer){const {source:s,target:t}=model.transfer;body+='<path class="chem-transfer" data-source-x="'+s.x+'" data-source-y="'+s.y+'" data-target-x="'+t.x+'" data-target-y="'+t.y+'" d="M'+s.x+' '+s.y+' C'+(s.x+45)+' 58 '+(t.x-45)+' 58 '+t.x+' '+t.y+'" marker-end="url(#lewis-arrow)"/>';}
- return '<svg class="chemistry-diagram" viewBox="0 0 480 290" role="img" aria-label="'+label+'">'+body+txt(240,274,model.caption,17)+'</svg>';
+ return '<figure class="lewis-figure"><svg class="chemistry-diagram" viewBox="0 0 480 290" role="img" aria-label="'+label+'"><g class="lewis-drawing">'+body+'</g></svg><figcaption>'+model.caption+'</figcaption></figure>';
+}
+// Enquadrar o conteúdo real, sem deformar o desenho; legenda independente da escala.
+function fitDiagram(){
+ const svg=el('lesson-visual').querySelector('.chemistry-diagram');if(!svg)return;
+ const b=svg.querySelector('.lewis-drawing').getBBox(),pad=14;
+ const w=Math.max(96,b.width+2*pad),h=Math.max(72,b.height+2*pad);
+ svg.setAttribute('viewBox',[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h].join(' '));
+ svg.style.setProperty('--diagram-ratio',String(w/h));
+ svg.dataset.single=String(svg.querySelectorAll('.lewis-symbol').length===1);
 }
 function explain(title,description){el('lesson-explanation').replaceChildren();const h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=description;el('lesson-explanation').append(h,p);}
 function controls(options,value,callback){
@@ -31,7 +40,7 @@ async function init(){
  function render(){
   el('lesson-title').textContent=TOPICS[topic];select.value=topic;el('lesson-page').textContent=(topic+1)+' / '+TOPICS.length;el('lesson-prev').disabled=topic===0;el('lesson-next').disabled=topic===5;
   [...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)));
-  visual.replaceChildren();visual.dataset.topic=topic;el('lesson-controls').replaceChildren();
+  visual.replaceChildren();visual.dataset.topic=topic;el('lesson-controls').replaceChildren();const sub=el('lesson-subcontrols');sub.replaceChildren();sub.hidden=true;
   if(topic===0){
    controls(Object.entries(PROPERTIES).map(([k,p])=>[k,p.label]),property,k=>{property=k;render();});
    const layout=document.createElement('div');layout.className='periodic-layout';const table=document.createElement('div');table.className='chem-periodic';
@@ -42,11 +51,11 @@ async function init(){
   }else if(topic===1){
    controls([['2','Dueto'],['8','Octeto'],['ex','Exceções']],oct,k=>{oct=k;render();});
    if(oct==='ex'){
-    const bar=document.createElement('div');bar.className='chemistry-controls exception-controls';
+    const bar=document.createElement('div');bar.className='chemistry-controls exception-controls';bar.setAttribute('role','group');bar.setAttribute('aria-label','Escolher composto');const modes=document.createElement('div');modes.className='chemistry-controls exception-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Representação');
     for(const [key,label] of [['BF3','BF₃'],['BCl3','BCl₃'],['BeCl2','BeCl₂']]){const b=document.createElement('button');b.type='button';b.dataset.exception=key;b.textContent=label;b.setAttribute('aria-pressed',String(exception===key));b.onclick=()=>{exception=key;render();};bar.append(b);}
     const row=rows.find(r=>r.model.id==='C-'+exception);
-    if(row)for(const [key,label] of [['chemical','Lewis'],['game','Encaixe didático']]){const b=document.createElement('button');b.type='button';b.dataset.exceptionView=key;b.textContent=label;b.setAttribute('aria-pressed',String(exceptionView===key));b.onclick=()=>{exceptionView=key;render();};bar.append(b);}
-    visual.append(bar);const model=exceptionView==='game'&&row?gameLewis(row.at(0)):exceptionLewis(exception);
+    if(row)for(const [key,label] of [['chemical','Lewis'],['game','Encaixe didático']]){const b=document.createElement('button');b.type='button';b.dataset.exceptionView=key;b.textContent=label;b.setAttribute('aria-pressed',String(exceptionView===key));b.onclick=()=>{exceptionView=key;render();};modes.append(b);}
+    sub.hidden=false;sub.append(bar,modes);const model=exceptionView==='game'&&row?gameLewis(row.at(0)):exceptionLewis(exception);
     const wrapper=document.createElement('div');wrapper.className='lewis-wrap';wrapper.innerHTML=diagram(model,'Estrutura de Lewis '+exception);visual.append(wrapper);
     explain('Octeto incompleto',exception==='BeCl2'?'No BeCl₂ molecular, o berílio tem quatro elétrons ao redor.':'No BF₃ e BCl₃, o boro tem seis elétrons ao redor. '+(exceptionView==='game'&&row?'O encaixe usa as direções das cartas, não os ângulos moleculares.':'Na geometria trigonal plana, as ligações formam ângulos de aproximadamente 120°.'));
    }else{
@@ -69,6 +78,7 @@ async function init(){
    const cards=document.createElement('div');cards.className='chemistry-example-cards';for(const c of result.cards)cards.append(photo(c));visual.append(cards);
    const link=document.createElement('a');link.href='formacoes.html';link.className='chemistry-atlas-link';link.textContent='Consultar Atlas de Formações';visual.append(link);explain('H₂O — da teoria ao jogo','Identifique os elétrons disponíveis, selecione cartas compatíveis e complete uma formação válida. O Atlas mostra bancada, formação do ponto e cartas e elétrons. A pontuação é um modelo didático.');
   }
+  fitDiagram();
  }
  select.onchange=()=>go(Number(select.value));el('lesson-prev').onclick=()=>go(Math.max(0,topic-1));el('lesson-next').onclick=()=>go(Math.min(5,topic+1));render();list.dataset.ready='true';
 }

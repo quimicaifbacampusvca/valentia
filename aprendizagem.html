@@ -135,11 +135,11 @@
   <nav id="lesson-list" aria-label="Conteúdos" class="chemistry-list"></nav>
   <article class="chemistry-detail">
    <label class="chemistry-mobile-select">Conteúdo <select id="lesson-select"></select></label>
-   <h2 id="lesson-title" tabindex="-1"></h2>
+   <nav class="chemistry-nav" aria-label="Navegar entre conteúdos"><button id="lesson-prev" aria-label="Conteúdo anterior">‹</button><div class="chemistry-current"><h2 id="lesson-title" tabindex="-1"></h2><span id="lesson-page"></span></div><button id="lesson-next" aria-label="Próximo conteúdo">›</button></nav>
    <div id="lesson-controls" class="chemistry-controls"></div>
-   <div id="lesson-visual" class="chemistry-visual"></div>
+   <div id="lesson-subcontrols" class="chemistry-subcontrols" hidden></div><div id="lesson-visual" class="chemistry-visual"></div>
    <div id="lesson-explanation" class="chemistry-explanation" aria-live="polite"></div>
-   <nav class="chemistry-nav" aria-label="Navegar entre conteúdos"><button id="lesson-prev" aria-label="Conteúdo anterior">‹</button><span id="lesson-page"></span><button id="lesson-next" aria-label="Próximo conteúdo">›</button></nav>
+   
   </article>
  </div>
  <p id="lesson-error" role="alert" hidden>Não foi possível carregar os conteúdos.</p>
