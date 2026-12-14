@@ -1,4 +1,4 @@
-import {loadCatalog} from './catalog-library.js';
+import {loadOfficialStock} from './catalog-library.js';
 import {buildAtlas,labels,normalizeQuery,cardAvailability} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
 const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
@@ -42,7 +42,7 @@ function drawAvailability(result,row,catalog){
  el('atlas-stage').replaceChildren(header,grid);
 }
 async function init(){
- const catalog=await loadCatalog(fetch),rows=buildAtlas(catalog);
+ const catalog=await loadOfficialStock(fetch),rows=buildAtlas(catalog);
  let filtered=[],index=0,variant=0,view='bench';
  const type=el('formation-type'),search=el('formation-search'),list=el('formation-results');
  function detail(){

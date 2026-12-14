@@ -70,8 +70,8 @@ export function metallicModels(pool){
   rows.push({model:{id:'metal-'+id,label:symbols.join(' – '),type:'metalica'},name,count:1,at:i=>i===0?result:undefined,symbols,conceptual:false,composition});
  }
  for(const [symbol,cards] of groups){
-  const result={label:cards[0].nome,cards:[...cards]};
-  rows.push({model:{id:'metal-pure-'+symbol,label:symbol,type:'metalica'},name:cards[0].nome+' — rede uniforme',count:1,at:i=>i===0?result:undefined,symbols:[symbol],conceptual:!match('metalica',cards),composition:{[symbol]:cards.length}});
+  const sample=cards.slice(0,5),result={label:cards[0].nome,cards:sample};
+  rows.push({model:{id:'metal-pure-'+symbol,label:symbol,type:'metalica'},name:cards[0].nome+' — rede uniforme',count:1,at:i=>i===0?result:undefined,symbols:[symbol],conceptual:!match('metalica',sample),composition:{[symbol]:sample.length}});
  }
  return rows.slice(0,30);
 }

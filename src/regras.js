@@ -1,4 +1,4 @@
-import {loadCatalog} from './catalog-library.js';
+import {loadOfficialStock} from './catalog-library.js';
 import {buildRules} from './domain/regras.js';
 const root=document.querySelector('#rules');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -77,4 +77,4 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  stop();if('replay'in d)step=0;else if('stepPrev'in d)step--;else if('stepNext'in d)step++;render();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();render();}});
-loadCatalog(fetch).then(c=>{modules=buildRules(c);render();}).catch(e=>{root.textContent='Não foi possível carregar o manual: '+e.message;root.setAttribute('aria-busy','false');root.setAttribute('role','alert');});
+loadOfficialStock(fetch).then(c=>{modules=buildRules(c);render();}).catch(e=>{root.textContent='Não foi possível carregar o manual: '+e.message;root.setAttribute('aria-busy','false');root.setAttribute('role','alert');});

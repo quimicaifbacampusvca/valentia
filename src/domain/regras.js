@@ -1,6 +1,6 @@
 // Cenas isoladas do manual. A montagem inicial de uma cena é um recorte
 // didático de uma partida; as transições são executadas pelo motor oficial.
-import {TYPES,LABELS,start,begin,give,place,reveal,move,match,confirmClaim,availableClaims,canMove,canDeferClaim,deferClaim,returnPending,destinations} from './mesa-teste.js';
+import {TYPES,LABELS,isLimited,start,begin,give,place,reveal,move,match,confirmClaim,availableClaims,canMove,canDeferClaim,deferClaim,returnPending,destinations} from './mesa-teste.js';
 export const MODULES=[
  {id:'objetivo',name:'Objetivo',icon:'trophy'},
  {id:'baralho',name:'Baralho',icon:'cards'},
@@ -14,7 +14,7 @@ export const MODULES=[
 const rng=()=>.999999;
 const fresh=(catalog,n=3)=>start(catalog,n,rng,{manualClaims:true});
 const all=s=>[...s.deck,...(s.open?[s.open]:[]),...s.discard,...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(k=>[...p.zones[k],...(p.wins[k]?.cards??[])]))];
-export function assertStock(s){const cards=all(s);if(cards.length!==98||new Set(cards.map(c=>c.uid)).size!==98)throw Error('Cena alterou o estoque oficial.');}
+export function assertStock(s){const cards=all(s);const total=isLimited(s)?156:98;if(cards.length!==total||new Set(cards.map(c=>c.uid)).size!==total)throw Error('Cena alterou o estoque oficial.');}
 function take(s,id){const i=s.deck.findIndex(c=>c.id===id);if(i>=0)return s.deck.splice(i,1)[0];if(s.open?.id===id){const c=s.open;s.open=s.deck.pop()??null;return c;}throw Error('Carta indisponível: '+id);}
 function top(s,id){const c=take(s,id);s.deck.push(c);}
 function opened(s,id){const c=take(s,id);if(s.open)s.deck.push(s.open);s.open=c;}
@@ -44,18 +44,18 @@ function objective(c){
 function deck(c){
  const sample=c.find(x=>x.id==='008-01');
  return [demo('frente','Frente',[frame('Anatomia da carta','Número atômico, família, símbolo, elétrons de valência e categorias permitidas.',[group('Frente', [sample],'detail')],[stat('Número atômico',sample.numero_atomico),stat('Família',sample.familia),stat('Elétrons de valência',sample.eletrons_valencia),stat('Categorias',sample.abordagens.map(k=>LABELS[k]).join(' · '))])]),
- ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.',[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Revele a frente somente após definir o destinatário.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
+ ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',(kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.')+(c.length===156?' O baralho tem 52 cartas desta classe.':''),[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Revele a frente somente após definir o destinatário.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
 }
 function preparation(c,n){
  const s=fresh(c,n);
- return demo('j'+n,n+' jogadores',[frame('Mesa inicial','Baralho de 98 cartas, para dois a seis participantes. Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',97),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
+ return demo('j'+n,n+' jogadores',[frame('Mesa inicial','Baralho de '+(isLimited(s)?156:98)+' cartas, para dois a seis participantes. Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',s.deck.length),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
 }
 function turn(c){
  const s=fresh(c);opened(s,'001-02');top(s,'012-01');begin(s,rng);
  const fs=[frame('1 · Carta fechada','O jogador da vez escolhe o destinatário pelo verso, sem ver a frente.',piles(s),[stat('Vez','J1'),stat('Destino','J2')],s)];
  give(s,1,rng);fs.push(frame('2 · Revelação','A carta fechada é revelada ao destinatário escolhido.',[group('J2 recebe',[s.pending.card],'detail')],[stat('Categorias',destinations(s).map(k=>LABELS[k]).join(' · '))],s));
  place(s,'ionica');fs.push(frame('3 · Incorporar','O destinatário escolhe a categoria. Na fechada com uma única categoria permitida e disponível, a incorporação é automática.',[banks(s,'ionica',1),...piles(s).slice(1,2)],[stat('Realocação',canMove(s,1)?'J2':'—')],s));
- give(s,2,rng);fs.push(frame('4 · Carta aberta','Escolha o destinatário da carta aberta. Pode ser a mesma pessoa, outro jogador ou você.',[group('J3 recebe',[s.pending.card],'detail'),banks(s,'ionica',1)],[stat('Realocação','J2 e J3')],s));
+ give(s,2,rng);fs.push(frame('4 · Carta aberta','Escolha o destinatário da carta aberta. Pode ser a mesma pessoa, outro jogador ou você.',[group('J3 recebe',[s.pending.card],'detail'),banks(s,'ionica',1)],[stat('Realocação',isLimited(s)?'J3':'J2 e J3')],s));
  place(s,'covalente');fs.push(frame('5 · Incorporar e validar','A aberta exige confirmação. O dono valida as formações disponíveis, inclusive após a fechada.',[banks(s,'ionica',1),banks(s,'covalente',2)],[],s));
  reveal(s,rng);fs.push(frame('6 · Próxima vez','Revele a próxima carta aberta e passe a vez. No modo local, passe também o dispositivo.',piles(s),[stat('Vez','J'+(s.active+1)),stat('Turno',s.turn)],s));
  return demo('ciclo','Ciclo completo',fs);
@@ -87,6 +87,27 @@ function windowDemo(c){
  give(s,2,rng);fs.push(frame('Aberta entregue','Os dois destinatários podem realocar até a incorporação da aberta. Na validação, somente o dono da formação pode realocar.',[banks(s,'ionica',1),group('J3 recebe',[s.pending.card])],[stat('Pode realocar','J2 e J3')],s));
  place(s,'covalente');fs.push(frame('Aberta incorporada','A janela de realocação encerra; cartas conquistadas continuam bloqueadas.',[banks(s,'ionica',1),banks(s,'covalente',2)],[stat('Realocação','Bloqueada')],s));return demo('janela','Quando?',fs);
 }
+function limitedWindow(c){
+ const s=fresh(c);opened(s,'001-02');top(s,'012-01');seed(s,'ionica',['020-01'],2);begin(s,rng);
+ const fs=[frame('Antes da distribuição','A realocação está bloqueada.',piles(s),[stat('Realocação','Bloqueada')],s)];
+ give(s,1,rng);place(s,'ionica');fs.push(frame('Fechada incorporada','Receber a fechada não dá direito à realocação.',[banks(s,'ionica',1)],[stat('Realocação','Bloqueada')],s));
+ give(s,2,rng);fs.push(frame('Aberta entregue','Somente o destinatário da carta aberta pode transferir uma carta em construção, antes de incorporá-la. Vale também quando o jogador entrega a carta a si mesmo.',[banks(s,'ionica',2),group('J3 recebe',[s.pending.card])],[stat('Realocação','J3 · 1 disponível')],s));
+ place(s,'covalente');fs.push(frame('Aberta incorporada','A oportunidade não utilizada expira. Conquistas permanecem bloqueadas.',[banks(s,'ionica',2),banks(s,'covalente',2)],[stat('Realocação','Bloqueada')],s));
+ return demo('janela','Quando?',fs);
+}
+function limitedMove(c){
+ const s=fresh(c);seed(s,'ionica',['012-01','020-01']);seed(s,'metalica',['013-01']);openPhase(s,'001-02');give(s,0,rng);
+ const fs=[frame('Uma transferência opcional','O destinatário pode escolher uma carta em construção compatível com outra categoria.',[banks(s,'ionica'),banks(s,'metalica')],[stat('Realocação','1 disponível')],s)];
+ move(s,0,'ionica',s.players[0].zones.ionica[0].uid,'metalica');
+ fs.push(frame('Transferência concluída','A carta vai ao fim da categoria de destino. Não há troca, reordenação ou segunda transferência nesta entrega.',[banks(s,'ionica'),banks(s,'metalica')],[stat('Realocação','Utilizada')],s));
+ place(s,'covalente');fs.push(frame('Incorporar a aberta','Depois da incorporação, não é mais possível realocar.',[banks(s,'metalica'),banks(s,'covalente')],counter(s),s));return demo('mover','Transferir',fs);
+}
+function limitedOrder(c){
+ const s=fresh(c);seed(s,'covalente',['001-02','008-01']);openPhase(s,'001-03');give(s,0,rng);
+ const fs=[frame('Planeje a ordem','A nova carta entra no fim da bancada. Não é possível reordenar as cartas existentes.',[banks(s,'covalente'),group('Carta recebida',[s.pending.card])],counter(s),s)];
+ place(s,'covalente');fs.push(frame('H–O–H','A sequência compatível permite validar a água.',[banks(s,'covalente')],counter(s),s));
+ claim(s,0,'covalente','H₂O');fs.push(frame('Cartas fixadas','As cartas conquistadas não podem ser realocadas.',[group('H₂O',s.players[0].wins.covalente.cards,'conquest')],counter(s),s));return demo('ordem','Posições',fs);
+}
 function burst(c,kind){
  const s=fresh(c);
  if(kind==='duplicidade'){
@@ -117,7 +138,7 @@ export function buildRules(catalog){
  objetivo:()=>[objective(catalog)],baralho:()=>deck(catalog),
  preparacao:()=>[2,3,4,5,6].map(n=>preparation(catalog,n)),turno:()=>[turn(catalog)],
  formacoes:()=>[formation(catalog,'metalica',METAL,'Rede metálica','Cinco cartas metálicas compatíveis formam uma rede.'),formation(catalog,'ionica',SALT,'NaCl','Monte a proporção iônica homologada com cartas compatíveis.'),formation(catalog,'covalente',WATER,'H₂O','Monte ligações covalentes com as variantes, posições e exceções homologadas.')],
- realocacao:()=>[windowDemo(catalog),reallocate(catalog),reallocate(catalog,true),rearrange(catalog)],
+ realocacao:()=>catalog.length===156?[limitedWindow(catalog),limitedMove(catalog),limitedOrder(catalog)]:[windowDemo(catalog),reallocate(catalog),reallocate(catalog,true),rearrange(catalog)],
  estouro:()=>['saturacao','duplicidade','eletronico'].map(k=>burst(catalog,k)),
  encerramento:()=>[objective(catalog),recycle(catalog),end(catalog)]
  })[m.id]()}));
