@@ -1,4 +1,5 @@
 import {mountArena} from './arena.js';
+import {openConsent} from './analytics/consent-view.js';
 import {mountVictory} from './ui/victory-view.js';
 import { rpc, configured } from './online-client.js';
 import { arrangeMatch } from './workspace.js';
@@ -216,6 +217,7 @@ function render() {
     sessionStorage.removeItem('valentia.room');
     entry();
   });
+  const consent=root.querySelector('[data-consent-open]');if(consent&&!s)consent.onclick=()=>openConsent({online:true,trigger:consent});
   on('begin', () => act('start', {protocol:'arena-v2',manualClaims:true}));
   for (const source of ['open', 'hidden'])
     on(source, () =>

@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {POLICY,SECTIONS} from '../src/analytics/policy.js';
+import {DEFAULT_CONFIG,policyReady,canCollect,previewChoice} from '../src/analytics/consent.js';
+const config={enabled:true,policy:{approved:true,version:'1.0-test',controller:'Fixture',contact:'fixture@example.invalid',retentionDays:30}};
+const participants=[0,1].map(seat=>({seat,choice:'allow',read:true,adult:true,version:'1.0-test',decidedAt:100}));
+const fixture={config,participants,playerCount:2,startedAt:200};
+test('minuta e configuração real falham fechadas',()=>{assert.equal(POLICY.approved,false);assert.equal(DEFAULT_CONFIG.enabled,false);assert.equal(policyReady(DEFAULT_CONFIG),false);assert.equal(canCollect({...fixture,config:DEFAULT_CONFIG}),false);assert.equal(canCollect({...fixture,config:{enabled:true,policy:POLICY}}),false);assert.equal(SECTIONS.length,8);});
+test('autorização exige escolha explícita, leitura e maioridade; recusa incondicional',()=>{assert.equal(previewChoice('',true,true),null);assert.equal(previewChoice('allow',false,true),null);assert.equal(previewChoice('allow',true,false),null);assert.equal(previewChoice('allow',true,true),'allow');assert.equal(previewChoice('deny',false,false),'deny');});
+test('contrato exige unanimidade anterior ao início, versão e ausência de revogação',()=>{assert.equal(canCollect(fixture),true);for(const patch of [{choice:'deny'},{adult:false},{read:false},{revoked:true},{decidedAt:201},{version:'old'},{seat:0}])assert.equal(canCollect({...fixture,participants:[participants[0],{...participants[1],...patch}]}),false);assert.equal(canCollect({...fixture,participants:participants.slice(0,1)}),false);assert.equal(canCollect({...fixture,source:'simulation'}),false);assert.equal(canCollect({...fixture,config:{...config,enabled:false}}),false);assert.equal(canCollect({...fixture,config:{...config,policy:{...config.policy,contact:null}}}),false);});

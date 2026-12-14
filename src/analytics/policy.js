@@ -1,0 +1,12 @@
+// Minuta para homologação institucional. Não constitui consentimento válido.
+export const POLICY=Object.freeze({version:'minuta-0.1',approved:false,controller:null,contact:null,retentionDays:null});
+export const SECTIONS=Object.freeze([
+ ['Finalidade','A proposta é analisar o equilíbrio, a duração, as estratégias e a diversidade de ligações químicas do Valentia para melhorar o jogo e seus recursos educacionais. Não autoriza pesquisa científica com participantes, publicidade ou avaliação individual de estudantes.'],
+ ['Dados previstos','Identificador aleatório por partida, número de participantes, modo local ou online, versão das regras, duração, turnos, assentos, entregas, categorias escolhidas, compostos e variantes formadas, conquistas, realocações, adiamentos, estouros, reciclagens e desfecho.'],
+ ['Dados excluídos','A base analítica não receberá nomes, apelidos, e-mails, código da sala, identificadores de contas, escola, localização, conversas ou o estado integral da sala. Assentos e eventos podem ser dados pseudonimizados; não prometemos anonimato absoluto.'],
+ ['Quem pode acessar','A proposta prevê banco e aplicação analítica independentes, acesso restrito a pessoas autorizadas e divulgação apenas de estatísticas agregadas. A identificação do controlador, contato, operadores, compartilhamentos e eventual transferência internacional ainda depende de validação institucional.'],
+ ['Prazo e direitos','Antes da ativação será definido o prazo de retenção, o procedimento de acesso, correção, revogação, exclusão e o canal de atendimento. A revogação será tão simples quanto autorizar; dados identificáveis deverão seguir as regras de eliminação aplicáveis.'],
+ ['Sua escolha','Participar é voluntário. Recusar, fechar ou não responder não impede jogar. A partida só poderá integrar a análise se todos os participantes elegíveis autorizarem individualmente antes do início. A escolha não será mostrada aos demais jogadores.'],
+ ['Menores de idade','Nesta fase, a proposta exclui a coleta de partidas com menores de 18 anos ou idade não confirmada. Não solicitamos data de nascimento nem documentos. Menores podem jogar normalmente sem compartilhar.'],
+ ['Estado atual','Esta é uma demonstração do formulário. A coleta analítica está desativada. Nenhuma resposta desta prévia será armazenada ou transmitida. O funcionamento das salas online continua usando os dados operacionais necessários, separadamente.']
+]);
