@@ -11,7 +11,7 @@ function reset(mode,goal=training?.goal??'C-H2O'){training=newTraining(catalog,m
 function renderLibrary(){
  const holder=root.querySelector('#lab-stock');if(!holder)return;
  const cards=filterCatalog(selectable(training),{query,family});
- holder.innerHTML='<p class="lab-stock-count">'+cards.length+' disponíveis no monte</p><div class="lab-cards">'+cards.map(c=>'<button type="button" data-pick="'+esc(c.uid)+'" aria-label="Selecionar '+esc(c.nome+' '+c.id)+'" title="'+esc(c.nome+' · '+c.id)+'">'+img(c)+'<small>'+esc(c.simbolo+' · '+c.id)+'</small></button>').join('')+'</div>';
+ holder.innerHTML='<p class="lab-stock-count">'+cards.length+' disponíveis para seleção</p><div class="lab-cards">'+cards.map(c=>'<button type="button" data-pick="'+esc(c.uid)+'" aria-label="Selecionar '+esc(c.nome+' '+c.id)+'" title="'+esc(c.nome+' · '+c.id)+'">'+img(c)+'<small>'+esc(c.simbolo+' · '+c.id)+'</small></button>').join('')+'</div>';
 }
 function render(){
  const t=training,s=t.state,p=s.players[0],phase=s.phase,possible=editable(t),choices=phase==='claim'?claims(t):[];

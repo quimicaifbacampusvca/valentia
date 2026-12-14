@@ -8,12 +8,12 @@ export function newTraining(catalog,mode='free',goal='C-H2O',random=Math.random)
  const state=start(catalog,2,random,{manualClaims:true});state.players[0].name='Você';state.players[1].name='Lugar inativo';begin(state,random);
  return {state,mode,goal,history:[],random};
 }
-export function selectable(t){const s=t.state;return t.mode!=='random'&&['hidden','open'].includes(s.phase)?s.deck:[];}
+export function selectable(t){const s=t.state;return t.mode!=='random'&&['hidden','open'].includes(s.phase)?[...s.deck,...(s.open?[s.open]:[])]:[];}
 export function chooseCard(t,uid){
  const s=t.state;if(!selectable(t).some(c=>c.uid===uid))throw Error('Carta indisponível nesta etapa.');
  const i=s.deck.findIndex(c=>c.uid===uid);
- if(s.phase==='hidden'){[s.deck[i],s.deck[s.deck.length-1]]=[s.deck[s.deck.length-1],s.deck[i]];}
- else{const card=s.deck[i];if(s.open)s.deck[i]=s.open;else s.deck.splice(i,1);s.open=card;}
+ if(s.phase==='hidden'){if(i<0){const top=s.deck.length-1;[s.deck[top],s.open]=[s.open,s.deck[top]];}else [s.deck[i],s.deck[s.deck.length-1]]=[s.deck[s.deck.length-1],s.deck[i]];}
+ else{if(i<0)return;const card=s.deck[i];if(s.open)s.deck[i]=s.open;else s.deck.splice(i,1);s.open=card;}
 }
 export function trainingScore(t){return TYPES.filter(k=>t.state.players[0].wins[k]).length;}
 export function goalReached(t){const g=GOALS.find(g=>g.id===t.goal),w=t.state.players[0].wins[g.type];return !!w&&(g.id==='metal'||w.modelId===g.id);}
