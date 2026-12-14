@@ -5,7 +5,20 @@ for(const [name,width,height] of [['fullhd',1920,1080],['notebook',1366,768],['d
  try{
   await page.goto('http://127.0.0.1:8000/aprendizagem.html');await page.locator('#lesson-list[data-ready=true]').waitFor({state:'attached'});
   async function shot(label){await page.evaluate(()=>document.fonts.ready);await page.locator('#lesson-visual img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);const layout=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom};};return {panel:rect('.chemistry-panel'),workspace:rect('.chemistry-workspace'),detail:rect('.chemistry-detail'),nav:rect('.chemistry-nav'),visual:rect('#lesson-visual'),text:rect('#lesson-explanation p'),scroll:document.documentElement.scrollHeight};});
-  assert.ok(layout.detail.w>=160&&layout.visual.w>=layout.detail.w*.90,label+' largura da área de conteúdo: '+JSON.stringify(layout));
+  const desktopLayout=width>800&&!(width<=950&&height<=500);
+  if(desktopLayout){
+   const rail=await page.locator('.chemistry-toolrail').boundingBox(),list=await page.locator('#lesson-list').boundingBox();
+   assert.ok(rail&&rail.width>=64&&rail.x>=list.x+list.width-1&&rail.x-(list.x+list.width)<=24,label+' doca não está junto da lista');
+   assert.ok(Math.abs(rail.y-list.y)<=4&&rail.x+rail.width<=layout.visual.x+1,label+' doca invade desenho');
+   assert.ok(layout.visual.w>=layout.detail.w-rail.width-18,label+' largura da área de desenho');
+   const buttons=await page.locator('.chemistry-toolrail button:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+   assert.ok(buttons.length>=2,label+' controles ausentes');
+   for(let i=0;i<buttons.length;i++){const b=buttons[i];assert.ok(b.x>=rail.x-1&&b.x+b.w<=rail.x+rail.width+1&&b.h>=40,label+' botão fora da doca');if(i)assert.ok(b.y>=buttons[i-1].y+buttons[i-1].h-1,label+' botões não estão em coluna');}
+  }else{
+   assert.ok(layout.visual.w>=layout.detail.w*.90,label+' largura da área mobile');
+   assert.equal(await page.locator('.chemistry-toolrail').evaluate(n=>getComputedStyle(n).display),'contents');
+  }
+  assert.ok(layout.detail.w>=160,label+' largura da área de conteúdo: '+JSON.stringify(layout));
   assert.ok(layout.text.w>=Math.min(180,layout.detail.w*.70)&&layout.text.h<260,label+' texto comprimido: '+JSON.stringify(layout.text));
   if(width<=800||(width<=950&&height<=500)){assert.ok(layout.detail.w>=layout.workspace.w*.95&&layout.detail.w>=width*.78,label+' coluna mobile colapsada: '+JSON.stringify(layout));assert.ok(layout.nav.w>=layout.detail.w*.95,label+' navegação estreita');}
   if(width<=800&&height>width){assert.ok(layout.panel.bottom>=height-20,label+' área inferior ociosa');assert.ok(layout.scroll<=height+500,label+' rolagem excessiva: '+layout.scroll);if(['02-dueto','02-octeto','02-dueto-encaixe','02-octeto-encaixe'].includes(label))assert.ok(layout.scroll<=height+(width<=360?240:80),label+' rolagem dos exemplos: '+layout.scroll);if(['03-atomos','03-transferencia','03-ions','04-simples','04-dupla','04-tripla'].includes(label))assert.ok(layout.scroll<=height+40,label+' rolagem desnecessária: '+layout.scroll);}

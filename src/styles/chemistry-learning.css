@@ -93,12 +93,12 @@
   grid-template-areas:"nav" "controls" "visual" "sub" "explanation";
   grid-template-rows:auto auto auto auto auto;align-items:stretch}
  .chemistry-detail>.chemistry-nav{grid-area:nav}
- .chemistry-detail>#lesson-controls{grid-area:controls}
+ .chemistry-detail .chemistry-toolrail>#lesson-controls{grid-area:controls}
  .chemistry-detail>#lesson-visual{grid-area:visual}
- .chemistry-detail>#lesson-subcontrols{grid-area:sub}
+ .chemistry-detail .chemistry-toolrail>#lesson-subcontrols{grid-area:sub}
  .chemistry-detail>#lesson-explanation{grid-area:explanation}
- .chemistry-detail>.chemistry-nav,.chemistry-detail>#lesson-controls,
- .chemistry-detail>#lesson-visual,.chemistry-detail>#lesson-subcontrols,
+ .chemistry-detail>.chemistry-nav,.chemistry-detail .chemistry-toolrail>#lesson-controls,
+ .chemistry-detail>#lesson-visual,.chemistry-detail .chemistry-toolrail>#lesson-subcontrols,
  .chemistry-detail>#lesson-explanation{width:100%;min-width:0;box-sizing:border-box}
  .chemistry-detail[data-topic="1"] .chemistry-subcontrols:not([hidden]){
   display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;
@@ -147,4 +147,34 @@
 }
 @media(max-width:800px) and (orientation:portrait){
  .lewis-comparison .lewis-figure figcaption{overflow-wrap:normal}
+}
+
+/* Doca contextual: uma coluna junto à lista, sem duplicar botões. */
+.chemistry-toolrail{display:contents}
+@media (min-width:951px),(min-width:801px) and (min-height:501px){
+ .chemistry-detail{
+  --toolrail-width:152px;
+  grid-template-columns:var(--toolrail-width) minmax(0,1fr);
+  grid-template-areas:"rail nav" "rail visual" "rail explanation";
+  grid-template-rows:auto auto auto;align-items:start;column-gap:12px
+ }
+ .chemistry-detail[data-topic="1"]{--toolrail-width:64px}
+ .chemistry-detail>.chemistry-toolrail{
+  grid-area:rail;display:flex;flex-direction:column;align-items:stretch;
+  gap:10px;min-width:0;align-self:start;
+  padding-right:8px;border-right:1px solid var(--line);box-sizing:border-box
+ }
+ .chemistry-detail>.chemistry-nav{grid-area:nav}
+ .chemistry-detail>#lesson-visual{grid-area:visual}
+ .chemistry-detail>#lesson-explanation{grid-area:explanation}
+ .chemistry-toolrail .chemistry-controls{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  flex-wrap:nowrap;gap:5px;width:100%;min-width:0
+ }
+ .chemistry-toolrail .chemistry-controls button{width:100%;min-width:0;white-space:normal;text-align:center}
+ .chemistry-toolrail .chemistry-controls .lesson-icon{width:44px;min-width:44px;align-self:center}
+ .chemistry-toolrail #lesson-subcontrols:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .chemistry-toolrail #lesson-subcontrols .chemistry-controls{border-top:1px solid var(--line);padding-top:8px}
+ .chemistry-toolrail #lesson-subcontrols .exception-modes{align-items:center}
+ .chemistry-toolrail .exception-controls button{padding-inline:4px}
 }
