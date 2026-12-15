@@ -9,7 +9,8 @@ const historical=new Set(profiles.slice(0,6));
 let n=2;
 const duels=process.argv.includes('--duelos');
 const triples=process.argv.includes('--trios');
-assert.ok(!(duels&&triples),'Escolha uma bateria por execução');
+const quads=process.argv.includes('--quartetos');
+assert.ok([duels,triples,quads].filter(Boolean).length<=1,'Escolha uma bateria por execução');
 const composition='expanded';
 const relocationMode='limited';
 
@@ -249,6 +250,33 @@ if(duels){
  }
  assert.equal(orbit,26);assert.equal(results.length,364);assert.equal(done.size,364);
  assert.ok(Object.values(entries).every(x=>x===78));assert.ok(perSeat.every(row=>Object.values(row).every(x=>x===26)));
+}else if(quads){
+ n=4;const perSeat=Array.from({length:n},()=>Object.fromEntries(profiles.map(p=>[p,0])));seatCounts[n]=perSeat;
+ // Órbitas completas de 14 e órbitas antipodais de 7. As últimas
+ // invertem os pares baixo/alto alternadamente para equilibrar os assentos.
+ const done=new Set(),key=xs=>[...xs].sort((a,b)=>a-b).join(':');
+ let orbit=0,short=0,full=0;
+ for(const quartet of combinations(Array.from({length:14},(_,i)=>i),4)){
+  if(done.has(key(quartet)))continue;
+  const antipodal=key(quartet)===key(quartet.map(i=>(i+7)%14));
+  const base=shuffled(quartet,rng((20261214+Math.imul(orbit+1,65537))>>>0));
+  const low=quartet.filter(i=>i<7);
+  for(let shift=0;shift<(antipodal?7:14);shift++){
+   let indices;
+   if(antipodal){
+    const [x,y]=low.map(i=>(i+shift)%7);
+    indices=short%2?[x+7,x,y+7,y]:[x,x+7,y,y+7];
+   }else indices=base.map(i=>(i+shift)%14);
+   const k=key(indices);assert.ok(!done.has(k),'Quarteto duplicado');done.add(k);
+   const roles=indices.map(i=>order[i]),seed=(20261214+Math.imul(orbit+1,65537)+Math.imul(shift+1,1009)+4*7919)>>>0;
+   roles.forEach((p,seat)=>{entries[p]++;perSeat[seat][p]++;});schedule.push({n,seed,roles});
+   results.push(play(seed,roles,shift,orbit,results.length));
+  }
+  if(antipodal)short++;else full++;orbit++;
+ }
+ assert.equal(full,70);assert.equal(short,3);assert.equal(results.length,1001);assert.equal(done.size,1001);
+ assert.ok(Object.values(entries).every(x=>x===286));
+ assert.ok(perSeat.every(row=>Object.values(row).every(x=>x===71||x===72)));
 }else for(n=2;n<=6;n++){
  const perSeat=Array.from({length:n},()=>Object.fromEntries(profiles.map(p=>[p,0])));seatCounts[n]=perSeat;
  for(let m=0;m<20;m++){
@@ -259,18 +287,19 @@ if(duels){
   results.push(play(seed,roles,0,m,results.length));
  }
 }
-if(!duels&&!triples){assert.equal(results.length,100);assert.equal(Object.values(entries).reduce((a,b)=>a+b,0),400);assert.ok(Math.max(...Object.values(entries))-Math.min(...Object.values(entries))<=1);}
+if(!duels&&!triples&&!quads){assert.equal(results.length,100);assert.equal(Object.values(entries).reduce((a,b)=>a+b,0),400);assert.ok(Math.max(...Object.values(entries))-Math.min(...Object.values(entries))<=1);}
 const summary=profiles.map(profile=>{
  const exposure=results.flatMap(r=>r.roles.flatMap((role,seat)=>role===profile?[{r,seat,stats:r.stats[seat]}]:[])),wins=exposure.filter(x=>x.r.winner===x.seat),totals=counters(),contexts={};
  for(const x of exposure){for(const k of Object.keys(totals))totals[k]+=x.stats[k];for(const [key,v] of Object.entries(x.r.contexts))if(key.startsWith(profile+':'))contexts[key.slice(profile.length+1)]=(contexts[key.slice(profile.length+1)]??0)+v;}
  return {profile,entries:exposure.length,wins:wins.length,winPct:100*wins.length/exposure.length,expectedWins:exposure.reduce((s,x)=>s+1/x.r.roles.length,0),totals,contexts};
 });
 const quantile=(xs,q)=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*q)];};
-const bySize=(duels?[2]:triples?[3]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9)};});
-const report={rulesVersion:'limited-v1',matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
-const output=duels?'duelos-14-resultados':triples?'trios-14-resultados':'piloto-14-resultados';
+const bySize=(duels?[2]:triples?[3]:quads?[4]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9)};});
+const report={rulesVersion:'limited-v1',matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':quads?'quartetos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
+const output=duels?'duelos-14-resultados':triples?'trios-14-resultados':quads?'quartetos-14-resultados':'piloto-14-resultados';
 await fs.mkdir(output,{recursive:true});await fs.writeFile(output+'/relatorio.json',JSON.stringify(report));
 if(duels){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
 if(triples){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,perfil_c,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b,pontos_c',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
+if(quads){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,perfil_c,perfil_d,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b,pontos_c,pontos_d',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
 await fs.writeFile(output+'/perfis.csv',['perfil,exposicoes,vitorias,vitorias_pct,vitorias_esperadas,'+Object.keys(counters()).join(','),...summary.map(x=>[x.profile,x.entries,x.wins,x.winPct.toFixed(2),x.expectedWins.toFixed(2),...Object.values(x.totals)].join(','))].join('\n'));
 console.log(JSON.stringify({...report,results:undefined,schedule:undefined,seatCounts:undefined},null,2));

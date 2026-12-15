@@ -1,0 +1,27 @@
+name: PR 20 — 1001 quartetos únicos dos 14 perfis
+on:
+  pull_request:
+    branches: [main, feat/consentimento-analytics, feat/baralho-156-simulacoes]
+    paths:
+      - 'scripts/piloto-14-perfis.mjs'
+      - '.github/workflows/quartetos-14-perfis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quartetos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node scripts/piloto-14-perfis.mjs --quartetos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quartetos-14-perfis-1001-partidas
+          path: quartetos-14-resultados/
+          if-no-files-found: error
