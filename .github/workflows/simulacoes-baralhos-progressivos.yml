@@ -1,0 +1,39 @@
+name: PR 20 — 3458 partidas com baralhos progressivos
+on:
+  pull_request:
+    branches: [main, feat/consentimento-analytics, feat/baralho-156-simulacoes]
+    paths:
+      - 'scripts/piloto-14-perfis.mjs'
+      - 'scripts/baralho-por-jogadores.mjs'
+      - 'tests/baralho-por-jogadores.test.js'
+      - '.github/workflows/simulacoes-baralhos-progressivos.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulacao:
+    name: ${{ matrix.players }} jogadores / ${{ matrix.cards }} cartas / ${{ matrix.matches }} partidas
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {players: 2, cards: 99, matches: 91, mode: duelos}
+          - {players: 3, cards: 105, matches: 364, mode: trios}
+          - {players: 4, cards: 111, matches: 1001, mode: quartetos}
+          - {players: 5, cards: 120, matches: 2002, mode: quintetos}
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node scripts/piloto-14-perfis.mjs --${{ matrix.mode }} --baralho-progressivo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: progressivo-${{ matrix.players }}j-${{ matrix.cards }}cartas-${{ matrix.matches }}partidas
+          path: progressivo-${{ matrix.mode }}-14-resultados/
+          if-no-files-found: error
