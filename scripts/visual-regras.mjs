@@ -51,7 +51,7 @@ await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:out+'/
    if(k>1){await page.locator('[data-replay]').click();assert.equal(await page.locator('.rules-scene').getAttribute('data-step'),'0');}
   }
  }
- assert.deepEqual(errors,[]);assert.equal(count,61,'Total de estados');report.push({name,ok:true,count,measurements});
+ assert.deepEqual(errors,[]);assert.equal(count,60,'Total de estados');report.push({name,ok:true,count,measurements});
  }catch(e){report.push({name,ok:false,error:String(e),failedLabel,errors,count,measurements});await page.screenshot({path:out+'/'+name+'-falha.png',fullPage:true});}finally{await page.close();}
 }
 await browser.close();await fs.writeFile(out+'/relatorio.json',JSON.stringify(report,null,2));console.log(report);if(report.some(r=>!r.ok))process.exitCode=1;

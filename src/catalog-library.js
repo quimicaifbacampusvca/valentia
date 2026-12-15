@@ -1,5 +1,14 @@
 import { FAMILIES, normalizeCard, validateCatalog } from './domain/card-contract.js';
 
+import {expandedStock} from './domain/stock-156.js';
+
+// loadCatalog preserva as 98 variantes históricas para auditorias e simulações.
+export async function loadOfficialStock(fetcher){
+ const base=await loadCatalog(fetcher),response=await fetcher('assets/cartas/variantes-aprovadas.json');
+ if(!response.ok)throw Error('Não foi possível carregar as variantes homologadas.');
+ return expandedStock(base,await response.json()).stock;
+}
+
 const norm = (value) =>
   String(value ?? '')
     .normalize('NFD')

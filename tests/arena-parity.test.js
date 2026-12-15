@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
 import {arenaCatalog} from '../supabase/functions/valentia-room/arena-catalog.js';
+import * as arena from '../supabase/functions/valentia-room/arena-engine.js';
 import {loadCatalog} from '../src/catalog-library.js';
+// Fixtures do protocolo anterior: mantêm cobertura de salas já iniciadas.
+function startLegacy(room){room.state=arena.start(arenaCatalog,room.members.length);room.state.protocol='arena-v2';arena.begin(room.state);}
 test('motor idêntico cliente e servidor',()=>assert.equal(fs.readFileSync(new URL('../src/domain/mesa-teste.js',import.meta.url),'utf8'),fs.readFileSync(new URL('../supabase/functions/valentia-room/arena-engine.js',import.meta.url),'utf8')));
 test('catálogo servidor tem IDs e artes oficiais',async()=>{const cat=await loadCatalog(async path=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+path,import.meta.url),'utf8'))}));assert.deepEqual(arenaCatalog.map(c=>[c.id,c.frontUrl,c.backUrl,c.abordagens]),cat.map(c=>[c.id,c.frontUrl,c.backUrl,c.abordagens]));});
 test('arena online: distribuição, dono fora do turno, sigilo e autorização',()=>{
  const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state;assert.equal(s.phase,'hidden');assert.equal(s.deck.length,97);
  if(s.open.id==='012-01'){const c=s.open;s.open=s.deck.pop();s.deck.push(c);}
  const idx=s.deck.findIndex(c=>c.id==='012-01');assert.ok(idx>=0);const [c]=s.deck.splice(idx,1);s.deck.push(c);
@@ -24,7 +27,7 @@ test('arena online: distribuição, dono fora do turno, sigilo e autorização',
 
 test('servidor restringe realocação aos destinatários e fecha janela antes de revelar',()=>{
  const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'},{uid:'c',name:'Caio'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state;
  // Devolver a carta aberta inicial antes de preparar as duas compras.
  // A fechada precisa ficar no topo por último, pois give usa deck.pop().
@@ -55,7 +58,7 @@ test('servidor restringe realocação aos destinatários e fecha janela antes de
 
 test('eventos públicos numerados registram entrega, alocação, realocação e revelação',()=>{
  const room={code:'AABBCCDDEE',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state;s.deck.push(s.open);const extract=id=>s.deck.splice(s.deck.findIndex(c=>c.id===id),1)[0];const c=extract('012-01');s.open=extract('001-02');s.deck.push(c);
  assert.deepEqual(project(room,'b').state.motions,[]);
  change(room,'a','arena-give',{target:1},[],[]);
@@ -76,7 +79,7 @@ test('eventos públicos numerados registram entrega, alocação, realocação e 
 
 test('primeiro lance: frente privada apenas ao jogador da vez, revelação pública após entrega e troca de rodada',()=>{
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const top=room.state.deck.at(-1),a=project(room,'a').state,b=project(room,'b').state;
  assert.equal(a.privateCard.uid,top.uid);assert.equal(b.privateCard,undefined);assert.deepEqual(b.hint,{backUrl:top.backUrl});assert.equal(b.deck,undefined);
  change(room,'a','arena-give',{target:1},[],[]);
@@ -85,7 +88,7 @@ test('primeiro lance: frente privada apenas ao jogador da vez, revelação públ
 
 test('duas rodadas completas: alternância 0,1,0,1 e entregas cruzadas com propriedade real',()=>{
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state;s.deck.push(s.open);
  const take=id=>{const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0);return s.deck.splice(i,1)[0];};
  const cards=['003-01','012-01','020-01','013-01','019-01','038-01','056-01','031-01'].map(take);
@@ -113,7 +116,7 @@ test('modelos e encaixes idênticos cliente/servidor',()=>{for(const f of ['form
 
 test('online: ligações por posição, sobra preservada e duplicidade sem reutilizar cartas',()=>{
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state,p=s.players[1],extract=id=>{
    if(s.open?.id===id){const c=s.open;s.open=null;return c;}
    const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,id);return s.deck.splice(i,1)[0];
@@ -137,7 +140,7 @@ test('variantes eletrônicas 1A normalizadas e antigas são equivalentes nos doi
  assert.equal(group[0].posicao_eletron,'direita');
  assert.deepEqual(group.map(c=>c.posicoes_eletrons??[c.posicao_eletron]),[['direita'],['direita']]);
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const s=room.state,p=s.players[0];s.phase='open';p.zones.covalente=[group[0]];s.open=group[1];
  change(room,'a','arena-give',{target:0},[],[]);change(room,'a','arena-place',{type:'covalente'},[],[]);
  assert.equal(p.wins.covalente.label,'H₂');
@@ -147,13 +150,13 @@ test('salas novas: baralho único idêntico para 2 a 6, mesmo com pedido de refo
  for(let n=2;n<=6;n++){
   const room={code:'AB12345678',revision:0,members:Array.from({length:n},(_,i)=>({uid:String(i),name:'Jogador '+(i+1)})),state:null};
   change(room,'0','start',{protocol:'arena-v2',manualClaims:true,deckSize:'double'},[],[]);
-  const s=room.state,all=[...s.deck,s.open];assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.id)).size,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);assert.equal(project(room,'0').state.remaining,97);assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
+  const s=room.state,all=[...s.deck,s.open];assert.equal(all.length,156);assert.equal(new Set(all.map(c=>c.id)).size,100);assert.equal(new Set(all.map(c=>c.uid)).size,156);assert.equal(project(room,'0').state.remaining,155);assert.equal(project(room,'0').state.privateCard,undefined);assert.equal(s.rulesVersion,'limited-v1');assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
  }
 });
 
 test('descarte online expõe apenas o verso e a quantidade do monte',()=>{
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
- change(room,'a','start',{protocol:'arena-v2'},[],[]);
+ startLegacy(room);
  const card=room.state.deck.pop();room.state.discard.push(card);
  for(const uid of ['a','b']){const s=project(room,uid).state;assert.deepEqual(s.discardTop,{backUrl:card.backUrl});assert.equal(s.discardCount,1);}
 });

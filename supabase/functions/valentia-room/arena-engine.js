@@ -3,6 +3,9 @@ import {matchPositionedModels,positionedContinuation,electronicExcess} from './f
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
 const MAX = 5;
+export const RULES_VERSION='limited-v1';
+export const isLimited=s=>s?.rulesVersion===RULES_VERSION;
+export const isOfficialStock=catalog=>Array.isArray(catalog)&&catalog.length===156&&new Set(catalog.map(c=>c.uid)).size===156&&new Set(catalog.map(c=>c.id)).size===100&&['simples','duplo','enigmatico'].every(k=>catalog.filter(c=>c.classe===k).length===52);
 // Histórico público limitado; nenhuma identidade do monte ainda fechado é publicada.
 export function recordMotion(s,kind,legs){
   if(!legs.length)return;
@@ -35,6 +38,10 @@ export function shuffle(cards, random=Math.random) {
 }
 export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
   if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
+  if(isOfficialStock(catalog)){
+    if(deckSize!=='single')throw Error('O baralho oficial possui 156 cartas, sem reforços.');
+    return shuffle(catalog.map(c=>({...c})),random);
+  }
   const composition=deckSize??'single';
   if(!['single','reinforced','double'].includes(composition))throw Error('Composição de baralho inválida.');
   // Baralho único de produção: uma instância de cada variante oficial.
@@ -50,7 +57,7 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
+  return {...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
 }
 function refill(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}
@@ -215,16 +222,22 @@ export function reveal(s,random=Math.random){
 // efetivamente incorporou a fechada e destinatário já definido da aberta.
 export function canMove(s,owner){
   if(!Number.isInteger(owner)||!s.players[owner])return false;
+  if(isLimited(s))return s.phase==='recipient'&&s.pending?.next==='reveal'&&s.pending.target===owner&&s.relocationUsedTurn!==s.turn;
   if(s.phase==='claim')return s.claimReview?.owner===owner;
   if(s.phase==='open')return s.closedRecipient===owner;
   if(s.phase==='recipient'&&s.pending?.next==='reveal')return s.closedRecipient===owner||s.pending.target===owner;
   return false;
 }
 export function move(s,owner,from,uid,to,swapUid=null,position=null){
-  if(!canMove(s,owner))throw Error('Realocação disponível apenas aos destinatários durante a decisão da carta aberta.');
+  if(!canMove(s,owner))throw Error(isLimited(s)?'Realocação disponível apenas uma vez ao destinatário da carta aberta, antes da incorporação.':'Realocação disponível apenas aos destinatários durante a decisão da carta aberta.');
   if(!TYPES.includes(from)||!TYPES.includes(to))throw Error('Movimento inválido.');
   const p=s.players[owner];if(!p)throw Error('Jogador inválido.');const a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
+  if(isLimited(s)){
+    if(from===to||swapUid!==null||(position!==null&&position!==b.length))throw Error('Realocação única: sem troca ou reordenação, somente ao fim de outra categoria.');
+    if(b.length>=MAX)throw Error('Sem espaço.');
+    s.relocationUsedTurn=s.turn;
+  }
   if(from===to){
     if(!Number.isInteger(position)||position<0||position>=a.length)throw Error('Posição indisponível.');
     const other=a[position];[a[i],a[position]]=[a[position],a[i]];if(i!==position)recordMotion(s,'reorder',[{card:c,from:bank(owner,from,i),to:bank(owner,to,position)},{card:other,from:bank(owner,to,position),to:bank(owner,from,i)}]);s.message='Ordem reorganizada.';evaluate(s,p,from);finishIfWon(s);offerClaim(s,owner);return;

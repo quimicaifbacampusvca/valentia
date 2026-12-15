@@ -6,9 +6,9 @@ const goalCache=new WeakMap();
 export function trainingGoals(catalog){
  if(goalCache.has(catalog))return goalCache.get(catalog);
  const rows=buildAtlas(catalog),byId=new Map(rows.map(r=>[r.model.id,r]));
- const doubled=makeDeck(catalog,2,()=>.999999,{deckSize:'double'});
+ const doubled=catalog.length===156?null:makeDeck(catalog,2,()=>.999999,{deckSize:'double'});
  const goals=MODELS.map(m=>{
-  const r=byId.get(m.id),example=r?.at(0)??enumerateVariants(m,doubled)[0];
+  const r=byId.get(m.id),example=r?.at(0)??(doubled?enumerateVariants(m,doubled)[0]:undefined);
   return {id:m.id,type:m.type,label:m.label,name:formationName(m),deckSize:r?'single':example?'double':null,example};
  });
  goals.push({id:'metal',type:'metalica',label:'Rede metálica',name:'Qualquer conjunto de cinco metais',deckSize:'single'});
