@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {loadCatalog} from '../src/catalog-library.js';
 import {MODELS,compatibleNode,modelSlotOrders} from '../src/domain/formation-matcher.js';
 import {expandedStock,clueKey} from './baralho-156.mjs';
+import {sizedStock,DECK_SIZE_BY_PLAYERS} from './baralho-por-jogadores.mjs';
+import {cohesionOf} from '../src/domain/reciclagem-limite.js';
 import {TYPES,shuffle,start,begin,give,place,reveal,move,canMove,destinations,returnPending,classifyFormation,formationChoices,availableClaims,confirmClaim,deferClaim,canDeferClaim} from '../src/domain/mesa-teste.js';
 const profiles=['iniciante','quimico','ofensivo','defensivo','construtor','adaptativo','finalizador','planejador','metalurgico','conservador','arriscado','sabotador','recuperador','realocador'];
 const historical=new Set(profiles.slice(0,6));
@@ -13,14 +15,14 @@ const quads=process.argv.includes('--quartetos');
 const quints=process.argv.includes('--quintetos');
 const sexts=process.argv.includes('--sextetos');
 assert.ok([duels,triples,quads,quints,sexts].filter(Boolean).length<=1,'Escolha uma bateria por execução');
-const composition='expanded';
+const progressive=process.argv.includes('--baralho-progressivo');
+const composition=progressive?'progressive':'expanded';
 const relocationMode='limited';
 
 const official=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(await fs.readFile(p,'utf8'))}));
 const {catalog,stock,counts:backCounts}=expandedStock(official,JSON.parse(await fs.readFile('assets/cartas/variantes-aprovadas.json','utf8')));
-const cardCount=156;
-const clues=new Map();
-for(const c of stock){const k=clueKey(c);if(!clues.has(k))clues.set(k,[]);clues.get(k).push(c);}
+const decksBySize=new Map([2,3,4,5,6].map(n=>[n,progressive?sizedStock(stock,n):stock]));
+const cluesBySize=new Map([...decksBySize].map(([n,cards])=>{const clues=new Map();for(const c of cards){const k=clueKey(c);if(!clues.has(k))clues.set(k,[]);clues.get(k).push(c);}return [n,clues];}));
 const stockByUid=new Map(stock.map(c=>[c.uid,c]));
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 function shuffled(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -96,7 +98,7 @@ function bestTarget(s,actor,view,roles,r,hidden){
  let candidates;
  if(hidden){
   const publicIds=new Set([...(s.open?[s.open.uid]:[]),...s.players.flatMap(p=>TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])].map(c=>c.uid)))]);
-  const plausible=(clues.get(clueKey(view))??[]).filter(c=>!publicIds.has(c.uid));
+  const plausible=(cluesBySize.get(n).get(clueKey(view))??[]).filter(c=>!publicIds.has(c.uid));
   if(!plausible.length)throw Error('Pista sem candidato no estoque conhecido');
   candidates=plausible.length<=8?plausible:shuffled(plausible,r).slice(0,8);
  }else candidates=[view];
@@ -126,7 +128,8 @@ function bestMove(s,owner,role){
 function counters(){return {turns:0,selfGifts:0,rivalGifts:0,received:0,confirmations:0,deferrals:0,duplicates:0,saturations:0,electronicExcess:0,metallicExcess:0,moves:0,openReceived:0,returns:0,pointsGained:0,pointsLost:0,recovered:0,discardedCards:0,moveGain:0,moveLoss:0,metalica:0,ionica:0,covalente:0,form2:0,form3:0,form4:0,form5:0};}
 function play(seed,roles,rotation,block,lineup){
  const random=rng(seed),decisions=roles.map((_,i)=>rng((seed^Math.imul(i+1,0x9e3779b9))>>>0));
- const s=start(stock,n,()=>.5,{manualClaims:true,endAfterTwoRecycles:true});assert.equal(s.rulesVersion,'limited-v1');s.deck=shuffle(stock.map(c=>({...c})),random);s.open=s.deck.pop();
+ const deck=decksBySize.get(n),cardCount=deck.length;
+ const s=start(stock,n,()=>.5,{manualClaims:true,endAfterTwoRecycles:true});assert.equal(s.rulesVersion,'limited-v1');s.deck=shuffle(deck.map(c=>({...c})),random);s.open=s.deck.pop();
  assert.equal(s.manualClaims,true);
  const initial=new Set([...s.deck,s.open].map(c=>c.uid));assert.equal(initial.size,cardCount);
  const stats=roles.map(counters),formations={},trace=[],contexts={},lost=roles.map(()=>new Set()),history=roles.map(()=>[]),previous=s.players.map(p=>TYPES.map(t=>!!p.wins[t]));let seen=0,turns=0,steps=0,permit=null,lastMoveTurn=-1;
@@ -229,7 +232,7 @@ function play(seed,roles,rotation,block,lineup){
   assert.ok(['finished','handoff'].includes(s.phase),'Fase não resolvida: '+s.phase);
  }
  const winner=s.phase==='finished'&&Number.isInteger(s.winner)?s.winner:null;
- return {seed,block,lineup,rotation,roles,winner,winnerProfile:winner===null?null:roles[winner],reason:s.finishReason??(winner!==null?'vitoria':s.phase==='finished'?'esgotamento':'limite'),recyclingResult:s.recyclingResult??null,turns,stats,formations,trace,contexts,history,recycles:s.recycles,finalPoints:s.players.map(points),winningForms:winner===null?null:Object.fromEntries(TYPES.map(t=>[t,s.players[winner].wins[t]?.label??null]))};
+ return {seed,block,lineup,rotation,roles,cardCount,winner,winnerProfile:winner===null?null:roles[winner],reason:s.finishReason??(winner!==null?'vitoria':s.phase==='finished'?'esgotamento':'limite'),recyclingResult:s.recyclingResult??null,turns,stats,formations,trace,contexts,history,recycles:s.recycles,finalPoints:s.players.map(points),winningForms:winner===null?null:Object.fromEntries(TYPES.map(t=>[t,s.players[winner].wins[t]?.label??null]))};
 }
 
 const results=[],schedule=[],entries=Object.fromEntries(profiles.map(p=>[p,0])),seatCounts={};
@@ -347,7 +350,7 @@ const summary=profiles.map(profile=>{
  return {profile,entries:exposure.length,wins:wins.length,winPct:100*wins.length/exposure.length,expectedWins:exposure.reduce((s,x)=>s+1/x.r.roles.length,0),totals,contexts};
 });
 const quantile=(xs,q)=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*q)];};
-const bySize=(duels?[2]:triples?[3]:quads?[4]:quints?[5]:sexts?[6]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9),min:Math.min(...rows.map(r=>r.turns)),max:Math.max(...rows.map(r=>r.turns)),recycles:rows.reduce((a,r)=>a+r.recycles,0),recycledMatches:rows.filter(r=>r.recycles>0).length,recyclingPct:100*rows.filter(r=>r.recycles>0).length/rows.length,secondRecycles:rows.filter(r=>r.recycles===2).length,alternativeWins:rows.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:rows.filter(r=>r.reason==='empate-reciclagem').length};});
+const bySize=(duels?[2]:triples?[3]:quads?[4]:quints?[5]:sexts?[6]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,cardCount:decksBySize.get(n).length,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9),min:Math.min(...rows.map(r=>r.turns)),max:Math.max(...rows.map(r=>r.turns)),recycles:rows.reduce((a,r)=>a+r.recycles,0),recycledMatches:rows.filter(r=>r.recycles>0).length,recyclingPct:100*rows.filter(r=>r.recycles>0).length/rows.length,secondRecycles:rows.filter(r=>r.recycles===2).length,alternativeWins:rows.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:rows.filter(r=>r.reason==='empate-reciclagem').length};});
 // Baseline dos logs concluídos no commit 36337a0 (mesmas sementes e agentes).
 const baseline={
  2:{matches:91,recycles:0,p50:17,p90:25,turns:1661,received:3287,wins:[0,6,6,9,8,5,9,4,7,10,7,5,8,7]},
@@ -362,8 +365,11 @@ const comparison=bySize.length===1?bySize.map(row=>{
  return {n:row.n,baseline:b,delta:{winners:row.winners-b.matches,recycles:row.recycles-b.recycles,p50:row.p50-b.p50,p90:row.p90-b.p90,turns:summary.reduce((a,x)=>a+x.totals.turns,0)-b.turns,received:summary.reduce((a,x)=>a+x.totals.received,0)-b.received,winsByProfile:Object.fromEntries(summary.map((x,i)=>[x.profile,x.wins-b.wins[i]]))}};
 }):[];
 const sameAggregate=comparison.length===1?comparison.every(({delta})=>Object.entries(delta).every(([k,v])=>k==='winsByProfile'?Object.values(v).every(x=>x===0):v===0)):null;
-const report={rulesVersion:'limited-v1',experimentalRule:'two-recycles-cohesion-v2-3-2-1',sameAggregate,comparison,alternativeWins:results.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:results.filter(r=>r.reason==='empate-reciclagem').length,matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':quads?'quartetos-unicos':quints?'quintetos-unicos':sexts?'sextetos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
-const output=duels?'duelos-14-resultados':triples?'trios-14-resultados':quads?'quartetos-14-resultados':quints?'quintetos-14-resultados':sexts?'sextetos-14-resultados':'piloto-14-resultados';
+const formationsTotal={};for(const r of results)for(const [key,count] of Object.entries(r.formations))formationsTotal[key]=(formationsTotal[key]??0)+count;
+const molecularClasses={london:0,dipolo:0,hidrogenio:0};for(const m of MODELS.filter(m=>m.type==='covalente')){const kind=cohesionOf('covalente',{modelId:m.id,label:m.label}).kind;molecularClasses[kind]+=formationsTotal['covalente:'+m.label]??0;}
+const specialResults=results.filter(r=>r.recyclingResult).map(r=>({seed:r.seed,roles:r.roles,reason:r.reason,winner:r.winnerProfile,turns:r.turns,rows:r.recyclingResult.rows}));
+const report={deckComposition:composition,deckSizes:Object.fromEntries([...decksBySize].map(([n,d])=>[n,d.length])),molecularClasses,formationsTotal,specialResults,rulesVersion:'limited-v1',experimentalRule:'two-recycles-cohesion-v2-3-2-1',sameAggregate,comparison,alternativeWins:results.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:results.filter(r=>r.reason==='empate-reciclagem').length,matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':quads?'quartetos-unicos':quints?'quintetos-unicos':sexts?'sextetos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
+const output=(progressive?'progressivo-':'')+(duels?'duelos-14-resultados':triples?'trios-14-resultados':quads?'quartetos-14-resultados':quints?'quintetos-14-resultados':sexts?'sextetos-14-resultados':'piloto-14-resultados');
 await fs.mkdir(output,{recursive:true});await fs.writeFile(output+'/relatorio.json',JSON.stringify(report));
 await fs.writeFile(output+'/encerramentos.csv',['seed,motivo,reciclagens,vencedor,pontos_por_assento,coesao_por_assento',...results.map(r=>[r.seed,r.reason,r.recycles,r.winnerProfile??'',r.finalPoints.join('|'),r.recyclingResult?.rows.map(x=>x.score).join('|')??''].join(','))].join('\n'));
 if(duels){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
