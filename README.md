@@ -8,3 +8,8 @@ As artes aprovadas estão em assets/cartas; o motor usa data/deck.json provisór
 - Pacote publicável: `npm run build` (saída `dist/`).
 - Prévia do pacote: `npm run preview`.
 - Formatação: `npm run format` e `npm run format:check`.
+
+## Montagem homologada do baralho
+
+- [Regras de preparação por quantidade de jogadores](docs/rules.md).
+- [Inventário completo da composição progressiva V2](docs/baralhos-progressivos-v2.md): 99/105/111/120/156 cartas para 2/3/4/5/6 jogadores, respectivamente. O estoque integral é reservado às mesas de seis jogadores; a implementação da seleção na produção é uma etapa separada.
