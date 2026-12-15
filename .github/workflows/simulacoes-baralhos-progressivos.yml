@@ -1,4 +1,4 @@
-name: PR 20 — 3458 partidas com baralhos progressivos
+name: PR 20 — 3458 partidas com baralhos progressivos V2
 on:
   pull_request:
     branches: [main, feat/consentimento-analytics, feat/baralho-156-simulacoes]
@@ -31,9 +31,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: node scripts/piloto-14-perfis.mjs --${{ matrix.mode }} --baralho-progressivo
+      - run: node scripts/piloto-14-perfis.mjs --${{ matrix.mode }} --baralho-progressivo-v2
       - uses: actions/upload-artifact@v4
         with:
-          name: progressivo-${{ matrix.players }}j-${{ matrix.cards }}cartas-${{ matrix.matches }}partidas
-          path: progressivo-${{ matrix.mode }}-14-resultados/
+          name: progressivo-v2-${{ matrix.players }}j-${{ matrix.cards }}cartas-${{ matrix.matches }}partidas
+          path: progressivo-v2-${{ matrix.mode }}-14-resultados/
           if-no-files-found: error
