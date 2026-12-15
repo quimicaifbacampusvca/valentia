@@ -156,7 +156,8 @@ for (const [name, width, height] of [
       const style=getComputedStyle(el),m=new DOMMatrixReadOnly(style.transform);
       return {is2D:m.is2D,angle:Number.parseFloat(style.getPropertyValue('--mt-camera-x')),scaleX:m.a,scaleY:m.d};
     });
-    assert.equal(projection.angle,mobilePerspective?0:45,'Inclinação aprovada para a resolução');
+    const notebookCompact=width>=1100&&width<=1500&&height>=650&&height<=820;
+    assert.equal(projection.angle,mobilePerspective?0:notebookCompact?34:45,'Inclinação aprovada para a resolução');
     assert.equal(projection.is2D,mobilePerspective,'Vista superior 2D no mobile; projeção 3D apenas no desktop');
     if(mobilePerspective){assert.equal(projection.scaleX,1);assert.equal(projection.scaleY,1);}
     assert.ok(await page.locator('.mt-texture').evaluate(async el=>{await el.decode();return el.naturalWidth===640;}));

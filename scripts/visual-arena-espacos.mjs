@@ -2,13 +2,13 @@ import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {start,match,classifyFormation} from '../src/domain/mesa-teste.js';
-import {arenaCatalog as catalog} from '../supabase/functions/valentia-room/arena-catalog.js';
+import {officialStock as catalog} from '../supabase/functions/valentia-room/stock-156.js';
 import {project} from '../supabase/functions/valentia-room/room-model.js';
 const out='arena-espacos-capturas';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true}),results=[];
 const sizes=[['desktop',1440,900],['mobile',390,844],['compacto',320,568],['tablet',768,1024],['horizontal',844,390],['mobile-360',360,640],['mobile-412',412,915],['notebook',1366,768],['fullhd',1920,1080]];
 const kinds=['hidden','open','discard'];
-// Estado de teste visual construído com as 98 variantes únicas; conquistas
+// Estado de teste visual construído com as 156 instâncias homologadas; conquistas
 // passam pelo motor, sem criar cópias. Não é uma simulação de partidas.
 function fixture(n,mode,viewer=0){
  const s=start(catalog,n,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=null;
@@ -32,7 +32,7 @@ function fixture(n,mode,viewer=0){
  s.open=take(()=>true);s.discard=[take(()=>true),take(()=>true)];
  s.protocol='arena-v2';s.phase='open';s.turn=3;s.active=0;
  const all=[...s.deck,s.open,...s.discard,...s.players.flatMap(p=>[...Object.values(p.zones).flat(),...Object.values(p.wins).flatMap(w=>w?.cards??[])])];
- assert.equal(all.length,98);assert.equal(new Set(all.map(c=>c.uid)).size,98);
+ assert.equal(all.length,156);assert.equal(new Set(all.map(c=>c.uid)).size,156);
  return project({code:'AB12345678',revision:1,members:s.players.map((p,i)=>({uid:String(i),name:p.name})),state:s},String(viewer)).state;
 }
 // Medir os cartões efetivamente projetados, inclusive a orientação horizontal
@@ -51,7 +51,7 @@ async function measure(page){
   const cardSizes=quads.slice(slots.length).map(q=>Math.min(...q.map((p,i)=>Math.hypot(p.x-q[(i+1)%q.length].x,p.y-q[(i+1)%q.length].y))));
   const markers=[...document.querySelectorAll('.mt-fixed-shell .mt-marker')].map(e=>{const score=e.querySelector('.mt-score'),r=score?.getBoundingClientRect();return {owner:Number(e.dataset.markerOwner),score:Number(score?.dataset.score),visible:!!r&&r.width>0&&r.height>0&&getComputedStyle(score).visibility==='visible',font:score?parseFloat(getComputedStyle(score).fontSize):0};});
   const cardsLoaded=cards.every(e=>{const im=e.querySelector('img'),r=im?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&im.complete&&im.naturalWidth>0});
-  const summaries=[...document.querySelectorAll('.mt-fixed-table .mt-stack-symbols')].map(e=>({font:parseFloat(getComputedStyle(e).fontSize),visible:e.getBoundingClientRect().height>0,clipped:e.scrollWidth>e.clientWidth+1}));
+  const summaries=[...document.querySelectorAll('.mt-fixed-table .mt-stack-symbols')].map(e=>({font:parseFloat(getComputedStyle(e).fontSize),visible:e.getBoundingClientRect().height>0,clipped:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}));
   const allQuads=quads.every(q=>q.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))&&Math.abs(q.reduce((sum,p,i)=>{const next=q[(i+1)%q.length];return sum+p.x*next.y-next.x*p.y;},0))>1);
   return {piles,seats,allQuads,cardCount:cards.length,cardsLoaded,minCardEdge:min(cardSizes),markers,summaries,groups:new Set(groups.map(g=>g.group)).size,minPileGap:min(piles.flatMap((a,i)=>piles.slice(i+1).map(b=>gap(a,b)))),minCenterGap:min(piles.flatMap(a=>groups.map(b=>gap(a,b)))),minGroupGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner===b.owner&&a.group!==b.group).map(b=>gap(a,b)))),minNeighborGap:min(groups.flatMap((a,i)=>groups.slice(i+1).filter(b=>a.owner!==b.owner).map(b=>gap(a,b)))),fitMinimum:Number(document.querySelector('.mt-table').dataset.fitMinimum??1),overflow:document.documentElement.scrollWidth>innerWidth+1};
  });
@@ -80,8 +80,8 @@ for(const [name,width,height] of sizes){
    const expectedCards=s.players.reduce((sum,p)=>sum+Object.values(p.zones).flat().length+Object.values(p.wins).flatMap(w=>w?.cards??[]).length,0);
    const compact=width<=800||(width<=950&&height<=500);
    const minEdge=compact?12:24; // piso de miniatura; leitura integral exige ampliação.
-   const portrait=width<=800&&height>=width;
-   const legible=base.cardsLoaded&&base.cardCount===expectedCards&&base.minCardEdge>=minEdge&&base.summaries.every(m=>portrait?!m.visible:m.visible&&m.font>=11&&!m.clipped)&&scoreOK;
+   const portrait=width<=800&&height>=width;const compactLabels=portrait||(width<=950&&height<=500&&width>height);
+   const legible=base.cardsLoaded&&base.cardCount===expectedCards&&base.minCardEdge>=minEdge&&base.summaries.every(m=>compactLabels?!m.visible:m.visible&&m.font>=11&&!m.clipped)&&scoreOK;
    if(portrait){assert.equal(base.seats.find(p=>p.owner==='0').portrait,'bottom');assert.equal(new Set(base.seats.map(p=>p.portrait)).size,6);}
    const geomOK=legible&&base.allQuads&&base.seats.length===6&&base.piles.length===3&&base.piles.every(p=>p.visible&&p.width>0&&p.height>0)&&base.minPileGap>=2&&base.minCenterGap>=3&&(base.minGroupGap===null||base.minGroupGap>=2)&&(base.minNeighborGap===null||base.minNeighborGap>=2)&&!base.overflow;
    if(planned||(!geomOK&&mode==='mesa-cheia'))await page.screenshot({path:out+'/'+key+'-completa.png',fullPage:true});
