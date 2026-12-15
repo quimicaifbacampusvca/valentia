@@ -331,7 +331,7 @@ for (const [name, width, height] of [
     assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
     const discard=page.locator('[data-action="pile"][data-pile="discard"]');
     const discardImg=discard.locator('img');
-    const expectedBack=cat.find(c=>c.id==='053-01').backUrl;
+    const expectedBack=cat.find(c=>c.uid===fanPlan[4][0]).backUrl;
     assert.equal(await discardImg.getAttribute('src'),expectedBack,'Monte de descarte com o verso');
     assert.equal(await discardImg.getAttribute('alt'),'Verso da carta');
     await capture('24-mesa-saturacao');
