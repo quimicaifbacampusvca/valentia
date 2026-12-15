@@ -5,12 +5,12 @@ import {change,project} from '../supabase/functions/valentia-room/room-model.js'
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 import {settlePresentation,chooseRecipient} from './presentation-helpers.mjs';
 
-const live=process.env.VALENTIA_LIVE==='1',out='automatic-delivery-captures',base='http://127.0.0.1:8000/';
+const live=false,out='automatic-delivery-captures',base='http://127.0.0.1:8000/';
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true}),results=[],errors=[];
 async function run(n){
  let room=null;
- const contexts=[],pages=[],tag=(live?'real':'fixture')+'-'+n,record=n===6;
+ const contexts=[],pages=[],tag=(live?'real':'fixture')+'-'+n,record=false;
  try{
   for(let i=0;i<n;i++){
    const viewport=i%2===0?{width:1200,height:800}:{width:390,height:844};
@@ -23,7 +23,8 @@ async function run(n){
      for(const rec of records)for(const node of rec.addedNodes){
       if(!(node instanceof Element)||!node.matches('.mt-motion-card[data-event-seq]'))continue;
       const seq=node.dataset.eventSeq;
-      (window.__valentiaFlights[seq]??=[]).push({at:performance.timeOrigin+performance.now(),src:node.getAttribute('src'),owner:node.dataset.owner,kind:node.dataset.eventKind,visibility:document.visibilityState});
+      const entry={at:performance.timeOrigin+performance.now(),src:node.getAttribute('src'),sources:[node.getAttribute('src')],owner:node.dataset.owner,kind:node.dataset.eventKind,visibility:document.visibilityState};(window.__valentiaFlights[seq]??=[]).push(entry);
+      new MutationObserver(()=>{const src=node.getAttribute('src');if(entry.sources.at(-1)!==src)entry.sources.push(src);}).observe(node,{attributes:true,attributeFilter:['src']});
      }
     }).observe(document,{childList:true,subtree:true});
    });
@@ -47,7 +48,8 @@ async function run(n){
   async function synchronize(s){await Promise.all(pages.map(async(p,i)=>{
    await p.locator('#app[data-room-revision="'+s.revision+'"]').waitFor({timeout:30000});
    await settlePresentation(p);
-   if(s.state){assert.equal(await p.locator('.mt-bottom').getAttribute('data-seat'),String(i));assert.equal(await p.locator('.mt-table .mt-player').count(),0);}
+   if(s.state){assert.equal(await p.locator('.mt-seat[data-self=true]').getAttribute('data-seat'),String(i));
+   if((p.viewportSize()?.width??1440)<=800)assert.equal(await p.locator('.mt-seat[data-self=true]').getAttribute('data-portrait-seat'),'bottom');assert.equal(await p.locator('.mt-table .mt-player').count(),0);}
   }));}
   await pages[0].goto(base+'online.html');await pages[0].locator('#name').fill('CI Auto 1');
   let s=await action(0,'create','#entry-submit');const code=s.code;
@@ -55,8 +57,9 @@ async function run(n){
   await synchronize(s);
   s=await action(0,'start','#begin');await synchronize(s);
   assert.equal(s.state.presentationVersion,1);
-  const hidden=s.state.privateCard;assert.ok(hidden?.frontUrl);
-  assert.equal(await pages[0].locator('#mt-pile-dialog img').getAttribute('src'),hidden.frontUrl);
+  assert.equal(s.state.rulesVersion,'limited-v1');assert.equal(s.state.remaining,155);
+  assert.equal(s.state.privateCard,undefined);
+  assert.equal(await pages[0].locator('#mt-pile-dialog img').getAttribute('src'),s.state.hint.backUrl);
   for(let i=1;i<n;i++){
    assert.equal(await pages[i].locator('dialog[open]').count(),0,'Observador não precisa fechar modal');
    assert.equal(await pages[i].locator('.mt-deck img').getAttribute('src'),s.state.hint.backUrl);
@@ -65,10 +68,12 @@ async function run(n){
    const e=s.state.motions.filter(x=>x.kind===kind).at(-1);assert.ok(e);
    const data=await Promise.all(pages.map(async(p,i)=>{
     await p.waitForFunction(seq=>window.__valentiaFlights?.[seq]?.length>0,String(e.seq),{timeout:30000});
+    const leg=e.legs[0],closed=leg.from.kind==='hidden';
+    await p.waitForFunction(({seq,src})=>window.__valentiaFlights?.[seq]?.[0]?.sources.includes(src),{seq:String(e.seq),src:leg.frontUrl},{timeout:30000});
     const f=await p.evaluate(seq=>window.__valentiaFlights[seq][0],String(e.seq));
-    assert.equal(f.src,e.legs[0].frontUrl);assert.equal(f.kind,kind);assert.equal(f.owner,String(e.legs[0].to.owner??''));
+    assert.equal(f.src,closed?leg.backUrl:leg.frontUrl);assert.equal(f.sources.at(-1),leg.frontUrl);assert.equal(f.kind,kind);assert.equal(f.owner,String(e.legs[0].to.owner??''));
     assert.equal(await p.locator('[data-action=ack-review]').count(),0);
-    if(record)await p.screenshot({path:out+'/'+tag+'-evento-'+e.seq+'-j'+(i+1)+'.png'});
+    await p.screenshot({path:out+'/'+tag+'-evento-'+e.seq+'-j'+(i+1)+'.png'});
     return {seat:i,...f};
    }));
    const skew=Math.max(...data.map(d=>d.at))-Math.min(...data.map(d=>d.at));

@@ -62,3 +62,6 @@
 .vp-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:800px){.vp-grid,.vp-entry[data-mode=join] .vp-grid{grid-template-columns:1fr}.vp-entry .vp-form,.vp-local .vp-form{order:-1}.vp-entry[data-mode=join] #vp-context{order:2}.vp-panel{padding:14px;gap:10px}.vp-table-preview{min-height:110px;max-height:170px;padding:6px}.vp-mini-table{width:min(75%,250px)}.vp-preview h2{font-size:19px}.vp-tabs button{font-size:.88rem}.vp-play .vp-portals{grid-template-columns:1fr}.vp-play .vp-mode{display:grid;grid-template-columns:116px minmax(0,1fr)}.vp-mode-art{height:100%;min-height:112px;padding:8px}.vp-mode-art img{height:82px}.vp-mode-copy{padding:12px}.vp-names{grid-template-columns:1fr}.vp-invite-context{display:none}}
 @media(max-width:360px){.vp-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.vp-tabs svg{display:none}.vp-play .vp-mode{grid-template-columns:92px minmax(0,1fr)}}
+
+/* PR19: os portais novos não precisam da altura mínima dos antigos cards. */
+@media(min-width:801px){.vp-play .vp-mode{min-height:0;gap:0}.vp-play .vp-mode-copy{padding:clamp(16px,2vw,24px);gap:10px}}

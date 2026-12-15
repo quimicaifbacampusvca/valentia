@@ -1,0 +1,50 @@
+name: PR 19 — disponibilidade integral do baralho
+on:
+  pull_request:
+    branches: [main, feat/baralho-156-simulacoes, feat/consentimento-analytics]
+    paths:
+      - 'assets/cartas/**'
+      - 'src/library.js'
+      - 'src/catalog-library.js'
+      - 'src/domain/stock-156.js'
+      - 'tests/disponibilidade-baralho.test.js'
+      - 'scripts/visual-baralho-completo.mjs'
+      - 'scripts/conferir-versos-homologados.mjs'
+      - 'docs/versos-homologados-manifesto.json'
+      - '.github/workflows/auditoria-baralho.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/disponibilidade-baralho.test.js
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Conferir as 156 cartas no catálogo
+        run: |
+          python3 -m http.server 8000 --directory dist >/tmp/baralho.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/visual-baralho-completo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baralho-completo
+          path: baralho-completo-capturas/
+          if-no-files-found: warn
+  artes-homologadas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Conferência byte a byte dos 13 caminhos corrigidos
+        run: node scripts/conferir-versos-homologados.mjs
