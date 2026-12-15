@@ -57,7 +57,7 @@ async function run(n){
   await synchronize(s);
   s=await action(0,'start','#begin');await synchronize(s);
   assert.equal(s.state.presentationVersion,1);
-  assert.equal(s.state.rulesVersion,'limited-v1');assert.equal(s.state.remaining,155);
+  assert.equal(s.state.rulesVersion,'limited-v1');assert.equal(s.state.remaining,({2:99,3:105,4:111,5:120,6:156})[n]-1);
   assert.equal(s.state.privateCard,undefined);
   assert.equal(await pages[0].locator('#mt-pile-dialog img').getAttribute('src'),s.state.hint.backUrl);
   for(let i=1;i<n;i++){

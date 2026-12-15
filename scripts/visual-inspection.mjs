@@ -175,8 +175,8 @@ for (const [name, width, height] of [
     const {loadOfficialStock}=await import('../src/catalog-library.js');
     const {makeDeck}=await import('../src/domain/mesa-teste.js');
     const cat=await loadOfficialStock(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
-    const unshuffled=makeDeck(cat,4,()=>0.999999);assert.equal(unshuffled.length,156);
-    const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@1'];
+    const unshuffled=makeDeck(cat,4,()=>0.999999);assert.equal(unshuffled.length,111);
+    const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@2'];
     const a=[...unshuffled], rng=[];
     for(let i=a.length-1;i>0;i--){
       const uid=wanted[a.length-1-i];
