@@ -1,4 +1,4 @@
-name: PR 20 — 3458 partidas com baralhos progressivos V2
+name: PR 20 — 6461 partidas com baralhos progressivos V2
 on:
   pull_request:
     branches: [main, feat/consentimento-analytics, feat/baralho-156-simulacoes]
@@ -23,6 +23,7 @@ jobs:
           - {players: 3, cards: 105, matches: 364, mode: trios}
           - {players: 4, cards: 111, matches: 1001, mode: quartetos}
           - {players: 5, cards: 120, matches: 2002, mode: quintetos}
+          - {players: 6, cards: 156, matches: 3003, mode: sextetos}
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
