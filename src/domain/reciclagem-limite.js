@@ -1,4 +1,6 @@
-// Convenção didática experimental, não energia de coesão nem ordem universal.
+// Pontuação especial aprovada para ensaio: não representa energia de coesão.
+// London: moléculas apolares (BeCl2 monomérico); dipolo: polares sem H-N/O/F;
+// hidrogenio: motivo doador H-N/O/F no modelo (inclui diazena). Uma categoria por conquista.
 import {MODELS} from './formation-models.js';
 const groups={
  london:'Br2 Cl2 F2 H2 I2 N2 O2 BeCl2 CO2 CS2 BCl3 BF3 C2H2 CCl4 CF4 CH4 GeH4 SiCl4 SiF4 SiH4',
@@ -8,7 +10,7 @@ const groups={
 const molecular=new Map(Object.entries(groups).flatMap(([kind,ids])=>ids.split(' ').map(id=>['C-'+id,kind])));
 const models=MODELS.filter(m=>m.type==='covalente');
 if(molecular.size!==models.length||models.some(m=>!molecular.has(m.id)))throw Error('Classificação intermolecular incompleta ou excedente');
-export const COHESION_WEIGHTS=Object.freeze({london:1,dipolo:2,hidrogenio:3,ionica:4,metalica:4});
+export const COHESION_WEIGHTS=Object.freeze({london:2,dipolo:1,hidrogenio:3,ionica:1,metalica:1});
 export function cohesionOf(type,formation){
  if(!formation)return null;
  const kind=type==='covalente'?molecular.get(formation.modelId):type;
