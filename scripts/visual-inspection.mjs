@@ -176,7 +176,7 @@ for (const [name, width, height] of [
     const {makeDeck}=await import('../src/domain/mesa-teste.js');
     const cat=await loadOfficialStock(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
     const unshuffled=makeDeck(cat,4,()=>0.999999);assert.equal(unshuffled.length,111);
-    const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@2'];
+    const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@1'];
     const a=[...unshuffled], rng=[];
     for(let i=a.length-1;i>0;i--){
       const uid=wanted[a.length-1-i];
@@ -303,7 +303,7 @@ for (const [name, width, height] of [
     const fanPlan=[
       ['017-01@1',0],['017-02@1',0],
       ['009-01@1',0],['035-01@1',0],
-      ['053-01@1',0],['017-03@1',1]
+      ['053-01@2',0],['017-03@1',1]
     ];
     const fanSequence=fanPlan.flatMap((x,i)=>i%2===0?[fanPlan[i+1][0],x[0]]:[]);
     const fanPile=makeDeck(cat,2,()=>.999999),fanRng=[];
