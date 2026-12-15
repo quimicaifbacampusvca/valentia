@@ -1,4 +1,5 @@
 import {matchPositionedModels,positionedContinuation,electronicExcess} from './formation-matcher.js';
+import {recyclingResult} from './reciclagem-limite.js';
 // Motor isolado da arena experimental. Não é homologação química definitiva.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
@@ -57,7 +58,7 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,turn:1,message:'Confirme o jogador da vez.'};
+  return {...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,...(options.endAfterTwoRecycles===true?{endAfterTwoRecycles:true}:{}),turn:1,message:'Confirme o jogador da vez.'};
 }
 function refill(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}
@@ -173,10 +174,20 @@ export function confirmClaim(s,owner,type,uids){
   if(s.phase==='finished'){s.claimReview=null;return;}
   if(!availableClaims(s,owner).length)resumeClaim(s);
 }
+// Ativar apenas nos ensaios que solicitam a nova regra; nunca interromper
+// uma distribuição/validação já em andamento. Vitória normal tem prioridade.
+function finishAfterRecycling(s){
+ if(!s.endAfterTwoRecycles||s.recycles<2||s.phase!=='handoff')return false;
+ const result=recyclingResult(s.players);
+ s.winner=result.winner;s.finishReason=result.reason;s.recyclingResult=result;s.phase='finished';
+ s.message=result.winner===null?'Empate pelo critério de coesão após duas reciclagens.':s.players[result.winner].name+' venceu'+(result.reason==='vitoria'?'!':' pelo critério de coesão após duas reciclagens.');
+ return true;
+}
 export function begin(s,random=Math.random){
   if(s.phase!=='handoff')throw Error('Fase incorreta.');
   s.closedRecipient=null;
   refill(s,random);
+  if(finishAfterRecycling(s))return;
   if(s.deck.length){s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
   else if(s.open){s.phase='open';s.message='Monte sem cartas; distribua a carta aberta.';}
   else{s.phase='finished';s.winner=null;s.message='Partida encerrada sem vencedor: não há cartas disponíveis no monte, descarte ou mesa.';}
@@ -217,6 +228,7 @@ export function reveal(s,random=Math.random){
   if(s.phase!=='reveal')throw Error('Distribua as duas cartas antes.');
   s.closedRecipient=null;s.open=take(s,random);if(s.open)recordMotion(s,'reveal',[{card:s.open,from:pile('hidden'),to:pile('open'),back:true}]);s.active=(s.active+1)%s.players.length;s.turn++;s.phase='handoff';
   s.message='Passe o dispositivo ao próximo jogador.';
+  finishAfterRecycling(s);
 }
 // Somente durante a decisão/alocação da carta aberta: destinatário que
 // efetivamente incorporou a fechada e destinatário já definido da aberta.
