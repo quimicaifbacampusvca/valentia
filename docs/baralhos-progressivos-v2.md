@@ -1,6 +1,6 @@
 # Composição oficial de baralhos — Valentia (progressivo V2)
 
-**Especificação aprovada para as regras:** seleção progressiva V2, validada no PR #20 (commit `2e91fef`, [bateria de 6.461 partidas](https://github.com/quimicaifbacampusvca/valentia/actions/runs/49443494754)). Este documento normatiza a montagem; a ativação nos modos local e online de produção é uma etapa de implementação separada.
+**Especificação aprovada para as regras:** seleção progressiva V2, validada no PR #20 (commit `2e91fef`, [bateria de 6.461 partidas](https://github.com/quimicaifbacampusvca/valentia/actions/runs/49443494754)). Este documento normatiza a montagem; a seleção já está integrada ao início da arena local e das novas salas online nesta branch; publicação e teste real permanecem pendentes.
 
 ## 1. Regra de preparação
 

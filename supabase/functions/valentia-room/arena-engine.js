@@ -1,5 +1,6 @@
 import {matchPositionedModels,positionedContinuation,electronicExcess} from './formation-matcher.js';
 import {recyclingResult} from './reciclagem-limite.js';
+import {selectOfficialDeck,DECK_COMPOSITION} from './baralho-progressivo.js';
 // Motor isolado da arena experimental. Não é homologação química definitiva.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
@@ -40,9 +41,11 @@ export function shuffle(cards, random=Math.random) {
 export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
   if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
   if(isOfficialStock(catalog)){
-    if(deckSize!=='single')throw Error('O baralho oficial possui 156 cartas, sem reforços.');
-    return shuffle(catalog.map(c=>({...c})),random);
+    if(!['single',DECK_COMPOSITION].includes(deckSize))throw Error('Composição oficial inválida, sem reforços.');
+    const selected=deckSize===DECK_COMPOSITION?selectOfficialDeck(catalog,n):catalog;
+    return shuffle(selected.map(c=>({...c})),random);
   }
+  if(deckSize===DECK_COMPOSITION)throw Error('A composição progressiva exige o estoque oficial completo.');
   const composition=deckSize??'single';
   if(!['single','reinforced','double'].includes(composition))throw Error('Composição de baralho inválida.');
   // Baralho único de produção: uma instância de cada variante oficial.
@@ -58,7 +61,12 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,...(options.endAfterTwoRecycles===true?{endAfterTwoRecycles:true}:{}),turn:1,message:'Confirme o jogador da vez.'};
+  return {...(options.deckSize===DECK_COMPOSITION?{deckComposition:DECK_COMPOSITION,initialCardCount:deck.length}:{}),...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,...(options.endAfterTwoRecycles===true?{endAfterTwoRecycles:true}:{}),turn:1,message:'Confirme o jogador da vez.'};
+}
+// Entrada oficial compartilhada pelo modo local e pelo servidor de salas novas.
+export function startOfficialMatch(catalog,n,random=Math.random,options={}){
+ if(!isOfficialStock(catalog))throw Error('Estoque oficial completo obrigatório.');
+ return start(catalog,n,random,{...options,deckSize:DECK_COMPOSITION});
 }
 function refill(s,random=Math.random){
   if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}

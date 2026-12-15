@@ -12,7 +12,7 @@ export function project(room, uid) {
     seat,
     host: room.members[0].uid === uid,
     members: room.members.map((m) => m.name),
-    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,rulesVersion:s.rulesVersion??null,relocationUsedTurn:s.relocationUsedTurn??null,manualClaims:s.manualClaims===true,claimReview:s.claimReview??null,...(!arena.isLimited(s)&&s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.length?{backUrl:s.discard.at(-1).backUrl}:null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
+    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,rulesVersion:s.rulesVersion??null,...(s.deckComposition?{deckComposition:s.deckComposition,initialCardCount:s.initialCardCount}:{}),relocationUsedTurn:s.relocationUsedTurn??null,manualClaims:s.manualClaims===true,claimReview:s.claimReview??null,...(!arena.isLimited(s)&&s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.length?{backUrl:s.discard.at(-1).backUrl}:null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
       ? {
           active: s.active,
           phase: s.phase,
@@ -38,7 +38,7 @@ export function change(room, uid, action, payload, deck, recipes) {
   if (action === 'start') {
     if (seat !== 0 || room.state || room.members.length < 2)
       throw Error('Somente o anfitrião pode iniciar com 2 a 6 pessoas.');
-    room.state = payload.protocol==='arena-v2'?arena.start(officialStock,room.members.length,Math.random,{manualClaims:true}):start(deck,room.members.length);
+    room.state = payload.protocol==='arena-v2'?arena.startOfficialMatch(officialStock,room.members.length,Math.random,{manualClaims:true}):start(deck,room.members.length);
     if(payload.protocol==='arena-v2'){room.state.protocol='arena-v2';arena.begin(room.state);}
     room.state.players.forEach((p, i) => (p.name = room.members[i].name));
     return true;

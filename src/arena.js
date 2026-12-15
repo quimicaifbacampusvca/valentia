@@ -4,7 +4,7 @@ import {createMotionPlayer,animatePrivateDraw} from './ui/motion-player.js';
 import {mountVictory} from './ui/victory-view.js';
 import {loadOfficialStock} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
-import {TYPES,LABELS,isLimited,start,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
+import {TYPES,LABELS,isLimited,startOfficialMatch,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
 import {groupLayout,groupScene,viewerSeats,fixedSeat,FIXED_SEATS,portraitSeat} from './ui/mesa-layout.js';
 
 export function mountArena(root,{online=false,seat:mySeat=0,send=null,initial=null}={}){
@@ -264,7 +264,7 @@ const handleClick=async e=>{
       const payload=a==='place'?{type:b.dataset.type}:{};
       if(submitting)return;submitting=true;try{await send('arena-'+a,payload);}finally{submitting=false;}return;
     }
-    if(a==='start'){motion.reset();drawPreviewTurn=0;reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=start(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
+    if(a==='start'){motion.reset();drawPreviewTurn=0;reviewedSeq=0;firstPromptTurn=0;pendingPromptUid=null;const names=[...root.querySelectorAll('#mt-names input')].map((el,i)=>el.value.trim()||'Jogador '+(i+1));localNames=names;state=startOfficialMatch(catalog,Number(root.querySelector('#mt-count').value),Math.random,{manualClaims:true});state.players.forEach((p,i)=>p.name=names[i]);target=null;}
     else if(a==='begin'){dockOwner=null;begin(state);}
     else if(a==='place')place(state,b.dataset.type);
     else if(a==='return')returnPending(state);

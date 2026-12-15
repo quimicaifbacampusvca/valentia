@@ -14,7 +14,7 @@ A quantidade de participantes determina **quais cartas entram na partida**, não
 
 Antes de embaralhar, selecionar o subconjunto fixo de cartas definido no **[inventário oficial de composição V2](baralhos-progressivos-v2.md)**. O inventário identifica individualmente as 156 cópias, suas variantes, versos, pistas e número mínimo de participantes. Também informa as quantidades por família e elemento. Não selecionar aleatoriamente as cartas que serão retiradas, nem substituir livremente variantes de um mesmo elemento. As cartas externas à partida não entram no descarte nem na reciclagem.
 
-A composição progressiva preserva 38 elementos, todos os 136 modelos químicos homologados (53 covalentes e 83 iônicos) e a formação metálica. A seleção V2 foi validada em 6.461 partidas simuladas com 14 perfis estratégicos e 150 testes automatizados aprovados. A especificação V2 substitui a composição experimental V1 para a montagem dos baralhos; a implantação efetiva no cliente e servidor deve ser conferida separadamente.
+A composição progressiva preserva 38 elementos, todos os 136 modelos químicos homologados (53 covalentes e 83 iônicos) e a formação metálica. A seleção V2 foi validada em 6.461 partidas simuladas com 14 perfis estratégicos e 150 testes automatizados aprovados. A especificação V2 substitui a composição experimental V1 para a montagem dos baralhos; a seleção é aplicada em novas partidas da arena local e online pela função startOfficialMatch. A publicação e o teste real do servidor ainda dependem da aprovação do PR.
 
 ## Registro histórico (não normativo)
 
