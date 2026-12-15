@@ -202,3 +202,9 @@ body:has(.rules-main)>.nav-header{flex:none}
   .rules-resources { gap: 4px; }
   .rules-resources a { flex: 1; text-align: center; min-height: 44px; }
 }
+
+@media (max-height: 680px) {
+  .rules-resources { flex-wrap: nowrap; gap: 4px; }
+  .rules-resources a { min-height: 24px; font-size: .75rem; flex: auto; }
+  .rules-main, .rules-panel { padding-block: 2px; }
+}
