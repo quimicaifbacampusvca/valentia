@@ -7,6 +7,7 @@ import {TYPES,shuffle,start,begin,give,place,reveal,move,canMove,destinations,re
 const profiles=['iniciante','quimico','ofensivo','defensivo','construtor','adaptativo','finalizador','planejador','metalurgico','conservador','arriscado','sabotador','recuperador','realocador'];
 const historical=new Set(profiles.slice(0,6));
 let n=2;
+const duels=process.argv.includes('--duelos');
 const composition='expanded';
 const relocationMode='limited';
 
@@ -220,7 +221,14 @@ function play(seed,roles,rotation,block,lineup){
 
 const results=[],schedule=[],entries=Object.fromEntries(profiles.map(p=>[p,0])),seatCounts={};
 const order=shuffled(profiles,rng(20261214));let cursor=0;
-for(n=2;n<=6;n++){
+if(duels){
+ n=2;const perSeat=Array.from({length:2},()=>Object.fromEntries(profiles.map(p=>[p,0])));seatCounts[n]=perSeat;
+ // Orientação de torneio quase regular: 6 ou 7 inícios para cada perfil.
+ // Para 14 vértices, distâncias cíclicas 1–6 e os 7 pares opostos.
+ const pairs=[];for(let i=0;i<14;i++)for(let d=1;d<=6;d++)pairs.push([i,(i+d)%14]);for(let i=0;i<7;i++)pairs.push([i,i+7]);
+ for(const [i,j] of pairs){const roles=[order[i],order[j]],seed=(20261214+Math.imul(Math.min(i,j)+1,65537)+Math.imul(Math.max(i,j)+1,1009))>>>0;roles.forEach((p,seat)=>{entries[p]++;perSeat[seat][p]++;});schedule.push({n,seed,roles});results.push(play(seed,roles,0,0,results.length));}
+ assert.equal(results.length,91);assert.equal(new Set(results.map(x=>[...x.roles].sort().join(':'))).size,91);assert.ok(Object.values(entries).every(x=>x===13));assert.ok(profiles.every(p=>Math.abs(perSeat[0][p]-perSeat[1][p])===1));
+}else for(n=2;n<=6;n++){
  const perSeat=Array.from({length:n},()=>Object.fromEntries(profiles.map(p=>[p,0])));seatCounts[n]=perSeat;
  for(let m=0;m<20;m++){
   const pool=Array.from({length:n},()=>order[cursor++%order.length]),seed=(20261214+Math.imul(n,65537)+Math.imul(m+1,1009))>>>0,r=rng(seed^0xabcdef);
@@ -230,15 +238,17 @@ for(n=2;n<=6;n++){
   results.push(play(seed,roles,0,m,results.length));
  }
 }
-assert.equal(results.length,100);assert.equal(Object.values(entries).reduce((a,b)=>a+b,0),400);assert.ok(Math.max(...Object.values(entries))-Math.min(...Object.values(entries))<=1);
+if(!duels){assert.equal(results.length,100);assert.equal(Object.values(entries).reduce((a,b)=>a+b,0),400);assert.ok(Math.max(...Object.values(entries))-Math.min(...Object.values(entries))<=1);}
 const summary=profiles.map(profile=>{
  const exposure=results.flatMap(r=>r.roles.flatMap((role,seat)=>role===profile?[{r,seat,stats:r.stats[seat]}]:[])),wins=exposure.filter(x=>x.r.winner===x.seat),totals=counters(),contexts={};
  for(const x of exposure){for(const k of Object.keys(totals))totals[k]+=x.stats[k];for(const [key,v] of Object.entries(x.r.contexts))if(key.startsWith(profile+':'))contexts[key.slice(profile.length+1)]=(contexts[key.slice(profile.length+1)]??0)+v;}
  return {profile,entries:exposure.length,wins:wins.length,winPct:100*wins.length/exposure.length,expectedWins:exposure.reduce((s,x)=>s+1/x.r.roles.length,0),totals,contexts};
 });
 const quantile=(xs,q)=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*q)];};
-const bySize=[2,3,4,5,6].map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9)};});
-const report={rulesVersion:'limited-v1',matches:100,profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
-await fs.mkdir('piloto-14-resultados',{recursive:true});await fs.writeFile('piloto-14-resultados/relatorio.json',JSON.stringify(report));
-await fs.writeFile('piloto-14-resultados/perfis.csv',['perfil,exposicoes,vitorias,vitorias_pct,vitorias_esperadas,'+Object.keys(counters()).join(','),...summary.map(x=>[x.profile,x.entries,x.wins,x.winPct.toFixed(2),x.expectedWins.toFixed(2),...Object.values(x.totals)].join(','))].join('\n'));
+const bySize=(duels?[2]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9)};});
+const report={rulesVersion:'limited-v1',matches:results.length,mode:duels?'duelos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
+const output=duels?'duelos-14-resultados':'piloto-14-resultados';
+await fs.mkdir(output,{recursive:true});await fs.writeFile(output+'/relatorio.json',JSON.stringify(report));
+if(duels){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
+await fs.writeFile(output+'/perfis.csv',['perfil,exposicoes,vitorias,vitorias_pct,vitorias_esperadas,'+Object.keys(counters()).join(','),...summary.map(x=>[x.profile,x.entries,x.wins,x.winPct.toFixed(2),x.expectedWins.toFixed(2),...Object.values(x.totals)].join(','))].join('\n'));
 console.log(JSON.stringify({...report,results:undefined,schedule:undefined,seatCounts:undefined},null,2));
