@@ -909,3 +909,44 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  .mt-dock-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
  .mt-dock-cards img{width:100%;max-width:72px;height:auto}
 }
+
+/* PR19 — passagem de dispositivo centralizada sem altura fixa no cartão. */
+#mesa:has(>.mt-handoff){display:grid;place-items:center;min-height:calc(100dvh - 76px)}
+#mesa>.mt-handoff{width:min(100%,460px);margin:0}
+/* Recuperar espaço vertical dentro das faixas fixas. Conquistas de cinco
+   cartas ganham altura reduzindo a sobreposição vertical necessária. */
+@media(min-width:951px),(min-width:801px) and (min-height:501px){
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-mat{grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-won .mt-fan{
+  --won-span:calc(1 + (var(--n) - 1)*.15);
+  width:min(100cqw,calc(max(1px,100cqh - 14px)*16/9/var(--won-span)),144px)
+ }
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-won .mt-fan-card{top:calc(var(--i)*.15*100%/var(--won-span))}
+ .mt-fixed-table .mt-stack-symbols{gap:1px;white-space:normal;flex-wrap:wrap;align-content:center;line-height:1.05;overflow:visible}
+}
+/* Paisagem: ampliar a área útil da mesa, sem alterar assentos ou a vista superior.
+   A doca continua disponível; os detalhes dos símbolos ficam no zoom/doca. */
+@media(max-width:950px) and (orientation:landscape) and (max-height:500px){
+ .mesa-body .nav-header,body:has(.mt-board-shell) .nav-header{padding-block:3px}
+ #mesa{padding:3px 8px}
+ .mt-toolbar{min-height:24px;gap:5px;font-size:.72rem}
+ .mt-toolbar .mt-turn-owner{padding:2px 5px;font-size:.68rem}
+ .mt-fixed-shell.mt-board-shell{--fixed-rail:clamp(40px,7vw,58px);width:min(100%,calc(max(220px,100dvh - 145px)*2.1 + 2*var(--fixed-rail)));gap:2px}
+ .mt-fixed-shell.mt-board-shell>.mt-fixed-table{aspect-ratio:2.1}
+ .mt-fixed-shell .mt-marker .mt-player{padding:2px 4px;min-height:26px;gap:2px}
+ .mt-fixed-shell .mt-marker .mt-avatar{width:18px;height:18px;font-size:.68rem}
+ .mt-fixed-shell .mt-marker .mt-player-name,.mt-fixed-shell .mt-marker .mt-player-name-compact{font-size:.65rem}
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-stack{grid-template-rows:minmax(0,1fr);gap:0}
+ .mt-fixed-table .mt-stack-symbols{display:none}
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-stack:not(.mt-won) .mt-fan{
+  width:min(100cqw,calc(100cqh*var(--span-x)/(var(--span-y)*16/9)),calc(82px*var(--span-x)))
+ }
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-won .mt-fan{
+  --won-span:calc(1 + (var(--n) - 1)*.15);width:min(100cqw,calc(100cqh*16/9/var(--won-span)),144px)
+ }
+ .mt-table.mt-fixed-table[data-players] .mt-seat .mt-won .mt-fan-card{top:calc(var(--i)*.15*100%/var(--won-span))}
+ .mt-pile-legend{font-size:.65rem;margin:2px 0}
+ .mt-action{margin:2px 0}
+ .mt-dock{margin:2px 0}
+ #mesa:has(>.mt-handoff){min-height:calc(100dvh - 60px)}
+}

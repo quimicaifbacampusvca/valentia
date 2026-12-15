@@ -23,7 +23,8 @@ async function run(n){
      for(const rec of records)for(const node of rec.addedNodes){
       if(!(node instanceof Element)||!node.matches('.mt-motion-card[data-event-seq]'))continue;
       const seq=node.dataset.eventSeq;
-      (window.__valentiaFlights[seq]??=[]).push({at:performance.timeOrigin+performance.now(),src:node.getAttribute('src'),owner:node.dataset.owner,kind:node.dataset.eventKind,visibility:document.visibilityState});
+      const entry={at:performance.timeOrigin+performance.now(),src:node.getAttribute('src'),sources:[node.getAttribute('src')],owner:node.dataset.owner,kind:node.dataset.eventKind,visibility:document.visibilityState};(window.__valentiaFlights[seq]??=[]).push(entry);
+      new MutationObserver(()=>{const src=node.getAttribute('src');if(entry.sources.at(-1)!==src)entry.sources.push(src);}).observe(node,{attributes:true,attributeFilter:['src']});
      }
     }).observe(document,{childList:true,subtree:true});
    });
@@ -67,10 +68,12 @@ async function run(n){
    const e=s.state.motions.filter(x=>x.kind===kind).at(-1);assert.ok(e);
    const data=await Promise.all(pages.map(async(p,i)=>{
     await p.waitForFunction(seq=>window.__valentiaFlights?.[seq]?.length>0,String(e.seq),{timeout:30000});
+    const leg=e.legs[0],closed=leg.from.kind==='hidden';
+    await p.waitForFunction(({seq,src})=>window.__valentiaFlights?.[seq]?.[0]?.sources.includes(src),{seq:String(e.seq),src:leg.frontUrl},{timeout:30000});
     const f=await p.evaluate(seq=>window.__valentiaFlights[seq][0],String(e.seq));
-    assert.equal(f.src,e.legs[0].frontUrl);assert.equal(f.kind,kind);assert.equal(f.owner,String(e.legs[0].to.owner??''));
+    assert.equal(f.src,closed?leg.backUrl:leg.frontUrl);assert.equal(f.sources.at(-1),leg.frontUrl);assert.equal(f.kind,kind);assert.equal(f.owner,String(e.legs[0].to.owner??''));
     assert.equal(await p.locator('[data-action=ack-review]').count(),0);
-    if(record)await p.screenshot({path:out+'/'+tag+'-evento-'+e.seq+'-j'+(i+1)+'.png'});
+    await p.screenshot({path:out+'/'+tag+'-evento-'+e.seq+'-j'+(i+1)+'.png'});
     return {seat:i,...f};
    }));
    const skew=Math.max(...data.map(d=>d.at))-Math.min(...data.map(d=>d.at));
