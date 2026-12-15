@@ -126,7 +126,7 @@ function bestMove(s,owner,role){
 function counters(){return {turns:0,selfGifts:0,rivalGifts:0,received:0,confirmations:0,deferrals:0,duplicates:0,saturations:0,electronicExcess:0,metallicExcess:0,moves:0,openReceived:0,returns:0,pointsGained:0,pointsLost:0,recovered:0,discardedCards:0,moveGain:0,moveLoss:0,metalica:0,ionica:0,covalente:0,form2:0,form3:0,form4:0,form5:0};}
 function play(seed,roles,rotation,block,lineup){
  const random=rng(seed),decisions=roles.map((_,i)=>rng((seed^Math.imul(i+1,0x9e3779b9))>>>0));
- const s=start(stock,n,()=>.5,{manualClaims:true});assert.equal(s.rulesVersion,'limited-v1');s.deck=shuffle(stock.map(c=>({...c})),random);s.open=s.deck.pop();
+ const s=start(stock,n,()=>.5,{manualClaims:true,endAfterTwoRecycles:true});assert.equal(s.rulesVersion,'limited-v1');s.deck=shuffle(stock.map(c=>({...c})),random);s.open=s.deck.pop();
  assert.equal(s.manualClaims,true);
  const initial=new Set([...s.deck,s.open].map(c=>c.uid));assert.equal(initial.size,cardCount);
  const stats=roles.map(counters),formations={},trace=[],contexts={},lost=roles.map(()=>new Set()),history=roles.map(()=>[]),previous=s.players.map(p=>TYPES.map(t=>!!p.wins[t]));let seen=0,turns=0,steps=0,permit=null,lastMoveTurn=-1;
@@ -158,7 +158,15 @@ function play(seed,roles,rotation,block,lineup){
   seen=s.motionSeq;
   s.players.forEach((p,i)=>{TYPES.forEach((t,j)=>{const now=!!p.wins[t];if(now!==previous[i][j]){if(now){stats[i].pointsGained++;stats[i][t]++;const len=p.wins[t].cards.length;stats[i]['form'+len]++;if(lost[i].has(t)){stats[i].recovered++;lost[i].delete(t);}history[i].push({turn:s.turn,type:t,action:'gain',label:p.wins[t].label,length:len});}else{stats[i].pointsLost++;lost[i].add(t);history[i].push({turn:s.turn,type:t,action:'loss'});}previous[i][j]=now;}});p.lostTypes=[...lost[i]];});
   for(const p of s.players)for(const t of TYPES)if(p.wins[t])assert.ok(formationChoices(t,p.wins[t].cards).some(c=>c.length===p.wins[t].cards.length),'Conquista inválida');
-  if(s.phase==='finished'&&Number.isInteger(s.winner))assert.equal(points(s.players[s.winner]),3);
+  assert.ok(s.recycles<=2,'Reciclagem além do limite');
+  if(s.phase==='finished'&&s.recyclingResult){
+   assert.equal(s.recycles,2);assert.equal(s.winner,s.recyclingResult.winner);
+   if(s.finishReason==='vitoria-reciclagem'){
+    assert.ok(Number.isInteger(s.winner));assert.ok(s.players.every(p=>points(p)<3));
+    assert.ok(s.recyclingResult.rows.every(r=>r.seat===s.winner||r.score<s.recyclingResult.rows[s.winner].score));
+   }else if(s.finishReason==='empate-reciclagem'){assert.equal(s.winner,null);assert.ok(s.recyclingResult.leaders.length>1);}
+   else assert.equal(points(s.players[s.winner]),3);
+  }else if(s.phase==='finished'&&Number.isInteger(s.winner))assert.equal(points(s.players[s.winner]),3);
  }
  function resolveClaims(){
   let guard=0;
@@ -221,7 +229,7 @@ function play(seed,roles,rotation,block,lineup){
   assert.ok(['finished','handoff'].includes(s.phase),'Fase não resolvida: '+s.phase);
  }
  const winner=s.phase==='finished'&&Number.isInteger(s.winner)?s.winner:null;
- return {seed,block,lineup,rotation,roles,winner,winnerProfile:winner===null?null:roles[winner],reason:winner!==null?'vitoria':s.phase==='finished'?'esgotamento':'limite',turns,stats,formations,trace,contexts,history,recycles:s.recycles,finalPoints:s.players.map(points),winningForms:winner===null?null:Object.fromEntries(TYPES.map(t=>[t,s.players[winner].wins[t].label]))};
+ return {seed,block,lineup,rotation,roles,winner,winnerProfile:winner===null?null:roles[winner],reason:s.finishReason??(winner!==null?'vitoria':s.phase==='finished'?'esgotamento':'limite'),recyclingResult:s.recyclingResult??null,turns,stats,formations,trace,contexts,history,recycles:s.recycles,finalPoints:s.players.map(points),winningForms:winner===null?null:Object.fromEntries(TYPES.map(t=>[t,s.players[winner].wins[t]?.label??null]))};
 }
 
 const results=[],schedule=[],entries=Object.fromEntries(profiles.map(p=>[p,0])),seatCounts={};
@@ -339,10 +347,24 @@ const summary=profiles.map(profile=>{
  return {profile,entries:exposure.length,wins:wins.length,winPct:100*wins.length/exposure.length,expectedWins:exposure.reduce((s,x)=>s+1/x.r.roles.length,0),totals,contexts};
 });
 const quantile=(xs,q)=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*q)];};
-const bySize=(duels?[2]:triples?[3]:quads?[4]:quints?[5]:sexts?[6]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9),min:Math.min(...rows.map(r=>r.turns)),max:Math.max(...rows.map(r=>r.turns)),recycles:rows.reduce((a,r)=>a+r.recycles,0),recycledMatches:rows.filter(r=>r.recycles>0).length,recyclingPct:100*rows.filter(r=>r.recycles>0).length/rows.length};});
-const report={rulesVersion:'limited-v1',matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':quads?'quartetos-unicos':quints?'quintetos-unicos':sexts?'sextetos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
+const bySize=(duels?[2]:triples?[3]:quads?[4]:quints?[5]:sexts?[6]:[2,3,4,5,6]).map(n=>{const rows=results.filter(r=>r.roles.length===n);return {n,matches:rows.length,winners:rows.filter(r=>r.winner!==null).length,p50:quantile(rows.map(r=>r.turns),.5),p90:quantile(rows.map(r=>r.turns),.9),min:Math.min(...rows.map(r=>r.turns)),max:Math.max(...rows.map(r=>r.turns)),recycles:rows.reduce((a,r)=>a+r.recycles,0),recycledMatches:rows.filter(r=>r.recycles>0).length,recyclingPct:100*rows.filter(r=>r.recycles>0).length/rows.length,secondRecycles:rows.filter(r=>r.recycles===2).length,alternativeWins:rows.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:rows.filter(r=>r.reason==='empate-reciclagem').length};});
+// Baseline dos logs concluídos no commit 36337a0 (mesmas sementes e agentes).
+const baseline={
+ 2:{matches:91,recycles:0,p50:17,p90:25,turns:1661,received:3287,wins:[0,6,6,9,8,5,9,4,7,10,7,5,8,7]},
+ 3:{matches:364,recycles:1,p50:24,p90:35,turns:9266,received:18396,wins:[0,29,11,29,30,27,31,27,33,36,29,20,34,28]},
+ 4:{matches:1001,recycles:1,p50:30,p90:41,turns:30589,received:60773,wins:[1,86,31,65,73,65,95,106,85,102,70,65,82,75]},
+ 5:{matches:2002,recycles:2,p50:35,p90:47,turns:72337,received:143894,wins:[1,160,47,135,166,143,164,177,171,213,150,120,190,165]},
+ 6:{matches:3003,recycles:4,p50:41,p90:54,turns:125129,received:249098,wins:[2,232,59,203,261,182,270,260,278,356,254,139,247,260]}
+};
+const comparison=bySize.length===1?bySize.map(row=>{
+ const b=baseline[row.n];
+ assert.equal(row.matches,b.matches);
+ return {n:row.n,baseline:b,delta:{winners:row.winners-b.matches,recycles:row.recycles-b.recycles,p50:row.p50-b.p50,p90:row.p90-b.p90,turns:summary.reduce((a,x)=>a+x.totals.turns,0)-b.turns,received:summary.reduce((a,x)=>a+x.totals.received,0)-b.received,winsByProfile:Object.fromEntries(summary.map((x,i)=>[x.profile,x.wins-b.wins[i]]))}};
+}):[];
+const report={rulesVersion:'limited-v1',experimentalRule:'two-recycles-cohesion-v1',comparison,alternativeWins:results.filter(r=>r.reason==='vitoria-reciclagem').length,alternativeTies:results.filter(r=>r.reason==='empate-reciclagem').length,matches:results.length,mode:duels?'duelos-unicos':triples?'trios-unicos':quads?'quartetos-unicos':quints?'quintetos-unicos':sexts?'sextetos-unicos':'piloto-misto',profiles,entries,schedule,seatCounts,bySize,winners:results.filter(r=>r.winner!==null).length,limits:results.filter(r=>r.reason==='limite').length,exhausted:results.filter(r=>r.reason==='esgotamento').length,summary,results};
 const output=duels?'duelos-14-resultados':triples?'trios-14-resultados':quads?'quartetos-14-resultados':quints?'quintetos-14-resultados':sexts?'sextetos-14-resultados':'piloto-14-resultados';
 await fs.mkdir(output,{recursive:true});await fs.writeFile(output+'/relatorio.json',JSON.stringify(report));
+await fs.writeFile(output+'/encerramentos.csv',['seed,motivo,reciclagens,vencedor,pontos_por_assento,coesao_por_assento',...results.map(r=>[r.seed,r.reason,r.recycles,r.winnerProfile??'',r.finalPoints.join('|'),r.recyclingResult?.rows.map(x=>x.score).join('|')??''].join(','))].join('\n'));
 if(duels){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
 if(triples){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,perfil_c,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b,pontos_c',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
 if(quads){await fs.writeFile(output+'/confrontos.csv',['perfil_a,perfil_b,perfil_c,perfil_d,primeiro_jogador,seed,vencedor,turnos,pontos_a,pontos_b,pontos_c,pontos_d',...results.map(r=>[...r.roles,r.roles[0],r.seed,r.winnerProfile??r.reason,r.turns,...r.finalPoints].join(','))].join('\n'));}
