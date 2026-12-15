@@ -177,3 +177,28 @@ body:has(.rules-main)>.nav-header{flex:none}
  width:calc(var(--rule-unit)*16/9*.65);height:calc(var(--rule-unit)*.65);
  aspect-ratio:auto;flex:none;border-radius:4px;border-style:solid;background:#f1e4d6
 }
+
+.rules-resources {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+.rules-resources a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  min-height: 32px;
+  font-size: .8rem;
+  line-height: 1.25;
+  color: inherit;
+  text-underline-offset: .2em;
+}
+.rules-resources a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .rules-resources { gap: 4px; }
+  .rules-resources a { flex: 1; text-align: center; min-height: 44px; }
+}
