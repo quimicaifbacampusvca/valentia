@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import {change,project} from '../supabase/functions/valentia-room/room-model.js';
 import {deck,recipes} from '../supabase/functions/valentia-room/catalog.js';
 import fs from 'node:fs/promises';
-import {assert,capture,sizes as pr20Sizes} from './pr20-captura-helper.mjs';
+import {assert,capture as saveCapture,sizes as pr20Sizes} from './pr20-captura-helper.mjs';
 const browser = await chromium.launch({ headless: true });
 const base = 'http://127.0.0.1:8000/';
 const out=process.env.VALENTIA_PR20_OUT||'pr20-capturas';
@@ -53,7 +53,7 @@ for (const [name, width, height] of pr20Sizes) {
         .map((i) => i.getAttribute('src') || i.id || '(imagem sem src)'),
     }));
     const saved=shouldSave(name,label)||result.overflow||result.broken.length>0||errors.length>0;
-    if(saved)await capture(page,{ path: out + '/' + name + '-' + label + '.png', fullPage: true, animations:'disabled' });
+    if(saved)await saveCapture(page,{ path: out + '/' + name + '-' + label + '.png', fullPage: true, animations:'disabled' });
     findings.push({ viewport: name, screen: label, saved, ...result, errors: [...errors] });
     errors = [];
   };
@@ -330,7 +330,7 @@ for (const [name, width, height] of pr20Sizes) {
 
   } catch (e) {
     findings.push({ viewport: name, error: e.message });
-    await capture(page,{ path: out + '/' + name + '-falha.png', fullPage: true });
+    await saveCapture(page,{ path: out + '/' + name + '-falha.png', fullPage: true });
   }
   await context.close();
 }

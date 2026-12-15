@@ -16,12 +16,32 @@ concurrency:
   group: pr20-visual-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  capturas:
+  escopo:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      areas: ${{ steps.selecao.outputs.areas }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: selecao
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          areas='["geral","arena","regras","atlas","laboratorio","aprendizagem"]'
+          if [[ "$EVENTO" == pull_request && "$(git log -1 --format=%B)" == *'[arena-only]'* ]]; then
+            areas='["arena"]'
+          fi
+          printf 'areas=%s\n' "$areas" >> "$GITHUB_OUTPUT"
+  capturas:
+    needs: escopo
     strategy:
       fail-fast: false
       matrix:
-        area: [geral, arena, regras, atlas, laboratorio, aprendizagem]
+        area: ${{ fromJSON(needs.escopo.outputs.areas) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
