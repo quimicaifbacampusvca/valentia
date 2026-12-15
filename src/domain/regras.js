@@ -1,6 +1,6 @@
 // Cenas isoladas do manual. A montagem inicial de uma cena é um recorte
 // didático de uma partida; as transições são executadas pelo motor oficial.
-import {TYPES,LABELS,isLimited,start,begin,give,place,reveal,move,match,confirmClaim,availableClaims,canMove,canDeferClaim,deferClaim,returnPending,destinations} from './mesa-teste.js';
+import {TYPES,LABELS,isLimited,start,startOfficialMatch,begin,give,place,reveal,move,match,confirmClaim,availableClaims,canMove,canDeferClaim,deferClaim,returnPending,destinations} from './mesa-teste.js';
 export const MODULES=[
  {id:'objetivo',name:'Objetivo',icon:'trophy'},
  {id:'baralho',name:'Baralho',icon:'cards'},
@@ -14,7 +14,7 @@ export const MODULES=[
 const rng=()=>.999999;
 const fresh=(catalog,n=3)=>start(catalog,n,rng,{manualClaims:true});
 const all=s=>[...s.deck,...(s.open?[s.open]:[]),...s.discard,...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(k=>[...p.zones[k],...(p.wins[k]?.cards??[])]))];
-export function assertStock(s){const cards=all(s);const total=isLimited(s)?156:98;if(cards.length!==total||new Set(cards.map(c=>c.uid)).size!==total)throw Error('Cena alterou o estoque oficial.');}
+export function assertStock(s){const cards=all(s);const total=s.initialCardCount??(isLimited(s)?156:98);if(cards.length!==total||new Set(cards.map(c=>c.uid)).size!==total)throw Error('Cena alterou o estoque oficial.');}
 function take(s,id){const i=s.deck.findIndex(c=>c.id===id);if(i>=0)return s.deck.splice(i,1)[0];if(s.open?.id===id){const c=s.open;s.open=s.deck.pop()??null;return c;}throw Error('Carta indisponível: '+id);}
 function top(s,id){const c=take(s,id);s.deck.push(c);}
 function opened(s,id){const c=take(s,id);if(s.open)s.deck.push(s.open);s.open=c;}
@@ -44,11 +44,11 @@ function objective(c){
 function deck(c){
  const sample=c.find(x=>x.id==='008-01');
  return [demo('frente','Frente',[frame('Anatomia da carta','Número atômico, família, símbolo, elétrons de valência e categorias permitidas.',[group('Frente', [sample],'detail')],[stat('Número atômico',sample.numero_atomico),stat('Família',sample.familia),stat('Elétrons de valência',sample.eletrons_valencia),stat('Categorias',sample.abordagens.map(k=>LABELS[k]).join(' · '))])]),
- ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',(kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.')+(c.length===156?' O baralho tem 52 cartas desta classe.':''),[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Revele a frente somente após definir o destinatário.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
+ ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',(kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.')+(c.length===156?' O estoque completo tem 52 cartas desta classe; o baralho ativo depende do número de jogadores.':''),[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Revele a frente somente após definir o destinatário.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
 }
 function preparation(c,n){
- const s=fresh(c,n);
- return demo('j'+n,n+' jogadores',[frame('Mesa inicial','Baralho de '+(isLimited(s)?156:98)+' cartas, para dois a seis participantes. Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',s.deck.length),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
+ const s=c.length===156?startOfficialMatch(c,n,rng,{manualClaims:true}):fresh(c,n);
+ return demo('j'+n,n+' jogadores',[frame('Mesa inicial',(s.initialCardCount?'Baralho de '+s.initialCardCount+' cartas para '+n+' jogadores, '+s.initialCardCount/3+' de cada verso. '+(156-s.initialCardCount)+' cartas ficam fora da partida. ':'Baralho histórico de 98 cartas. ')+'Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',s.deck.length),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
 }
 function turn(c){
  const s=fresh(c);opened(s,'001-02');top(s,'012-01');begin(s,rng);

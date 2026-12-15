@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {loadCatalog,loadOfficialStock} from '../src/catalog-library.js';
 import {expandedStock} from '../scripts/baralho-156.mjs';
+import {sizedStock} from '../scripts/baralho-por-jogadores.mjs';
 import * as engine from '../src/domain/mesa-teste.js';
 import {buildAtlas} from '../src/domain/atlas.js';
 import {buildRules} from '../src/domain/regras.js';
@@ -16,7 +17,7 @@ const legacy=await loadCatalog(fetcher);
 const raw=await (await fetcher('assets/cartas/variantes-aprovadas.json')).json();
 const total=s=>[...s.deck,...s.discard,...(s.open?[s.open]:[]),...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>engine.TYPES.flatMap(t=>[...p.zones[t],...(p.wins[t]?.cards??[])]))];
 const ids=stock.map(c=>c.uid).sort();
-function conserved(s){assert.deepEqual(total(s).map(c=>c.uid).sort(),ids);}
+function conserved(s){const expected=s.deckComposition==='progressive-v2'?sizedStock(stock,s.players.length,'v2').map(c=>c.uid).sort():ids;assert.deepEqual(total(s).map(c=>c.uid).sort(),expected);}
 function take(s,id){const i=s.deck.findIndex(c=>c.id===id);assert.ok(i>=0,id);return s.deck.splice(i,1)[0];}
 function fixture(n=3){const s=engine.start(stock,n,()=>.999999,{manualClaims:true});s.deck.push(s.open);s.open=take(s,'001-02');const c=take(s,'012-01');s.deck.push(c);s.players[n-1].zones.ionica.push(take(s,'020-01'),take(s,'012-01'));s.players[n-1].zones.metalica.push(take(s,'013-01'));engine.begin(s);conserved(s);return s;}
 test('156 instâncias: exatamente o estoque do ensaio V1, paridade servidor, artes e pistas',()=>{

@@ -1,0 +1,2 @@
+# Trios únicos
+C(14,3)=364, 78 partidas por perfil, 1092 participações. Cada par de perfis aparece em 12 mesas, uma por terceiro perfil possível. As 26 órbitas cíclicas de 14 trios asseguram exatamente 26 participações em cada assento por perfil, sem repetir combinação. Sementes reproduzíveis. Estratégias e motor inalterados. CSV por mesa, por perfil e histórico JSON. Comparar resultados com os 91 duelos usando taxas por participação e por carta recebida, não contagens brutas. Uma amostra por combinação não elimina a variabilidade de baralho.
