@@ -261,8 +261,8 @@ for (const [name, width, height] of [
       assert.equal(await page.locator('.mt-table .mt-player,.mt-table .mt-player-stats,.mt-table .mt-count,.mt-table .mt-pile small,.mt-table .mt-group small').count(),0,'Mesa exclusivamente de cartas');
       assert.ok(await page.locator('.mt-board-shell').evaluate(el=>{const t=el.querySelector('.mt-table').getBoundingClientRect(),surface=el.querySelector('.mt-surface').getBoundingClientRect();return [...el.querySelectorAll('.mt-marker .mt-player')].every(b=>{const r=b.getBoundingClientRect(),topMarker=b.closest('.mt-marker').matches('.mt-marker-top,.mt-marker-top-left,.mt-marker-top-right');return r.bottom<=(topMarker?surface.top:t.top)+1||r.top>=t.bottom-1||r.right<=t.left+1||r.left>=t.right-1;});}),'Marcadores fora da mesa');
       const ratio=await page.locator('.mt-table').evaluate(el=>el.clientWidth/el.clientHeight);
-      assert.ok(width<=800&&height>width?ratio>=.69&&ratio<=.75:ratio>=1.2&&ratio<=2.0,'Proporção da mesa: '+ratio);
-      assert.ok(await page.locator('.mt-surface').evaluate(el=>getComputedStyle(el).borderTopLeftRadius==='50%'),'Mesa oval');
+      assert.ok(width<=800&&height>width?ratio>=.65&&ratio<=.67:ratio>=1.6&&ratio<=2.12,'Proporção da mesa: '+ratio);
+      assert.ok(await page.locator('.mt-fixed-table .mt-surface').evaluate(el=>{const r=getComputedStyle(el).borderTopLeftRadius;return r.endsWith('px')&&parseFloat(r)>0&&parseFloat(r)<=22;}),'Mesa retangular com cantos arredondados');
       await capture('20-mesa-'+count+'-jogadores');
     }
     // Seis assentos preenchidos por ações reais, com três categorias por pessoa.
