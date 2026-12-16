@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="../assets/brand/valentia.svg" width="340" alt="Marca oficial Valentia">
+<img src="midia/valentia-logo-oficial.svg" width="340" alt="Marca oficial Valentia">
 
 # Valentia · O jogo das ligações químicas
 
