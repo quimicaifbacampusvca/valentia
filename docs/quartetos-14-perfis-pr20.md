@@ -1,2 +1,0 @@
-# Quartetos únicos
-C(14,4)=1001, 286 partidas por perfil e 4004 participações. Cada par de perfis aparece em 66 mesas e cada trio em 11. As 70 órbitas de 14 quartetos e três órbitas antipodais de 7 asseguram 71 ou 72 participações em cada assento por perfil, sem repetição da combinação. Sementes reproduzíveis, critérios dos agentes e motor inalterados. CSV por mesa e perfil, histórico JSON. Comparar taxas normalizadas pelo número de jogadores e pelas cartas recebidas. Uma partida por combinação não elimina a variabilidade do sorteio.

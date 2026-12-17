@@ -1,6 +1,6 @@
 # Composição oficial de baralhos — Valentia (progressivo V2)
 
-**Especificação aprovada para as regras:** seleção progressiva V2, validada no PR #20 (commit `2e91fef`, [bateria de 6.461 partidas](https://github.com/quimicaifbacampusvca/valentia/actions/runs/49443494754)). Este documento normatiza a montagem; a seleção já está integrada ao início da arena local e das novas salas online nesta branch; publicação e teste real permanecem pendentes.
+**Especificação aprovada para as regras:** seleção progressiva V2. O estoque é de 156 cartas; o conjunto ativo é escolhido conforme o número de participantes, tanto na preparação física quanto no início das partidas digitais. A seleção já está implementada na Arena local e no código do serviço online.
 
 ## 1. Regra de preparação
 
@@ -309,7 +309,7 @@ A tabela abaixo é uma conferência alternativa do inventário. Cada grupo é ex
 
 ## 6. Evidência e fontes de conferência
 
-- Seleção V2: [scripts/baralho-por-jogadores.mjs](../scripts/baralho-por-jogadores.mjs) (`sizedStock(stock,n,'v2')`).
+- Seleção oficial V2: [src/domain/baralho-progressivo.js](../src/domain/baralho-progressivo.js).
 - Estoque de 156: [scripts/baralho-156.mjs](../scripts/baralho-156.mjs) e [src/domain/stock-156.js](../src/domain/stock-156.js).
 - Validação dos 136 modelos, 38 elementos e versos: [tests/baralho-por-jogadores.test.js](../tests/baralho-por-jogadores.test.js).
 - [Resultados da homologação V2](https://github.com/quimicaifbacampusvca/valentia/actions/runs/49443494754): 6.461 simulações, 150 testes automatizados aprovados; 6.459 partidas com vencedor e 2 empates pelo critério de reciclagem. O ensaio é computacional, não avaliação com estudantes.

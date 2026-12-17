@@ -1,2 +1,0 @@
-# Quintetos únicos
-C(14,5)=2002, 715 partidas por perfil, 10010 participações. As 143 órbitas de 14 combinações garantem 143 participações de cada perfil em cada assento, sem repetição. Sementes reproduzíveis, agentes e regras inalterados. Estoque fixo de 156 cartas; reciclagem é indicador da suficiência, não proposta de redimensionamento. Relatório inclui total de reciclagens e proporção de partidas com pelo menos uma. CSV por mesa e perfil, histórico JSON.

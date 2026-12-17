@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {loadCatalog} from '../src/catalog-library.js';
 import {RECIPES} from '../src/domain/mesa-teste.js';
-const data=JSON.parse(fs.readFileSync(new URL('../docs/catalogo-formacoes-v1.json',import.meta.url),'utf8'));
+const data=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/catalogo-formacoes-v1.json',import.meta.url),'utf8'));
 const cards=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
 const byId=new Map(cards.map(c=>[c.id,c]));
 const plain=s=>s.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c)));
