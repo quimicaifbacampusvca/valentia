@@ -72,6 +72,18 @@ for(const [name,width,height] of sizes){
    await page.locator('.mt-table').waitFor();
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
    const base=await measure(page);
+   // A legenda externa nunca pode ocupar o cartão de identificação inferior.
+   if(width<=360&&height>=width){
+    const clearance=await page.evaluate(()=>{
+     const legend=document.querySelector('.mt-pile-legend');
+     const bottom=document.querySelector('.mt-fixed-shell .mt-marker[data-portrait-seat="bottom"] .mt-player');
+     if(!legend||!bottom)return null;
+     return legend.getBoundingClientRect().top-bottom.getBoundingClientRect().bottom;
+    });
+    assert.ok(clearance!==null&&clearance>=4,'Marcador inferior sobre a legenda: '+clearance+'px');
+    if(mode==='mesa-cheia'&&n===6)await page.screenshot({path:out+'/'+key+'-legenda.png',fullPage:true});
+   }
+
    const expected={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]}[n];
    assert.deepEqual(base.seats.filter(p=>p.owner!==null).map(p=>p.slot),expected);
    for(let i=0;i<n;i++)assert.equal(base.seats.find(p=>p.slot===expected[i]).owner,String(i));

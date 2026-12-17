@@ -7,6 +7,8 @@ on:
     paths:
       - 'src/styles/card-corners.css'
       - 'src/style.css'
+      - 'src/styles/mesa-teste.css'
+      - 'scripts/visual-arena-espacos.mjs'
       - 'scripts/visual-card-corners.mjs'
       - 'tests/card-corners.test.js'
       - '.github/workflows/card-corners.yml'
