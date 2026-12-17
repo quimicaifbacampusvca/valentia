@@ -8,13 +8,16 @@ on:
       - 'scripts/experimentos/verificar-pedagogico-92.mjs'
       - 'scripts/experimentos/resumo-pedagogico-92.mjs'
       - '.github/workflows/pedagogico-92.yml'
+      - 'scripts/experimentos/auditoria-circulacao.mjs'
+      - 'scripts/experimentos/instrumentar-circulacao.mjs'
+      - 'scripts/experimentos/resumo-circulacao.mjs'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   partidas:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +34,8 @@ jobs:
         run: node scripts/experimentos/preparar-pedagogico-92.mjs ${{ matrix.mode }} ${{ matrix.players }}
       - name: Validar encaixes e utilidade dos elementos
         run: node scripts/experimentos/verificar-pedagogico-92.mjs
+      - name: Instrumentar inventario e reciclagens sem mudar regras
+        run: node scripts/experimentos/instrumentar-circulacao.mjs
       - name: Simular partidas com rotacao de todos os assentos
         run: node scripts/comparativo-92-exec.mjs
       - uses: actions/upload-artifact@v4
@@ -52,6 +57,8 @@ jobs:
           pattern: pedagogico92-*
           path: pedagogico-input/
       - run: node scripts/experimentos/resumo-pedagogico-92.mjs
+      - name: Consolidar auditoria das 9730 partidas
+        run: node scripts/experimentos/resumo-circulacao.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: pedagogico92-consolidado
