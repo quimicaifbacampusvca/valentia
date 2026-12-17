@@ -1,10 +1,5 @@
 name: Valentia - experimento combinado sem excesso eletronico
 on:
-  pull_request:
-    branches: [testes]
-    paths:
-      - 'scripts/experimentos/*sem-excesso*'
-      - '.github/workflows/sem-excesso-92.yml'
   workflow_dispatch:
 permissions:
   contents: read
