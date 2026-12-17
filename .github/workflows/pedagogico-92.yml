@@ -4,6 +4,10 @@ on:
     branches: [testes]
     paths:
       - 'scripts/experimentos/baralho-92-remodelado.json'
+      - 'scripts/experimentos/baralho-92-carbono-fluor.json'
+      - 'scripts/experimentos/estoque-carbono-fluor.mjs'
+      - 'scripts/experimentos/verificar-disponibilidade-92.mjs'
+      - 'scripts/experimentos/resumo-disponibilidade-92.mjs'
       - 'scripts/experimentos/preparar-pedagogico-92.mjs'
       - 'scripts/experimentos/verificar-pedagogico-92.mjs'
       - 'scripts/experimentos/resumo-pedagogico-92.mjs'
@@ -34,6 +38,8 @@ jobs:
         run: node scripts/experimentos/preparar-pedagogico-92.mjs ${{ matrix.mode }} ${{ matrix.players }}
       - name: Validar encaixes e utilidade dos elementos
         run: node scripts/experimentos/verificar-pedagogico-92.mjs
+      - name: Contar combinações fisicamente distintas com o matcher real
+        run: node scripts/experimentos/verificar-disponibilidade-92.mjs
       - name: Instrumentar inventario e reciclagens sem mudar regras
         run: node scripts/experimentos/instrumentar-circulacao.mjs
       - name: Simular partidas com rotacao de todos os assentos
@@ -59,6 +65,7 @@ jobs:
       - run: node scripts/experimentos/resumo-pedagogico-92.mjs
       - name: Consolidar auditoria das 9730 partidas
         run: node scripts/experimentos/resumo-circulacao.mjs
+      - run: node scripts/experimentos/resumo-disponibilidade-92.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: pedagogico92-consolidado
