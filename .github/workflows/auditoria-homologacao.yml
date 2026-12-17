@@ -1,0 +1,35 @@
+name: Valentia - auditoria de homologacao e cobertura quimica
+on:
+  pull_request:
+    branches: [testes]
+    paths:
+      - 'scripts/homologacao/**'
+      - 'docs/auditoria-homologacao-quimica.md'
+      - '.github/workflows/auditoria-homologacao.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Conferir 136 montagens, estoques e variantes
+        run: node scripts/homologacao/auditar.mjs oficial
+      - name: Carregar sete propostas apenas no checkout temporario
+        run: node scripts/homologacao/auditar.mjs preparar-candidatos
+      - name: Validar propostas e cobertura dos catalogos reduzidos
+        run: node scripts/homologacao/auditar.mjs candidatos
+      - name: Restaurar catalogo oficial
+        if: always()
+        run: git restore src/domain/formation-models.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-homologacao-quimica
+          path: auditoria-homologacao/
+          if-no-files-found: warn
