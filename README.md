@@ -106,7 +106,7 @@ O build gera `dist/`, publicado pelo GitHub Pages. A documentação técnica e o
 
 ## Créditos e direitos
 
-Concepção e desenvolvimento: **Thiago Weslei**. Inspiração lúdica: Camelios.
+Concepção e desenvolvimento: **Thiago Weslei**. Inspiração lúdica: Camelio.
 
 A disponibilidade do código e das artes não concede automaticamente direitos de reprodução ou redistribuição. Não há arquivo LICENSE na raiz.
 
