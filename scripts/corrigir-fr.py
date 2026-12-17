@@ -57,6 +57,14 @@ def main():
     catalog = json.loads(content[start:end])
     next(c for c in catalog if c["id"] == "087-01").update(abordagens=PERMISSIONS, validacao="homologada")
     path.write_text(content[:start] + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + content[end:], encoding="utf-8")
+    path = ROOT / "supabase/functions/valentia-room/stock-156.js"
+    content = path.read_text(encoding="utf-8")
+    start = content.index("[")
+    end = content.rindex("]") + 1
+    stock = json.loads(content[start:end])
+    fr = next(c for c in stock if c["uid"] == "087-01@1")
+    fr.update(abordagens=PERMISSIONS, validacao="homologada")
+    path.write_text(content[:start] + json.dumps(stock, ensure_ascii=False, separators=(",", ":")) + content[end:], encoding="utf-8")
     path = ROOT / "docs/homologacao-quimica-v2.json"
     audit = load(path)
     fr = next(c for c in audit["cartas"] if c["id"] == "087-01")

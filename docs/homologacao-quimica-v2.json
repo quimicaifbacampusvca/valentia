@@ -15,8 +15,8 @@
   },
   "resumo_abordagens": {
     "covalente:elegivel": 45,
-    "ionica:elegivel": 46,
-    "metalica:elegivel": 42,
+    "ionica:elegivel": 47,
+    "metalica:elegivel": 43,
     "covalente:condicional": 26,
     "ionica:condicional": 26,
     "covalente:pendente": 2
@@ -226,9 +226,33 @@
       "posicoes_eletrons": [
         "direita"
       ],
-      "permissoes_originais": [],
-      "categorias": {},
-      "estado": "pendente"
+      "permissoes_originais": [
+        "ionica",
+        "metalica"
+      ],
+      "categorias": {
+        "ionica": {
+          "estado": "elegivel",
+          "papel": "cation",
+          "cargas_formais_candidatas": [
+            1
+          ],
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity",
+            "https://openstax.org/books/chemistry-2e/pages/18-4-structure-and-general-properties-of-the-nonmetals"
+          ]
+        },
+        "metalica": {
+          "estado": "elegivel",
+          "fontes": [
+            "https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter",
+            "https://openstax.org/books/chemistry-2e/pages/18-1-periodicity"
+          ]
+        }
+      },
+      "estado": "revisado",
+      "decisao_mantenedor": "Identificação iônica e metálica aprovada; elegibilidade didática, não prova experimental de substância ou liga de Fr."
     },
     {
       "id": "001-03",

@@ -142,11 +142,14 @@
       "1A"
     ],
     "posicao_eletron": "direita",
-    "abordagens": [],
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
     "frente": "frentes/087-01.webp",
     "arte_verso": "versos/simples-1A.webp",
     "camada": "camadas/087-01.webp",
-    "validacao": "pendente"
+    "validacao": "homologada"
   },
   {
     "id": "001-03",

@@ -4,7 +4,7 @@
 
 - Metálica: cinco cartas elegíveis representam rede deslocalizada, por convenção lúdica; não comprova uma liga real. Sem exigência de octeto.
 - Iônica: cargas formais candidatas, neutralidade, conservação das transferências, unidade de fórmula; não inferir carga pelo desenho. Sb, P, Te, Ra e metais de cargas variáveis requerem revisão por espécie.
-- Covalente: dueto H, octeto básico, conectividade, ordens 1–3. B e Be podem ser deficientes em elétrons; ressonância, radicais, hipervalência e metais precisam de tratamento próprio. At permanece com permissão histórica, sem receita homologada; Fr pendente. Ordem total básica não é número de elétrons do lado direito.
+- Covalente: dueto H, octeto básico, conectividade, ordens 1–3. B e Be podem ser deficientes em elétrons; ressonância, radicais, hipervalência e metais precisam de tratamento próprio. At permanece com permissão histórica, sem receita homologada; Fr elegível no modelo didático para iônica e metálica por decisão do mantenedor. Ordem total básica não é número de elétrons do lado direito.
 
 | ID | Elemento | Iônica | Covalente | Metálica |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@
 | 019-01 | K | elegivel | — | elegivel |
 | 037-01 | Rb | elegivel | — | elegivel |
 | 055-01 | Cs | elegivel | — | elegivel |
-| 087-01 | Fr | — | — | — |
+| 087-01 | Fr | elegivel | — | elegivel |
 | 001-03 | H | — | elegivel | — |
 | 003-02 | Li | — | — | elegivel |
 | 019-02 | K | elegivel | — | — |
@@ -133,7 +133,7 @@ Aprovação da representação química para o jogo (não equivale a homologaç�
 | SF4 | Descartada | — |
 | BrF3 | Descartada | — |
 
-As oito descartadas não podem gerar conquistas. As quatro aprovadas ainda exigem encaixe das variantes, testes positivos/negativos e paridade local/online antes de habilitar no motor. Fr (087-01): autorização do mantenedor para adicionar iônica e metálica, copiando exclusivamente o identificador da carta Cs 055-01; não alterar outros pixels da frente ou da camada. A atualização visual e a sincronização dos catálogos devem ocorrer juntas.
+As oito descartadas não podem gerar conquistas. As quatro aprovadas ainda exigem encaixe das variantes, testes positivos/negativos e paridade local/online antes de habilitar no motor. Fr (087-01): autorização do mantenedor para adicionar iônica e metálica, copiando exclusivamente o identificador da carta Cs 055-01; não alterar outros pixels da frente ou da camada. Camada, frente e catálogos local/online atualizados juntos pelo script de correção.
 
 ## Referências
 - https://openstax.org/books/chemistry-2e/pages/7-1-ionic-bonding
