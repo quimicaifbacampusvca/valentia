@@ -24,6 +24,6 @@ test('sete novas formações: encaixe, negativas, evidência, paridade e coesão
   assert.ok(valid,id);
   assert.deepEqual(matchPositionedModels('covalente',valid),server.matchPositionedModels('covalente',valid),id);
   assert.notEqual(matchPositionedModels('covalente',valid.slice(0,-1))?.modelId,id);
-  assert.equal(cohesionOf('covalente',m).kind,id==='C-GeF4'?'london':'dipolo');
+  assert.equal(cohesionOf('covalente',{label:m.label,modelId:m.id}).kind,id==='C-GeF4'?'london':'dipolo');
  }
 });

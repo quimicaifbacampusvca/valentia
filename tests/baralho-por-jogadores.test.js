@@ -28,7 +28,7 @@ function witness(m,deck){
  }
  return null;
 }
-for(const version of ['v1','v2'])for(const n of [2,3,4,5,6])test('baralho progressivo '+version+' '+n+' jogadores: versos iguais, 38 elementos, 136 modelos e rede metálica',()=>{
+for(const version of ['v1','v2'])for(const n of [2,3,4,5,6])test('baralho progressivo '+version+' '+n+' jogadores: versos iguais, 38 elementos, 143 modelos e rede metálica',()=>{
  const deck=sizedStock(stock,n,version),target=DECK_SIZE_BY_PLAYERS[n];
  assert.equal(deck.length,target);assert.equal(excludedUids(n,version).length,156-target);
  assert.equal(new Set(deck.map(c=>c.uid)).size,target);
@@ -36,7 +36,7 @@ for(const version of ['v1','v2'])for(const n of [2,3,4,5,6])test('baralho progre
  for(const k of ['simples','duplo','enigmatico'])assert.equal(deck.filter(c=>c.classe===k).length,target/3);
  if(n<6){const larger=new Set(sizedStock(stock,n+1,version).map(c=>c.uid));assert.ok(deck.every(c=>larger.has(c.uid)));}
  for(const m of MODELS)assert.ok(witness(m,deck),'Modelo sem encaixe válido: '+m.id+' em '+target+' cartas');
- assert.equal(MODELS.length,136);assert.ok(match('metalica',deck.filter(c=>c.abordagens.includes('metalica')).slice(0,5)));
+ assert.equal(MODELS.length,143);assert.ok(match('metalica',deck.filter(c=>c.abordagens.includes('metalica')).slice(0,5)));
  if(version==='v2'){
   assert.equal(deck.filter(c=>c.simbolo==='H').length,({2:8,3:9,4:9,5:9,6:10})[n]);
   assert.equal(deck.filter(c=>c.simbolo==='O').length,({2:5,3:7,4:7,5:7,6:11})[n]);

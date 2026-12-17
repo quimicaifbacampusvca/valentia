@@ -201,7 +201,7 @@
       "cohesion": "dipolo",
       "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7784341&charge=0",
       "qualification": "Pirâmide trigonal, três ligações simples; dados experimentais NIST.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "AsF3",
@@ -212,7 +212,7 @@
       "cohesion": "dipolo",
       "reference": "https://cccbdb.nist.gov/expgeom2x.asp?casno=7784352&charge=0",
       "qualification": "Pirâmide trigonal, três ligações simples; geometria experimental NIST.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "SbCl3",
@@ -223,7 +223,7 @@
       "cohesion": "dipolo",
       "reference": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10025919&Mask=8&Units=C",
       "qualification": "Modelo molecular simplificado, três ligações simples; espécie registrada no NIST, distinguir fase condensada.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "SbH3",
@@ -234,7 +234,7 @@
       "cohesion": "dipolo",
       "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7803523&charge=0",
       "qualification": "Pirâmide trigonal; espectroscopia e geometria experimental NIST; espécie instável, apenas representação didática.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "GeF4",
@@ -245,7 +245,7 @@
       "cohesion": "london",
       "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7783586&charge=0",
       "qualification": "Tetraédrica, quatro ligações simples; dados experimentais NIST.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "AtI",
@@ -256,7 +256,7 @@
       "cohesion": "dipolo",
       "reference": "https://pubmed.ncbi.nlm.nih.gov/29556053/",
       "qualification": "Espécie inferida por medidas de distribuição/complexação em solução e cálculos; não é amostra macroscópica isolada. Dipolo: classificação didática, não medição de coesão.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     },
     {
       "id": "AtBr",
@@ -267,7 +267,7 @@
       "cohesion": "dipolo",
       "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6828679/",
       "qualification": "Espécie reportada em solução em ultratraços; evidência indireta. Dipolo: classificação didática, não medição de coesão.",
-      "status": "aprovado_para_catalogo_didatico_em_revisao"
+      "status": "homologado_pelo_mantenedor"
     }
   ],
   "reviewElements": [

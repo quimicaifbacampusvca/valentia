@@ -27,3 +27,6 @@ Base oficial: 136 montagens (83 iônicas, 53 covalentes), 38 elementos, 100 IDs 
 
 ## Decisão do mantenedor — inclusão didática (17/12/2026)
 As sete propostas foram autorizadas para inclusão no catálogo em revisão do PR27. A versão da branch passa a reconhecer 143 modelos, 83 iônicos e 60 covalentes. AtI/AtBr são modelos didáticos de espécies em solução, com evidência indireta em ultratraços; registrar ressalvas no Atlas. A classificação de coesão é convenção do jogo. Os oito casos descartados anteriormente continuam excluídos. O PR26 não é alterado e a main não recebe estas inclusões até os testes e integração deliberada. O conjunto antigo de 136 modelos permanece como controle da auditoria.
+
+## Homologação pelo mantenedor — 17/12/2026
+As sete inclusões (AsCl3, AsF3, SbCl3, SbH3, GeF4, AtI, AtBr) foram homologadas pelo mantenedor para o jogo. Permanecem as ressalvas científicas registradas. A referência histórica de 136 modelos continua disponível exclusivamente para comparação experimental; o catálogo atualizado possui 143 modelos.

@@ -49,7 +49,7 @@ test('servidor: não revela a fechada, destinatário próprio pode realocar, lim
  change(room,'a','arena-place',{type:'covalente'},[],[]);conserved(s);
 });
 test('Atlas, Laboratório e Manual usam estoque homologado, inclusive metano',()=>{
- const rows=buildAtlas(stock);assert.equal(rows.filter(r=>r.model.type!=='metalica').length,136);
+ const rows=buildAtlas(stock);assert.equal(rows.filter(r=>r.model.type!=='metalica').length,143);
  const goals=trainingGoals(stock);assert.equal(goals.length,150);assert.ok(goals.every(g=>g.deckSize==='single'));
  assert.equal(allCards(newTraining(stock,'challenge','C-CH4')).length,156);
  const modules=buildRules(stock);assert.equal(modules.length,8);let frames=0;for(const m of modules)for(const d of m.demos)for(const f of d.frames){frames++;if(f.state)conserved(f.state);}assert.equal(frames,60);
