@@ -39,7 +39,7 @@ Seu nome remete à valência dos elementos. A identidade visual faz referência 
 
 Ligações químicas podem parecer abstratas quando aparecem apenas como fórmulas no quadro. O Valentia coloca os elementos nas mãos dos estudantes: cada decisão exige interpretar uma carta, reconhecer possibilidades químicas e pensar nas consequências para a mesa.
 
-A proposta tem como inspiração lúdica Camelios, com identidade, conteúdo químico, regras e implementação próprios.
+A proposta tem como inspiração lúdica Camelio, com identidade, conteúdo químico, regras e implementação próprios.
 
 **Para quem:** estudantes do primeiro ano do Ensino Médio, professores de Química e pessoas interessadas em aprender jogando. Também pode servir à revisão em outros níveis de ensino.
 
@@ -181,7 +181,7 @@ Abra http://localhost:8000. O cliente utiliza HTML, CSS, JavaScript, SVG e WebP.
 
 ## Créditos e direitos
 
-Concepção e desenvolvimento por **Thiago Weslei**. Inspiração lúdica: Camelios.
+Concepção e desenvolvimento por **Thiago Weslei**. Inspiração lúdica: Camelio.
 
 Não há arquivo LICENSE na raiz do projeto; não se presume autorização de reprodução ou redistribuição do código e dos materiais.
 
