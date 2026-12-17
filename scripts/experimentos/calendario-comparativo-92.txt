@@ -1,0 +1,103 @@
+const results=[],schedule=[],entries=Object.fromEntries(profiles.map(p=>[p,0]));
+const order=shuffled(profiles,rng(20261214)),indices=Array.from({length:14},(_,i)=>i),key=a=>a.slice().sort((x,y)=>x-y).join(',');
+const pairKeys=combinations(indices,2).map(key),pairCount=Object.fromEntries(pairKeys.map(k=>[k,0]));
+let groups;
+if(n===2)groups=combinations(indices,2);
+else{
+ const seen=new Set(),orbits=[];
+ for(const a of combinations(indices,n)){
+  if(seen.has(key(a)))continue;
+  const rows=Array.from({length:14},(_,s)=>a.map(x=>(x+s)%14));
+  const ks=new Set(rows.map(key));ks.forEach(k=>seen.add(k));
+  if(ks.size!==14)continue;
+  const counts=Object.fromEntries(pairKeys.map(k=>[k,0]));
+  for(const row of rows)for(const pair of combinations(row,2))counts[key(pair)]++;
+  orbits.push({rows,counts});
+ }
+ const selected=[],counts=Object.fromEntries(pairKeys.map(k=>[k,0]));
+ for(let step=0;step<7;step++){
+  let best=null,bs=Infinity;
+  for(const o of orbits){
+   if(selected.includes(o))continue;
+   const v=pairKeys.reduce((s,k)=>s+(counts[k]+o.counts[k])**2+((counts[k]+o.counts[k])===0?100:0),0);
+   if(v<bs){best=o;bs=v;}
+  }
+  assert.ok(best);selected.push(best);for(const k of pairKeys)counts[k]+=best.counts[k];
+ }
+ groups=selected.flatMap(o=>o.rows);
+}
+assert.equal(new Set(groups.map(key)).size,groups.length);
+const perSeat=Array.from({length:n},()=>Object.fromEntries(profiles.map(p=>[p,0])));
+for(let block=0;block<groups.length;block++){
+ const group=groups[block],seed=(20261217+n*10000000+Math.imul(block+1,65537))>>>0;
+ for(const pair of combinations(group,2))pairCount[key(pair)]++;
+ const base=shuffled(group.map(i=>order[i]),rng(seed^0xabcdef));
+ const seatSets=Object.fromEntries(base.map(p=>[p,new Set()]));
+ for(let rotation=0;rotation<n;rotation++){
+  const roles=base.map((_,seat)=>base[(seat+rotation)%n]);
+  roles.forEach((p,seat)=>{assert.ok(!seatSets[p].has(seat));seatSets[p].add(seat);entries[p]++;perSeat[seat][p]++;});
+  schedule.push({n,seed,block,rotation,roles});
+ }
+ assert.ok(Object.values(seatSets).every(s=>s.size===n));
+}
+assert.equal(schedule.length,{2:182,3:294,4:392,5:490,6:588}[n]);
+assert.ok(Object.values(pairCount).every(x=>x>0));
+assert.ok(perSeat.every(row=>Object.values(row).every(x=>x===schedule.length/14)));
+assert.equal(new Set(schedule.map(r=>r.block+':'+r.rotation)).size,schedule.length);
+console.log(JSON.stringify({mode:composition,n,matches:schedule.length,groups:groups.length,pairsCovered:91,pairRange:[Math.min(...Object.values(pairCount)),Math.max(...Object.values(pairCount))],perSeat:schedule.length/14}));
+for(const {seed,roles,rotation,block} of schedule){
+ results.push(play(seed,roles,rotation,block,results.length));
+ if(results.length%25===0)console.log(composition,n,results.length,'/',schedule.length);
+}
+const inc=(o,k,v=1)=>o[k]=(o[k]??0)+v;
+const q=(xs,p)=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*p)]??null;};
+const count=fn=>results.filter(fn).length,deck=decksBySize.get(n);
+const cardStats=Object.fromEntries([...new Set(deck.map(c=>c.id))].map(id=>[id,{id,symbol:deck.find(c=>c.id===id).simbolo,stock:deck.filter(c=>c.id===id).length,incorporations:0,returns:0,discarded:0,saturated:0,electronicExcess:0,duplicateDiscard:0,conquestCards:0,conquestMatches:0,finalBuilding:0,finalConquered:0,finalDeck:0,finalDiscard:0,finalPending:0,byCategory:{}}]));
+const byId=uid=>{const c=stockByUid.get(uid);assert.ok(c&&cardStats[c.id],'UID fora do estoque: '+uid);return cardStats[c.id];};
+const formationsTotal={};
+for(const r of results){
+ const used=new Set();
+ for(const e of r.trace){
+  if(e.action==='incorporar'){const c=byId(e.uid);c.incorporations++;inc(c.byCategory,'incorporar:'+e.type);}
+  if(e.action==='devolver')byId(e.uid).returns++;
+  if(e.action==='descarte')for(const d of e.discarded??[]){
+   const c=byId(d.uid);c.discarded++;inc(c.byCategory,'descartar:'+(d.type??'indefinido'));
+   if(e.reason==='saturation')c.saturated++;
+   if(e.reason==='excess-electronic')c.electronicExcess++;
+   if(e.reason==='burst')c.duplicateDiscard++;
+  }
+ }
+ for(const events of r.history)for(const h of events)if(h.action==='gain'){
+  for(const uid of h.uids){const c=byId(uid);c.conquestCards++;inc(c.byCategory,'conquista:'+h.type);used.add(c.id);}
+ }
+ for(const id of used)cardStats[id].conquestMatches++;
+ for(const uid of r.finalInventory.deck)byId(uid).finalDeck++;
+ for(const uid of r.finalInventory.discard)byId(uid).finalDiscard++;
+ for(const uid of [r.finalInventory.open,r.finalInventory.pending].filter(Boolean))byId(uid).finalPending++;
+ for(const zones of r.finalInventory.zones)for(const uids of Object.values(zones))for(const uid of uids)byId(uid).finalBuilding++;
+ for(const wins of r.finalInventory.wins)for(const uids of Object.values(wins))for(const uid of uids)byId(uid).finalConquered++;
+ for(const [k,v] of Object.entries(r.formations))inc(formationsTotal,k,v);
+}
+const symbols={};
+for(const c of Object.values(cardStats)){
+ const s=symbols[c.symbol]??={symbol:c.symbol,stock:0,incorporations:0,returns:0,discarded:0,saturated:0,electronicExcess:0,duplicateDiscard:0,conquestCards:0,finalBuilding:0,finalConquered:0,finalDeck:0,finalDiscard:0,finalPending:0,byCategory:{}};
+ for(const k of Object.keys(s))if(typeof s[k]==='number')s[k]+=c[k];
+ for(const [k,v] of Object.entries(c.byCategory))inc(s.byCategory,k,v);
+}
+for(const r of results){assert.equal(r.cardCount,deck.length);assert.equal(r.roles.length,n);}
+for(const c of Object.values(cardStats))assert.equal(c.finalBuilding+c.finalConquered+c.finalDeck+c.finalDiscard+c.finalPending,c.stock*results.length,'Conservação final '+c.id);
+const summary=profiles.map(profile=>{
+ const rows=results.flatMap(r=>r.roles.flatMap((role,seat)=>role===profile?[{r,seat}]:[])),totals=counters();
+ for(const {r,seat} of rows)for(const k of Object.keys(totals))totals[k]+=r.stats[seat][k];
+ const wins=rows.filter(({r,seat})=>r.winner===seat).length;
+ return {profile,entries:rows.length,wins,winPct:100*wins/rows.length,normalWins:rows.filter(({r,seat})=>r.winner===seat&&r.reason==='vitoria').length,averageFinalPoints:rows.reduce((a,{r,seat})=>a+r.finalPoints[seat],0)/rows.length,totals,seat:Array.from({length:n},(_,seat)=>({seat,entries:rows.filter(x=>x.seat===seat).length,wins:rows.filter(x=>x.seat===seat&&x.r.winner===seat).length}))};
+});
+const seats=Array.from({length:n},(_,seat)=>({seat,entries:results.length,wins:count(r=>r.winner===seat),normalWins:count(r=>r.winner===seat&&r.reason==='vitoria')}));
+const totals=counters();for(const p of summary)for(const k of Object.keys(totals))totals[k]+=p.totals[k];
+assert.equal(summary.reduce((a,p)=>a+p.wins,0),count(r=>r.winner!==null));
+assert.equal(Object.values(cardStats).reduce((a,c)=>a+c.incorporations,0),results.reduce((a,r)=>a+r.trace.filter(e=>e.action==='incorporar').length,0));
+const stats={mode:composition,n,cardCount:deck.length,models:{ionica:83,covalente:53},matches:results.length,groups:groups.length,pairsCovered:91,pairRange:[Math.min(...Object.values(pairCount)),Math.max(...Object.values(pairCount))],perProfileSeat:schedule.length/14,winners:count(r=>r.winner!==null),normalWins:count(r=>r.reason==='vitoria'),alternativeWins:count(r=>r.reason==='vitoria-reciclagem'),alternativeTies:count(r=>r.reason==='empate-reciclagem'),exhausted:count(r=>r.reason==='esgotamento'),limits:count(r=>r.reason==='limite'),p50:q(results.map(r=>r.turns),.5),p90:q(results.map(r=>r.turns),.9),totalTurns:results.reduce((a,r)=>a+r.turns,0),recycles:results.reduce((a,r)=>a+r.recycles,0),recycledMatches:count(r=>r.recycles>0),recyclingPct:100*count(r=>r.recycles>0)/results.length,secondRecycles:count(r=>r.recycles===2),totals,formationsTotal,summary,seats,symbols,cardStats};
+await fs.mkdir('comparativo-92',{recursive:true});
+await fs.writeFile('comparativo-92/resumo.json',JSON.stringify(stats,null,2));
+await fs.writeFile('comparativo-92/relatorio.json',JSON.stringify({...stats,schedule,perSeat,pairCounts:pairKeys.map(k=>({profiles:k.split(',').map(i=>order[Number(i)]),groups:pairCount[k],matches:pairCount[k]*n})),results}));
+console.log(JSON.stringify({...stats,summary:undefined,symbols:undefined,cardStats:undefined,formationsTotal:undefined},null,2));

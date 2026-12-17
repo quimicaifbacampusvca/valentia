@@ -1,0 +1,60 @@
+name: Valentia - 92 vs oficial, 136 montagens e assentos balanceados
+on:
+  pull_request:
+    branches: [testes]
+    paths:
+      - 'scripts/experimentos/preparar-comparativo-92.mjs'
+      - 'scripts/experimentos/calendario-comparativo-92.txt'
+      - 'scripts/experimentos/resumo-comparativo-92.mjs'
+      - '.github/workflows/comparativo-92.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [controle, 92-integral]
+        players: [2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Auditar baralho de 92 e modelos existentes sem filtrar
+        run: node scripts/experimentos/preparar-92.mjs controle
+      - name: Preparar simulador e calendario balanceado
+        run: node scripts/experimentos/preparar-comparativo-92.mjs ${{ matrix.mode }} ${{ matrix.players }}
+      - name: Simular confrontos com rotacao de todos os assentos
+        run: node scripts/comparativo-92-exec.mjs
+      - name: Preservar auditoria estrutural
+        if: always()
+        run: |
+          mkdir -p comparativo-92
+          cp compact-study/auditoria.json comparativo-92/auditoria-92.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparativo92-${{ matrix.mode }}-${{ matrix.players }}
+          path: comparativo-92/
+          if-no-files-found: warn
+  consolidar:
+    needs: partidas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: comparativo92-*
+          path: comparativo-92-input/
+      - run: node scripts/experimentos/resumo-comparativo-92.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparativo92-consolidado
+          path: comparativo-92-summary/
