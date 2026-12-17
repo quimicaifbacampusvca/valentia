@@ -11,9 +11,9 @@ assert.equal(original.filter(m=>m.type==='covalente').length,53);
 assert.equal(officialStock.length,156);
 const makeNode=symbol=>({symbol,ids:[...new Set(officialStock.filter(c=>c.simbolo===symbol&&c.abordagens.includes('covalente')).map(c=>c.id))]});
 const candidates=fixture.candidates.map(c=>({id:'C-'+c.id,label:c.label,type:'covalente',nodes:[makeNode(c.center),...Array.from({length:c.count},()=>makeNode(c.ligand))],edges:Array.from({length:c.count},(_,i)=>[0,i+1,1])}));
-if(stage==='preparar-candidatos'){
- assert.equal(MODELS.length,136);
- await fs.writeFile('src/domain/formation-models.js','export const MODELS='+JSON.stringify([...original,...candidates])+';\n');
+if(stage==='preparar-oficial'){
+ assert.equal(MODELS.length,143);
+ await fs.writeFile('src/domain/formation-models.js','export const MODELS='+JSON.stringify(original)+';\n');
  process.exit(0);
 }
 assert.ok(['oficial','candidatos'].includes(stage));assert.equal(MODELS.length,stage==='oficial'?136:143);

@@ -18,15 +18,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Conferir 136 montagens, estoques e variantes
+      - name: Preparar referencia anterior de 136 modelos
+        run: node scripts/homologacao/auditar.mjs preparar-oficial
+      - name: Conferir referencia, estoques e variantes
         run: node scripts/homologacao/auditar.mjs oficial
-      - name: Carregar sete propostas apenas no checkout temporario
-        run: node scripts/homologacao/auditar.mjs preparar-candidatos
-      - name: Validar propostas e cobertura dos catalogos reduzidos
-        run: node scripts/homologacao/auditar.mjs candidatos
-      - name: Restaurar catalogo oficial
+      - name: Restaurar catalogo revisado de 143 modelos
         if: always()
         run: git restore src/domain/formation-models.js
+      - name: Validar novas montagens e cobertura dos catalogos reduzidos
+        run: node scripts/homologacao/auditar.mjs candidatos
+      - name: Testar motor local, paridade e Atlas
+        run: npm test
+      - name: Construir projeto
+        run: npm run build
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -3,8 +3,8 @@
 // hidrogenio: motivo doador H-N/O/F no modelo (inclui diazena). Uma categoria por conquista.
 import {MODELS} from './formation-models.js';
 const groups={
- london:'Br2 Cl2 F2 H2 I2 N2 O2 BeCl2 CO2 CS2 BCl3 BF3 C2H2 CCl4 CF4 CH4 GeH4 SiCl4 SiF4 SiH4',
- dipolo:'BrCl ClF HBr HCl HI IBr ICl Cl2O H2S H2Se H2Te HCN OF2 SCl2 SO2 AsH3 CH2O PBr3 PCl3 PF3 PH3 S2Cl2 CH2Cl2 CH3Br CH3Cl CH3F CH3I CHCl3',
+ london:'Br2 Cl2 F2 H2 I2 N2 O2 BeCl2 CO2 CS2 BCl3 BF3 C2H2 CCl4 CF4 CH4 GeH4 SiCl4 SiF4 SiH4 GeF4',
+ dipolo:'BrCl ClF HBr HCl HI IBr ICl Cl2O H2S H2Se H2Te HCN OF2 SCl2 SO2 AsH3 AsCl3 AsF3 SbCl3 SbH3 AtI AtBr CH2O PBr3 PCl3 PF3 PH3 S2Cl2 CH2Cl2 CH3Br CH3Cl CH3F CH3I CHCl3',
  hidrogenio:'HF H2O H2O2 N2H2 NH3'
 };
 const molecular=new Map(Object.entries(groups).flatMap(([kind,ids])=>ids.split(' ').map(id=>['C-'+id,kind])));

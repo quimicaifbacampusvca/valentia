@@ -16,7 +16,7 @@ test('classifica todos os modelos covalentes homologados; sem confundir ligaçã
   const f={label:m.label,modelId:m.id},a=cohesionOf('covalente',f);counts[a.kind]++;
   assert.equal(a.value,COHESION_WEIGHTS[a.kind]);assert.deepEqual(a,server.cohesionOf('covalente',f));
  }
- assert.deepEqual(counts,{london:20,dipolo:28,hidrogenio:5});
+ assert.deepEqual(counts,{london:21,dipolo:34,hidrogenio:5});
  for(const m of MODELS.filter(m=>m.type==='ionica'))assert.equal(cohesionOf('ionica',m).value,1);
  assert.equal(MODELS.filter(m=>m.type==='ionica').length,83);
  assert.equal(cohesionOf('metalica',metal).value,1);assert.deepEqual(server.COHESION_WEIGHTS,COHESION_WEIGHTS);
