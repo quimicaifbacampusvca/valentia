@@ -1,0 +1,5 @@
+# Estudo experimental — Valentia 92
+
+92 cópias do estoque oficial, 38 elementos, 72 perfis eletrônicos/categorias e 82 IDs. Versos 31/31/30. Quatro tratamentos, 100 partidas por tratamento, mesmas sementes e 14 agentes; 20 partidas por tamanho de mesa (2 a 6). Controle progressivo V2; versão ampla; versão de 30 iônicas e 30 covalentes; versão restrita com quatro candidatos As/Sb. Regra metálica de cinco cartas continua aberta. Os candidatos substituem IBr, Br2, Cl2O e BrCl no tratamento específico, mantendo 30 covalentes. Não são homologação química definitiva. AsCl3 e AsF3: NIST CCCBDB (https://cccbdb.nist.gov/diplistx.asp); SbCl3: PubChem CID 24814; SbH3: NIST CCCBDB CAS 7803-52-3. SbF3 fica fora por estrutura sólida polimérica. At continua sem montagem. Compostos apenas modelos didáticos, não práticas laboratoriais.
+
+O script prepara um catálogo temporário no runner e mantém os limites químicos conservadores do catálogo completo. Não altera o motor oficial nem o serviço Supabase. A comparação é exploratória; a amostra não representa validação pedagógica ou duração humana.

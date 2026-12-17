@@ -1,0 +1,44 @@
+name: Valentia — piloto 92 cartas e As/Sb
+on:
+  push:
+    branches: [testes]
+    paths:
+      - 'scripts/experimentos/**'
+      - '.github/workflows/piloto-92.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  piloto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [controle, 92-amplo, 92-reduzido, 92-As-Sb]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar composição e preparar catálogo temporário
+        run: node scripts/experimentos/preparar-92.mjs ${{ matrix.mode }}
+      - name: Validar encaixes reais do motor
+        run: node scripts/experimentos/verificar-92.mjs
+      - name: Simular 100 partidas com os 14 perfis
+        run: |
+          if [ "${{ matrix.mode }}" = controle ]; then
+            node scripts/piloto-14-perfis.mjs --baralho-progressivo-v2
+          else
+            node scripts/piloto-14-perfis.mjs
+          fi
+          cp */relatorio.json compact-study/relatorio.json
+      - name: Resumir resultados
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("compact-study/relatorio.json","utf8"));const out={deckComposition:r.deckComposition,bySize:r.bySize,winners:r.winners,limits:r.limits,exhausted:r.exhausted,alternativeWins:r.alternativeWins,alternativeTies:r.alternativeTies,formationsTotal:r.formationsTotal,profiles:r.summary.map(({profile,entries,wins,winPct,totals})=>({profile,entries,wins,winPct,totals}))};fs.writeFileSync("compact-study/resumo.json",JSON.stringify(out,null,2));console.log(JSON.stringify(out,null,2));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piloto-92-${{ matrix.mode }}
+          path: compact-study/
+          if-no-files-found: warn
