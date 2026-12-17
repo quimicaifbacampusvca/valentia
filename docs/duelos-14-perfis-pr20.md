@@ -1,2 +1,0 @@
-# Duelos únicos
-Uma partida por par não ordenado de perfis distintos: C(14,2)=91, 13 adversários por perfil e 182 participações. Inícios distribuídos por torneio quase regular (6/7 por perfil), sementes determinísticas por par. Mesmos agentes e motor do piloto, sem alterações de regras. CSV por confronto, perfil e JSON com histórico detalhado. Uma partida por par é diagnóstico exploratório, não estimativa robusta de probabilidade; o efeito do primeiro assento e do baralho não pode ser separado em cada duelo.

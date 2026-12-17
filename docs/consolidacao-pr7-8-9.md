@@ -1,7 +1,0 @@
-# Consolidação das revisões 7, 8 e 9
-Base produtiva: d2a33aa. Revisões de origem: PR 7 f4babb33e8d3fb4717becfba552093310e201b86; PR 8 179c06952c4b718306258d971367ae282df7dd94; PR 9 8a16d986591883a78ab2e5938bf904f7dd48a318.
-- PR 7: preservar documentação da falha pós-deploy, validação HTTP/revisão, destinatário, fase, bloqueio de realocação e protocolo. O roteiro real único é scripts/online-perspective.mjs, que substitui o fluxo antigo de lista suspensa. Teste real distingue apresentação antiga de v1, com VALENTIA_REQUIRE_GUIDED=1 para homologação pós-deploy.
-- PR 8: incorporar escolha de modalidade, entrada por convite, preparação local, nomes e lobby de seis lugares. Manter dados ao alternar modo; limpar parâmetros de ingresso após sucesso para permitir retomada da sessão. Preservar o novo motor e apresentação do PR 9.
-- PR 9: manter perspectiva própria, modais privados/públicos, histórico, três lances, rodadas, permissões e animações. Retirar referências obsoletas à lista de destinatários. Reutilizar testes de alternância equilibrada, vitória e inspeção visual completa.
-- Arquivos compartilhados conciliados manualmente: src/arena.js, scripts/visual-inspection.mjs, .github/workflows/firefox-partidas.yml, scripts de homologação.
-- Critério de aceite: todas as baterias na mesma revisão, inspeção visual da preparação e arena e confirmação do novo servidor antes da publicação. PRs 7 e 8 preservados abertos até aprovação; nenhuma mudança na main ou Supabase. Não considerar teste de servidor antigo como homologação dos modais novos.
