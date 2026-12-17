@@ -63,7 +63,7 @@ test('excesso eletrônico descarta somente trecho afetado, mantendo a conquista 
  assert.deepEqual(p.zones.ionica,[group[0]]);assert.deepEqual(s.discard.map(c=>c.uid).sort(),group.slice(1).map(c=>c.uid).sort());
  assert.equal(s.motions.at(-1).kind,'excess-electronic');assert.deepEqual(all(s),before);
 });
-test('cobertura dos 136 modelos: testemunhos com baralho único e duplo passam pelo motor posicional',()=>{
+test('cobertura dos 143 modelos: testemunhos com baralho único e duplo passam pelo motor posicional',()=>{
  for(const copies of [1,2]){
   const stock=catalog.flatMap(c=>Array.from({length:copies},(_,i)=>({...c,uid:c.id+'@stock'+i})));
   let possible=0;const blocked=[];
@@ -92,6 +92,6 @@ test('cobertura dos 136 modelos: testemunhos com baralho único e duplo passam p
    possible++;
   }
   console.log('Cobertura posicional',copies,'baralho(s):',possible,'/',MODELS.length,'; bloqueados:',blocked.join(', '));
-  assert.equal(possible+blocked.length,136);assert.ok(possible>=100,'regressão de cobertura');
+  assert.equal(possible+blocked.length,143);assert.ok(possible>=100,'regressão de cobertura');
  }
 });
