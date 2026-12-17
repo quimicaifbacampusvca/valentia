@@ -1,0 +1,36 @@
+name: Cantos das cartas — CSS
+on:
+  push:
+    branches: [fix/cantos-cartas-css]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/styles/card-corners.css'
+      - 'src/style.css'
+      - 'src/styles/mesa-teste.css'
+      - 'scripts/visual-arena-espacos.mjs'
+      - 'scripts/visual-card-corners.mjs'
+      - 'tests/card-corners.test.js'
+      - '.github/workflows/card-corners.yml'
+permissions:
+  contents: read
+jobs:
+  corners:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test && npm run build
+      - run: npm install --no-save --package-lock=false playwright pngjs
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-corners.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/visual-card-corners.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cantos-cartas-css
+          path: artifacts/card-corners

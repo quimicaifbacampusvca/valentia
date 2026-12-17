@@ -957,3 +957,10 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  .mt-fixed-shell.mt-board-shell{width:min(100%,calc(max(420px,100dvh - 90px)*1.65 + 2*var(--fixed-rail)),1480px)}
  .mt-fixed-table .mt-plane{width:96%;height:96%;--mt-camera-x:34deg;--mt-camera-distance:190cqw}
 }
+
+/* Separar o marcador inferior da legenda em telas verticais estreitas.
+   A reserva fica fora da projeção: não altera assentos, montes ou cartas. */
+@media(max-width:360px) and (orientation:portrait){
+ .mt-fixed-shell.mt-board-shell{padding-bottom:24px}
+ .mt-pile-legend{margin-block:4px 6px}
+}
