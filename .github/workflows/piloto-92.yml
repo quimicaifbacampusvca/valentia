@@ -3,7 +3,9 @@ on:
   push:
     branches: [testes]
     paths:
-      - 'scripts/experimentos/**'
+      - 'scripts/experimentos/baralho-92.json'
+      - 'scripts/experimentos/preparar-92.mjs'
+      - 'scripts/experimentos/verificar-92.mjs'
       - '.github/workflows/piloto-92.yml'
   workflow_dispatch:
 permissions:
