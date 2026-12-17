@@ -73,6 +73,6 @@ A especificação V2 registra 6.461 partidas simuladas, 14 perfis estratégicos 
 
 ## Créditos e direitos
 
-Concepção e desenvolvimento: **Thiago Weslei**. Inspiração lúdica: Camelios.
+Concepção e desenvolvimento: **Thiago Weslei**. Inspiração lúdica: Camelio.
 
 Não há arquivo LICENSE na raiz; a disponibilidade do código e das artes não concede automaticamente direitos de reprodução ou redistribuição.
