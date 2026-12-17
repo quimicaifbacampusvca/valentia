@@ -175,7 +175,7 @@ for (const [name, width, height] of [
     const {loadOfficialStock}=await import('../src/catalog-library.js');
     const {makeDeck}=await import('../src/domain/mesa-teste.js');
     const cat=await loadOfficialStock(async path=>({ok:true,json:async()=>JSON.parse(await fs.readFile(path,'utf8'))}));
-    const unshuffled=makeDeck(cat,4,()=>0.999999);assert.equal(unshuffled.length,156);
+    const unshuffled=makeDeck(cat,4,()=>.999999,{deckSize:'progressive-v2'});assert.equal(unshuffled.length,111);
     const wanted=['001-03@1','001-02@1','001-04@1','008-01@1','011-02@1','017-01@1'];
     const a=[...unshuffled], rng=[];
     for(let i=a.length-1;i>0;i--){
@@ -274,7 +274,7 @@ for (const [name, width, height] of [
       return {owner,type,uid:card.uid};
     })).flat();
     const sequence=plan.flatMap((x,i)=>i%2===0?[plan[i+1].uid,x.uid]:[]);
-    const pile=makeDeck(cat,6,()=>.999999),rolls=[];
+    const pile=makeDeck(cat,6,()=>.999999,{deckSize:'progressive-v2'}),rolls=[];
     for(let i=pile.length-1;i>0;i--){
       const uid=sequence[pile.length-1-i],j=uid?pile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
       assert.ok(j>=0);rolls.push((j+.25)/(i+1));[pile[i],pile[j]]=[pile[j],pile[i]];
@@ -303,10 +303,10 @@ for (const [name, width, height] of [
     const fanPlan=[
       ['017-01@1',0],['017-02@1',0],
       ['009-01@1',0],['035-01@1',0],
-      ['053-01@1',0],['017-03@1',1]
+      ['053-01@2',0],['017-03@1',1]
     ];
     const fanSequence=fanPlan.flatMap((x,i)=>i%2===0?[fanPlan[i+1][0],x[0]]:[]);
-    const fanPile=makeDeck(cat,2,()=>.999999),fanRng=[];
+    const fanPile=makeDeck(cat,2,()=>.999999,{deckSize:'progressive-v2'}),fanRng=[];
     for(let i=fanPile.length-1;i>0;i--){
       const uid=fanSequence[fanPile.length-1-i],j=uid?fanPile.findIndex((c,k)=>k<=i&&c.uid===uid):i;
       assert.ok(j>=0,'ID do leque: '+uid);fanRng.push((j+.25)/(i+1));[fanPile[i],fanPile[j]]=[fanPile[j],fanPile[i]];
@@ -331,7 +331,7 @@ for (const [name, width, height] of [
     assert.equal(await fan.count(),0,'Saturação remove cinco cartas incompatíveis da formação');
     const discard=page.locator('[data-action="pile"][data-pile="discard"]');
     const discardImg=discard.locator('img');
-    const expectedBack=cat.find(c=>c.id==='053-01').backUrl;
+    const expectedBack=cat.find(c=>c.uid===fanPlan[4][0]).backUrl;
     assert.equal(await discardImg.getAttribute('src'),expectedBack,'Monte de descarte com o verso');
     assert.equal(await discardImg.getAttribute('alt'),'Verso da carta');
     await capture('24-mesa-saturacao');
