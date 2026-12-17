@@ -8,8 +8,7 @@ export function senderDestinations(p,c){
  return c.abordagens.filter(t=>p.zones[t].length<MAX||(t==='metalica'&&p.zones[t].length===MAX)||p.zones[t].some(x=>x.abordagens.some(to=>to!==t&&p.zones[to].length<MAX)));
 }
 export function give(s,target,random=Math.random,lockedType=null){`);
-e=sub(e,"  const phase=s.phase;
-  const c=phase==='hidden'?take(s,random):s.open;",`  const phase=s.phase;
+e=sub(e,"  const phase=s.phase;\n  const c=phase==='hidden'?take(s,random):s.open;",`  const phase=s.phase;
   if(s.senderCategoryExperiment&&phase==='open'&&s.open){
    const legal=senderDestinations(s.players[target],s.open);
    if(lockedType===null){if(s.players.some(p=>senderDestinations(p,s.open).length))throw Error('Categoria aberta obrigatória.');}
@@ -18,13 +17,7 @@ e=sub(e,"  const phase=s.phase;
   const c=phase==='hidden'?take(s,random):s.open;`);
 e=sub(e,"s.pending={card:c,target,next:phase==='hidden'?'open':'reveal'};","s.pending={card:c,target,next:phase==='hidden'?'open':'reveal',...(s.senderCategoryExperiment&&phase==='open'?{lockedType}: {})};");
 e=sub(e,"return card.abordagens.filter(t=>s.players[target].zones[t].length<MAX||(t==='metalica'&&s.players[target].zones[t].length===MAX));","return card.abordagens.filter(t=>(!s.senderCategoryExperiment||s.pending.next!=='reveal'||s.pending.lockedType===t)&&(s.players[target].zones[t].length<MAX||(t==='metalica'&&s.players[target].zones[t].length===MAX)));");
-e=sub(e,"  if(isLimited(s)){
-    if(from===to||swapUid!==null","  if(s.senderCategoryExperiment&&s.pending?.next==='reveal'){
-    const locked=s.pending.lockedType;if(!locked||to===locked)throw Error('A categoria fixada não pode receber realocação.');
-    if(!destinations(s).length&&from!==locked)throw Error('É necessário liberar o destino fixado.');
-  }
-  if(isLimited(s)){
-    if(from===to||swapUid!==null");
+e=sub(e,"  if(isLimited(s)){\n    if(from===to||swapUid!==null","  if(s.senderCategoryExperiment&&s.pending?.next==='reveal'){\n    const locked=s.pending.lockedType;if(!locked||to===locked)throw Error('A categoria fixada não pode receber realocação.');\n    if(!destinations(s).length&&from!==locked)throw Error('É necessário liberar o destino fixado.');\n  }\n  if(isLimited(s)){\n    if(from===to||swapUid!==null");
 e=sub(e,"if(s.phase!=='recipient'||destinations(s).length)throw Error('Há destino disponível.');","if(s.phase!=='recipient'||destinations(s).length||s.senderCategoryExperiment&&s.pending?.lockedType)throw Error('Há destino disponível ou categoria fixada.');");
 await fs.writeFile(file,e);
 let a=await fs.readFile(pilot,'utf8');
@@ -77,11 +70,9 @@ function bestLockedMove(s,owner,role){
 `;
 a=sub(a,'function counters(){',helpers+'function counters(){');
 a=sub(a,"const args=bestMove(s,owner,roles[owner]);","const args=bestLockedMove(s,owner,roles[owner]);");
-a=sub(a,"const target=bestTarget(publicView(),actor,view,roles,decisions[actor],hidden);","const directed=hidden?null:bestOpenDelivery(publicView(),actor,view,roles,decisions[actor]);
-   const target=hidden?bestTarget(publicView(),actor,view,roles,decisions[actor],true):directed.target;");
+a=sub(a,"const target=bestTarget(publicView(),actor,view,roles,decisions[actor],hidden);","const directed=hidden?null:bestOpenDelivery(publicView(),actor,view,roles,decisions[actor]);\n   const target=hidden?bestTarget(publicView(),actor,view,roles,decisions[actor],true):directed.target;");
 a=sub(a,"view:hidden?view:top.id});","view:hidden?view:top.id,...(hidden?{}:{lockedType:directed.type,initialRisk:directed.type?projectedRisk(s.players[target],directed.type,top):'sem-destino',legalCategories:senderDestinations(s.players[target],top)})});");
 a=sub(a,'give(s,target,random);check();resolveClaims();','give(s,target,random,directed?.type??null);check();resolveClaims();');
 a=sub(a,"if(kind==='open'){stats[target].openReceived++;improve(target);}","if(kind==='open'){stats[target].openReceived++;if(directed.type){const before=projectedRisk(s.players[target],directed.type,s.pending.card),moves=stats[target].moves;improve(target);if(s.phase==='recipient')record('defesa-entrega',target,{lockedType:directed.type,beforeRisk:before,afterRisk:projectedRisk(s.players[target],directed.type,s.pending.card),moved:stats[target].moves>moves});else record('defesa-encerrou',target,{lockedType:directed.type,beforeRisk:before,moved:stats[target].moves>moves});}}");
-a=sub(a,"const t=role==='iniciante'?choose(opts,r):[...opts].sort((a,b)=>allocation(role,p,b,c)-allocation(role,p,a,c))[0];","const t=kind==='open'?directed.type:role==='iniciante'?choose(opts,r):[...opts].sort((a,b)=>allocation(role,p,b,c)-allocation(role,p,a,c))[0];
-     if(kind==='open'){assert.deepEqual(opts,[directed.type]);assert.equal(t,s.pending.lockedType);}");
+a=sub(a,"const t=role==='iniciante'?choose(opts,r):[...opts].sort((a,b)=>allocation(role,p,b,c)-allocation(role,p,a,c))[0];","const t=kind==='open'?directed.type:role==='iniciante'?choose(opts,r):[...opts].sort((a,b)=>allocation(role,p,b,c)-allocation(role,p,a,c))[0];\n     if(kind==='open'){assert.deepEqual(opts,[directed.type]);assert.equal(t,s.pending.lockedType);}");
 await fs.writeFile(pilot,a);

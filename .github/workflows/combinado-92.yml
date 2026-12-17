@@ -35,7 +35,11 @@ jobs:
       - name: Validar estoque e combinacoes de 143 montagens
         run: node scripts/experimentos/preparar-combinado-92.mjs ${{ matrix.players }}
       - name: Ativar somente no checkout a entrega com categoria fixada
-        run: node scripts/experimentos/instrumentar-entrega.mjs
+        run: |
+          node --check scripts/experimentos/instrumentar-entrega.mjs
+          node scripts/experimentos/instrumentar-entrega.mjs
+          node --check src/domain/mesa-teste.js
+          node --check scripts/comparativo-92-exec.mjs
       - name: Testar bloqueio de categoria, defesa e carta fechada
         run: node --test scripts/experimentos/teste-entrega.mjs
       - name: Instrumentar circulacao e rodadas
