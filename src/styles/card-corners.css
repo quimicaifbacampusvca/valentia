@@ -1,0 +1,20 @@
+/* Acabamento único das artes 9:16, sem modificar os WebP.
+ * Raio circular de 48,6 px na referência 540 × 960 (9% da largura).
+ * A máscara acompanha a área da imagem, inclusive em caixas object-fit: contain
+ * de outra proporção. Os controles e as artes de marca ficam fora do seletor. */
+:root {
+  --card-radius: 9% / 5.0625%;
+  --card-corner-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 960'%3E%3Crect width='540' height='960' rx='48.6' fill='white'/%3E%3C/svg%3E");
+}
+img[src*="assets/cartas/"] {
+  object-fit: contain;
+  border-radius: var(--card-radius) !important;
+}
+@supports (mask-size: contain) or (-webkit-mask-size: contain) {
+  img[src*="assets/cartas/"] {
+    /* A máscara já recorta os cantos reais da arte; não recortar a caixa duas vezes. */
+    border-radius: 0 !important;
+    -webkit-mask: var(--card-corner-mask) center / contain no-repeat;
+    mask: var(--card-corner-mask) center / contain no-repeat;
+  }
+}
