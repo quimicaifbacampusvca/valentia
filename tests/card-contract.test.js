@@ -60,9 +60,9 @@ test('biblioteca carrega contrato oficial e rejeita fonte indisponível', async 
   await assert.rejects(loadCatalog(async () => ({ ok: false })));
 });
 
-test('frâncio pendente preserva abordagens vazias sem inferir ligações', () => {
+test('frâncio homologado preserva abordagens iônica e metálica', () => {
   const card = catalog.find((c) => c.id === '087-01');
-  assert.equal(card.validacao, 'pendente');
-  assert.deepEqual(card.abordagens, []);
+  assert.equal(card.validacao, 'homologada');
+  assert.deepEqual(card.abordagens, ['ionica', 'metalica']);
   assert.throws(() => normalizeCard({ ...raw[0], abordagens: [] }, raw[0].familia));
 });

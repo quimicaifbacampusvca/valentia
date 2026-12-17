@@ -1,17 +1,17 @@
 name: Corrigir identificadores Fr
 on:
   push:
-    branches: [fix/perspectiva-online]
+    branches: [fix/fr-homologacao-final]
     paths: ['.github/workflows/corrigir-fr.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: corrigir-fr-pr9
+  group: corrigir-fr-homologacao-final
   cancel-in-progress: false
 jobs:
   corrigir:
-    if: github.ref == 'refs/heads/fix/perspectiva-online'
+    if: github.ref == 'refs/heads/fix/fr-homologacao-final'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/cartas/1A/frentes/087-01.webp assets/cartas/1A/camadas/087-01.webp assets/cartas/1A/catalogo_1A.json supabase/functions/valentia-room/arena-catalog.js docs/homologacao-quimica-v2.json docs/homologacao-quimica-v2.md tests/homologacao-quimica.test.js
+          git add assets/cartas/1A/frentes/087-01.webp assets/cartas/1A/camadas/087-01.webp assets/cartas/1A/catalogo_1A.json supabase/functions/valentia-room/arena-catalog.js docs/homologacao-quimica-v2.json docs/homologacao-quimica-v2.md tests/homologacao-quimica.test.js tests/card-contract.test.js docs/catalogo-oficial.md
           git diff --cached --quiet || git commit -m "Corrige carta Fr e sincroniza permissões iônica e metálica"
-          git push origin HEAD:fix/perspectiva-online
+          git push origin HEAD:fix/fr-homologacao-final
