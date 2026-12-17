@@ -1,12 +1,5 @@
 name: Valentia - 92 vs oficial, 136 montagens e assentos balanceados
 on:
-  pull_request:
-    branches: [testes]
-    paths:
-      - 'scripts/experimentos/preparar-comparativo-92.mjs'
-      - 'scripts/experimentos/calendario-comparativo-92.txt'
-      - 'scripts/experimentos/resumo-comparativo-92.mjs'
-      - '.github/workflows/comparativo-92.yml'
   workflow_dispatch:
 permissions:
   contents: read

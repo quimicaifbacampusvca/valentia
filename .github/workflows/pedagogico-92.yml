@@ -1,20 +1,5 @@
 name: Valentia - 92 remodelado, selecao pedagogica e cobertura de elementos
 on:
-  pull_request:
-    branches: [testes]
-    paths:
-      - 'scripts/experimentos/baralho-92-remodelado.json'
-      - 'scripts/experimentos/baralho-92-carbono-fluor.json'
-      - 'scripts/experimentos/estoque-carbono-fluor.mjs'
-      - 'scripts/experimentos/verificar-disponibilidade-92.mjs'
-      - 'scripts/experimentos/resumo-disponibilidade-92.mjs'
-      - 'scripts/experimentos/preparar-pedagogico-92.mjs'
-      - 'scripts/experimentos/verificar-pedagogico-92.mjs'
-      - 'scripts/experimentos/resumo-pedagogico-92.mjs'
-      - '.github/workflows/pedagogico-92.yml'
-      - 'scripts/experimentos/auditoria-circulacao.mjs'
-      - 'scripts/experimentos/instrumentar-circulacao.mjs'
-      - 'scripts/experimentos/resumo-circulacao.mjs'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,71 @@
+name: Valentia - 92 cartas, 143 montagens e entrega direcionada
+on:
+  pull_request:
+    branches: [testes]
+    paths:
+      - 'scripts/experimentos/*combinado*'
+      - 'scripts/experimentos/*entrega*'
+      - '.github/workflows/combinado-92.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        players: [2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Carregar catalogo homologado do PR27 (checkout temporario)
+        run: |
+          git fetch origin testes
+          git show a0c9232bc913a624f6360b4b50035e7d5f90bf89:src/domain/formation-models.js > src/domain/formation-models.js
+          git show a0c9232bc913a624f6360b4b50035e7d5f90bf89:src/domain/reciclagem-limite.js > src/domain/reciclagem-limite.js
+      - name: Preparar calendario balanceado
+        run: node scripts/experimentos/preparar-comparativo-92.mjs 92-integral ${{ matrix.players }}
+      - name: Validar estoque e combinacoes de 143 montagens
+        run: node scripts/experimentos/preparar-combinado-92.mjs ${{ matrix.players }}
+      - name: Ativar somente no checkout a entrega com categoria fixada
+        run: node scripts/experimentos/instrumentar-entrega.mjs
+      - name: Testar bloqueio de categoria, defesa e carta fechada
+        run: node --test scripts/experimentos/teste-entrega.mjs
+      - name: Instrumentar circulacao e rodadas
+        run: node scripts/experimentos/instrumentar-circulacao.mjs
+      - name: Simular confrontos com rotacao dos assentos
+        run: node scripts/comparativo-92-exec.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combinado92-${{ matrix.players }}
+          path: comparativo-92/
+          if-no-files-found: warn
+  consolidar:
+    needs: partidas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: combinado92-*
+          path: pedagogico-input/
+      - run: node scripts/experimentos/resumo-combinado-92.mjs
+      - run: node scripts/experimentos/resumo-circulacao-combinado.mjs
+      - run: node scripts/experimentos/resumo-entrega.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combinado92-consolidado
+          path: pedagogico-summary/
