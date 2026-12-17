@@ -1,0 +1,14 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const path='src/domain/mesa-teste.js';
+let e=await fs.readFile(path,'utf8');
+const before="  // Excesso somente depois de reconhecer todas as formações válidas;\n  // restringir a penalidade ao menor trecho contíguo comprovado.\n  for(let length=3;length<=cards.length;length++)for(let start=0;start+length<=cards.length;start++){\n    const excess=electronicExcess(type,cards.slice(start,start+length));\n    if(excess)return {kind:'excess-electronic',excess,start,length};\n  }\n";
+assert.ok(e.includes(before),'Classificador original não encontrado');
+e=e.replace(before,"  // Variante experimental: sem descarte antecipado por excesso eletrônico.\n  // Formação inválida permanece em construção até a saturação da bancada.\n");
+await fs.writeFile(path,e);
+const auditPath='comparativo-92/auditoria.json';
+const audit=JSON.parse(await fs.readFile(auditPath,'utf8'));
+audit.experiment='sem-excesso-eletronico';
+audit.controlRun=50128879810;
+audit.penalties={electronicExcess:false,saturation:true,duplicate:true,metallicExcess:true};
+await fs.writeFile(auditPath,JSON.stringify(audit,null,2));

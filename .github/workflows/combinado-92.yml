@@ -1,11 +1,5 @@
 name: Valentia - 92 cartas, 143 montagens e entrega direcionada
 on:
-  pull_request:
-    branches: [testes]
-    paths:
-      - 'scripts/experimentos/*combinado*'
-      - 'scripts/experimentos/*entrega*'
-      - '.github/workflows/combinado-92.yml'
   workflow_dispatch:
 permissions:
   contents: read
