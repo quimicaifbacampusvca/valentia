@@ -1,4 +1,4 @@
-name: Valentia - 92 cartas cobertura integral 38-27-27
+name: Valentia - regras consolidadas 92 cartas e 143 montagens
 on:
   pull_request:
     branches: [testes]
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         players: [2, 3, 4, 5, 6]
-        scenario: [baralho, carta-revelada]
+        scenario: [carta-revelada]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,8 +30,18 @@ jobs:
           git fetch origin testes
           git show a0c9232bc913a624f6360b4b50035e7d5f90bf89:src/domain/formation-models.js > src/domain/formation-models.js
           git show a0c9232bc913a624f6360b4b50035e7d5f90bf89:src/domain/reciclagem-limite.js > src/domain/reciclagem-limite.js
-      - name: Preparar calendario balanceado
-        run: node scripts/experimentos/preparar-comparativo-92.mjs 92-integral ${{ matrix.players }}
+      - name: Preparar calendario balanceado com sementes independentes
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const file='scripts/experimentos/calendario-comparativo-92.txt';
+          const old=fs.readFileSync(file,'utf8');
+          const marker='seed=(20261217+n*10000000';
+          assert.ok(old.includes(marker));
+          fs.writeFileSync(file,old.replace(marker,'seed=(20365946+n*10000000'));
+          JS
+          node scripts/experimentos/preparar-comparativo-92.mjs 92-integral ${{ matrix.players }}
       - name: Validar estoque e combinacoes de 143 montagens
         run: node scripts/experimentos/preparar-equilibrado-92.mjs ${{ matrix.players }} ${{ matrix.scenario }}
       - name: Ativar somente no checkout a entrega com categoria fixada
@@ -47,8 +57,7 @@ jobs:
           node --check src/domain/mesa-teste.js
       - name: Testar entrega, defesa, saturacao e validacao quimica
         run: node --test scripts/experimentos/teste-entrega.mjs scripts/experimentos/teste-sem-excesso.mjs
-      - name: Revelar frente da fechada somente ao remetente (cenario alternativo)
-        if: matrix.scenario == 'carta-revelada'
+      - name: Aplicar regra base - consulta privada da carta fechada
         run: |
           node --check scripts/experimentos/instrumentar-fechada-equilibrado.mjs
           node scripts/experimentos/instrumentar-fechada-equilibrado.mjs
@@ -60,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: equilibrado92-${{ matrix.scenario }}-${{ matrix.players }}
+          name: consolidado92-regras-${{ matrix.scenario }}-${{ matrix.players }}
           path: comparativo-92/
           if-no-files-found: warn
   consolidar:
@@ -69,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [baralho, carta-revelada]
+        scenario: [carta-revelada]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,12 +88,39 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: equilibrado92-${{ matrix.scenario }}-*
+          pattern: consolidado92-regras-${{ matrix.scenario }}-*
           path: pedagogico-input/
       - run: node scripts/experimentos/resumo-combinado-92.mjs
       - run: node scripts/experimentos/resumo-circulacao-combinado.mjs
       - run: node scripts/experimentos/resumo-equilibrado-92.mjs
+      - name: Consolidar indicadores detalhados da rodada independente
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const root='pedagogico-input';
+          const reports=fs.readdirSync(root,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>JSON.parse(fs.readFileSync(root+'/'+x.name+'/relatorio.json','utf8'))).sort((a,b)=>a.n-b.n);
+          assert.equal(reports.length,5);
+          const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]??0),0);
+          const q=(xs,p)=>[...xs].sort((a,b)=>a-b)[Math.floor((xs.length-1)*p)];
+          const all=reports.flatMap(r=>r.results.map(g=>({...g,n:r.n})));
+          assert.equal(all.length,1946);
+          assert.ok(all.every(g=>g.seed>=20365946+g.n*10000000+65537));
+          assert.ok(all.every(g=>g.trace.filter(e=>e.action==='distribuir-hidden').every(e=>e.privateReveal===true&&e.seenBy===e.owner)));
+          assert.ok(reports.every(r=>r.cardCount===92&&r.models.ionica===83&&r.models.covalente===60));
+          const profiles=reports[0].summary.map(p=>{
+            const rows=reports.map(r=>({n:r.n,...r.summary.find(x=>x.profile===p.profile)}));
+            const entries=sum(rows,'entries'),wins=sum(rows,'wins');
+            return {profile:p.profile,entries,wins,winPct:100*wins/entries,normalWins:sum(rows,'normalWins'),averageFinalPoints:rows.reduce((s,x)=>s+x.averageFinalPoints*x.entries,0)/entries,byPlayers:rows.map(x=>({n:x.n,entries:x.entries,wins:x.wins,winPct:x.winPct}))};
+          }).sort((a,b)=>b.wins-a.wins);
+          const forms={};for(const r of reports)for(const [label,count] of Object.entries(r.formationsTotal))forms[label]=(forms[label]??0)+count;
+          const elements={};for(const r of reports)for(const x of Object.values(r.symbols)){const e=elements[x.symbol]??={symbol:x.symbol,stock:x.stock,incorporations:0,conquestCards:0,discarded:0,saturated:0,finalBuilding:0,finalConquered:0,finalDeck:0,finalDiscard:0};for(const k of Object.keys(e))if(typeof e[k]==='number'&&k!=='stock')e[k]+=x[k]??0;}
+          const totals={};for(const r of reports)for(const [k,v] of Object.entries(r.totals))totals[k]=(totals[k]??0)+v;
+          const result={seedBase:20365946,scenario:'fechada-com-consulta-privada',matches:all.length,normalWins:sum(reports,'normalWins'),alternativeWins:sum(reports,'alternativeWins'),ties:sum(reports,'alternativeTies'),limits:sum(reports,'limits'),exhausted:sum(reports,'exhausted'),firstRecycles:sum(reports,'recycledMatches'),secondRecycles:sum(reports,'secondRecycles'),recycles:sum(reports,'recycles'),medianEquivalentRounds:q(all.map(g=>g.turns/g.n),.5),p90EquivalentRounds:q(all.map(g=>g.turns/g.n),.9),totals,profiles,formations:Object.entries(forms).sort((a,b)=>b[1]-a[1]),elements:Object.values(elements).sort((a,b)=>b.conquestCards-a.conquestCards)};
+          fs.writeFileSync('pedagogico-summary/analise-regras-consolidadas.json',JSON.stringify(result,null,2));
+          console.log('ANALISE_CONSOLIDADA='+JSON.stringify(result));
+          JS
       - uses: actions/upload-artifact@v4
         with:
-          name: equilibrado92-${{ matrix.scenario }}-consolidado
+          name: consolidado92-regras-${{ matrix.scenario }}-consolidado
           path: pedagogico-summary/
