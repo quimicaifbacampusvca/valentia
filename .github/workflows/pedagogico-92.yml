@@ -1,0 +1,58 @@
+name: Valentia - 92 remodelado, selecao pedagogica e cobertura de elementos
+on:
+  pull_request:
+    branches: [testes]
+    paths:
+      - 'scripts/experimentos/baralho-92-remodelado.json'
+      - 'scripts/experimentos/preparar-pedagogico-92.mjs'
+      - 'scripts/experimentos/verificar-pedagogico-92.mjs'
+      - 'scripts/experimentos/resumo-pedagogico-92.mjs'
+      - '.github/workflows/pedagogico-92.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [92-remodelado-integral, 92-pedagogico-30, 92-pedagogico-35, 92-pedagogico-40, 92-pedagogico-45]
+        players: [2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar calendario balanceado do PR 26
+        run: node scripts/experimentos/preparar-comparativo-92.mjs 92-integral ${{ matrix.players }}
+      - name: Preparar estoque e selecionar montagens com cobertura
+        run: node scripts/experimentos/preparar-pedagogico-92.mjs ${{ matrix.mode }} ${{ matrix.players }}
+      - name: Validar encaixes e utilidade dos elementos
+        run: node scripts/experimentos/verificar-pedagogico-92.mjs
+      - name: Simular partidas com rotacao de todos os assentos
+        run: node scripts/comparativo-92-exec.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pedagogico92-${{ matrix.mode }}-${{ matrix.players }}
+          path: comparativo-92/
+          if-no-files-found: warn
+  consolidar:
+    needs: partidas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pedagogico92-*
+          path: pedagogico-input/
+      - run: node scripts/experimentos/resumo-pedagogico-92.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pedagogico92-consolidado
+          path: pedagogico-summary/
