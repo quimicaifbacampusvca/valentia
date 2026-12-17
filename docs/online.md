@@ -1,4 +1,6 @@
 # Multiplayer 0.1
+
+> Registro histórico com atualização: projeto Valentia independente ativo, função valentia-room v1 ativa, autenticação anônima e smoke real aprovados anteriormente. Segurança antiabuso e homologação completa permanecem pendentes. O catálogo oficial ainda não foi integrado ao backend.
 Proposta independente do Raízes da Matéria, inspirada no fluxo de salas e autoridade do servidor. 2–6 jogadores, anfitrião joga, apelido, código de 10 caracteres, autenticação anônima, estado persistido por 24h. Reconexão na mesma aba/sessão. Consulta periódica a cada 2 s (não usa Realtime neste MVP); atualização imediata após a própria ação. Não enviar baralho secreto ao cliente. Concorrência: compare-and-swap por revisão no banco, não aceitar revisões antigas. Sem mestre.
 ## Ativação (ainda não executada)
 1. Autorizar projeto Supabase independente ou ambiente compartilhado com nomes isolados. Não modificar Raízes sem autorização.

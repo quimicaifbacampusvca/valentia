@@ -1,0 +1,43 @@
+/* Celebração compartilhada. Artes de cartas preservadas; overlay SVG independente. */
+.ve-dialog {position:fixed;inset:0;margin:auto;width:min(96vw,1140px);max-width:96vw;max-height:95dvh;padding:0;border:1px solid #b89575;border-radius:18px;background:#f5e7d4;color:#4e3547;overflow:auto;box-shadow:0 20px 80px #321e2b80;}
+.ve-dialog::backdrop {background:#2a1f2b9c;backdrop-filter:blur(4px);}
+.ve-shell {padding:clamp(10px,2vw,24px);background:linear-gradient(#fff5e5b8,#f2e0cbb0),url('../../assets/arena/mesa-valentia.webp') center/cover;}
+.ve-heading {text-align:center;position:relative;margin-bottom:12px;}
+.ve-heading img {width:clamp(90px,15vw,170px);height:auto;max-height:50px;object-fit:contain;}
+.ve-heading p {font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin:4px 0;}
+.ve-heading h1 {font-size:clamp(1.45rem,3vw,2.6rem);margin:2px 0;font-family:Georgia,serif;}
+.ve-score {display:inline-block;border:1px solid #be9861;border-radius:30px;padding:3px 14px;background:#fff4d9;font-weight:700;}
+.ve-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;}
+.ve-group {--energy:#a66f35;background:#fff9eea6;border:1px solid #c8ad8e;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
+.ve-ionica {--energy:#397fa4;}
+.ve-covalente {--energy:#9560a6;}
+.ve-group header {text-align:center;display:grid;gap:2px;}
+.ve-group header span {font-size:.75rem;color:var(--energy);}
+.ve-group header strong {font-family:Georgia,serif;font-size:1.13rem;}
+.ve-group small {text-align:center;font-size:.7rem;color:#634e58;}
+.ve-scene {position:relative;width:min(100%,calc(var(--w)*70px),calc(35dvh*var(--w)/var(--h)));aspect-ratio:var(--w)/var(--h);isolation:isolate;}
+.ve-card {position:absolute;aspect-ratio:9/16;transform:translate(-50%,-50%) rotate(var(--angle));filter:drop-shadow(1px 3px 3px #4e354744);}
+.ve-card>img {display:block;width:100%;height:100%;object-fit:contain;}
+.ve-card>.card {width:100%;height:100%;min-width:0;max-width:none;margin:0;padding:0;aspect-ratio:9/16;}
+.ve-card>.card svg {width:100%;height:100%;}
+.ve-lines,.ve-effects {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.ve-lines {z-index:-1;}
+.ve-effects {z-index:2;}
+.ve-bond {stroke:var(--energy);stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.5;filter:drop-shadow(0 0 3px var(--energy));}
+.ve-metalica .ve-bond {stroke-width:4;opacity:.25;}
+.ve-ionica .ve-bond {stroke-dasharray:3 4;}
+.ve-electron {fill:var(--energy);stroke:#fff8e8;stroke-width:.014;filter:drop-shadow(0 0 .04px var(--energy));}
+.ve-static {display:none;}
+.ve-charge circle {fill:#fff9e9;stroke:var(--energy);stroke-width:.02;}
+.ve-charge text {font-size:.14px;font-weight:700;fill:var(--energy);}
+.ve-charge {animation:ve-charge 1.8s both;}
+.ve-note {text-align:center;font-size:.7rem;margin:10px 0;color:#634e58;}
+.ve-shell footer {display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.ve-shell footer button {font-size:.82rem;}
+.ve-reopen {display:block;margin:8px auto;}
+@keyframes ve-arrive {from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ve-charge {0%,76%{opacity:0}100%{opacity:1}}
+@keyframes ve-score {0%,65%{opacity:.4;transform:scale(.9)}80%{transform:scale(1.1)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.ve-group{animation:ve-arrive .55s both;}.ve-group:nth-child(2){animation-delay:.3s}.ve-group:nth-child(3){animation-delay:.6s}.ve-score{animation:ve-score 2.8s both}}
+@media(prefers-reduced-motion:reduce){.ve-moving{display:none}.ve-static{display:block}.ve-charge{animation:none}}
+@media(max-width:700px){.ve-dialog{max-height:96dvh}.ve-groups{grid-template-columns:1fr;gap:5px}.ve-group{display:grid;grid-template-columns:minmax(78px,.6fr) minmax(0,1.4fr);padding:5px;gap:2px 6px}.ve-scene{grid-column:2;grid-row:1/3;margin:auto;width:min(100%,calc(var(--w)*40px),calc(16dvh*var(--w)/var(--h)))}.ve-group small{grid-column:1;grid-row:2}.ve-heading{margin-bottom:5px}.ve-heading img{max-height:30px}.ve-note{font-size:.62rem;margin:5px 0}}

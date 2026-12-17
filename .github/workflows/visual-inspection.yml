@@ -1,0 +1,29 @@
+name: Inspeção visual Valentia
+on:
+  push:
+    branches: [feat/interface-valentia, refactor/arquitetura-build, feat/catalogo-oficial, feat/lewis-variantes, feat/mesa-jogabilidade, feat/preparacao-valentia, fix/perspectiva-online, feat/arena-oval-adaptativa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          python3 -m http.server 8000 --directory dist > /tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/visual-inspection.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valentia-capturas-visuais
+          path: visual-captures/
+          if-no-files-found: warn

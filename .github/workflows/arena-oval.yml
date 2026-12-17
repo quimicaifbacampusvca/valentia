@@ -1,0 +1,101 @@
+name: Arena oval — partidas e vitória dedicada
+on:
+  push:
+    branches: [feat/arena-oval-adaptativa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partida:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm test && npm run build
+      - run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          VALENTIA_BROWSER=${{ matrix.browser }} node scripts/firefox-partidas.mjs
+      - name: MP4 da partida e vídeo dedicado do modal em tempo real
+        if: always()
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          ffmpeg -version
+          for d in firefox-captures chromium-captures; do
+            [ -d "$d" ] || continue
+            for f in "$d"/*.webm; do
+              [ -f "$f" ] || continue
+              ffmpeg -loglevel error -y -i "$f" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -an -c:v libx264 -crf 22 -pix_fmt yuv420p "${f%.webm}.mp4"
+            done
+            for f in "$d"/*-vitoria-frames; do
+              [ -f "$f/timestamps.json" ] || continue
+              python3 -c 'import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); t=json.loads((p/"timestamps.json").read_text()); (p/"concat.txt").write_text("".join(f"file {i:03d}.png\nduration {max(.001,t[i+1]-t[i]):.6f}\n" for i in range(len(t)-1))+f"file {len(t)-1:03d}.png\n")' "$f"
+              ffmpeg -loglevel error -y -f concat -safe 0 -i "$f/concat.txt" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30' -an -c:v libx264 -crf 18 -pix_fmt yuv420p "${f%-frames}-modal-1x.mp4"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-oval-${{ matrix.browser }}
+          path: |
+            firefox-captures/
+            chromium-captures/
+  sorteios:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/partidas-aleatorias.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partidas-aleatorias
+          path: random-match-results/
+  entregas:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[visual-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        servidor: [fixture, real]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Verificar disparo automático em todos os clientes
+        run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          VALENTIA_LIVE=${{ matrix.servidor == 'real' && '1' || '0' }} node scripts/automatic-delivery.mjs
+      - name: Converter registros de seis perspectivas
+        if: always()
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          for f in automatic-delivery-captures/*.webm; do
+            [ -f "$f" ] || continue
+            ffmpeg -loglevel error -y -i "$f" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -an -c:v libx264 -crf 22 -pix_fmt yuv420p "${f%.webm}.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: entregas-automaticas-${{ matrix.servidor }}
+          path: automatic-delivery-captures/
+          if-no-files-found: warn

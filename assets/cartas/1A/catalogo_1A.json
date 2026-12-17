@@ -1,0 +1,325 @@
+[
+  {
+    "id": "001-02",
+    "numero_atomico": 1,
+    "simbolo": "H",
+    "nome": "Hidrogênio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/001-02.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/001-02.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "003-01",
+    "numero_atomico": 3,
+    "simbolo": "Li",
+    "nome": "Lítio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/003-01.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/003-01.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "011-02",
+    "numero_atomico": 11,
+    "simbolo": "Na",
+    "nome": "Sódio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica"
+    ],
+    "frente": "frentes/011-02.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/011-02.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "019-01",
+    "numero_atomico": 19,
+    "simbolo": "K",
+    "nome": "Potássio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/019-01.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/019-01.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "037-01",
+    "numero_atomico": 37,
+    "simbolo": "Rb",
+    "nome": "Rubídio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/037-01.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/037-01.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "055-01",
+    "numero_atomico": 55,
+    "simbolo": "Cs",
+    "nome": "Césio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/055-01.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/055-01.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "087-01",
+    "numero_atomico": 87,
+    "simbolo": "Fr",
+    "nome": "Frâncio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "simples",
+    "verso": "simples-1A",
+    "familias_possiveis": [
+      "1A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/087-01.webp",
+    "arte_verso": "versos/simples-1A.webp",
+    "camada": "camadas/087-01.webp",
+    "validacao": "homologada"
+  },
+  {
+    "id": "001-03",
+    "numero_atomico": 1,
+    "simbolo": "H",
+    "nome": "Hidrogênio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "duplo",
+    "verso": "duplo-1A-2A",
+    "familias_possiveis": [
+      "1A",
+      "2A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/001-03.webp",
+    "arte_verso": "versos/duplo-1A-2A.webp",
+    "camada": "camadas/001-03.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "003-02",
+    "numero_atomico": 3,
+    "simbolo": "Li",
+    "nome": "Lítio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "duplo",
+    "verso": "duplo-1A-3A",
+    "familias_possiveis": [
+      "1A",
+      "3A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "metalica"
+    ],
+    "frente": "frentes/003-02.webp",
+    "arte_verso": "versos/duplo-1A-3A.webp",
+    "camada": "camadas/003-02.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "019-02",
+    "numero_atomico": 19,
+    "simbolo": "K",
+    "nome": "Potássio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "duplo",
+    "verso": "duplo-1A-4A",
+    "familias_possiveis": [
+      "1A",
+      "4A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica"
+    ],
+    "frente": "frentes/019-02.webp",
+    "arte_verso": "versos/duplo-1A-4A.webp",
+    "camada": "camadas/019-02.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "037-02",
+    "numero_atomico": 37,
+    "simbolo": "Rb",
+    "nome": "Rubídio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "duplo",
+    "verso": "duplo-1A-2A",
+    "familias_possiveis": [
+      "1A",
+      "2A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/037-02.webp",
+    "arte_verso": "versos/duplo-1A-2A.webp",
+    "camada": "camadas/037-02.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "001-04",
+    "numero_atomico": 1,
+    "simbolo": "H",
+    "nome": "Hidrogênio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "covalente"
+    ],
+    "frente": "frentes/001-04.webp",
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/001-04.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "011-03",
+    "numero_atomico": 11,
+    "simbolo": "Na",
+    "nome": "Sódio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "metalica"
+    ],
+    "frente": "frentes/011-03.webp",
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/011-03.webp",
+    "validacao": "proposta"
+  },
+  {
+    "id": "055-02",
+    "numero_atomico": 55,
+    "simbolo": "Cs",
+    "nome": "Césio",
+    "familia": "1A",
+    "eletrons_valencia": 1,
+    "classe": "enigmatico",
+    "verso": "enigmatico",
+    "familias_possiveis": [
+      "1A",
+      "2A",
+      "3A",
+      "4A",
+      "5A",
+      "6A",
+      "7A"
+    ],
+    "posicao_eletron": "direita",
+    "abordagens": [
+      "ionica",
+      "metalica"
+    ],
+    "frente": "frentes/055-02.webp",
+    "arte_verso": "versos/enigmatico.webp",
+    "camada": "camadas/055-02.webp",
+    "validacao": "proposta"
+  }
+]

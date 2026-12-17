@@ -1,0 +1,62 @@
+name: Valentia — competição entre perfis
+on:
+  push:
+    branches: [feat/arena-oval-adaptativa]
+    paths:
+      - 'scripts/simular-perfis.mjs'
+      - 'scripts/resumo-perfis.mjs'
+      - '.github/workflows/simular-perfis.yml'
+      - 'src/domain/mesa-teste.js'
+      - 'src/domain/formation-*.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  partidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        players: [2, 3, 4, 5, 6]
+        deck: [single, reinforced, double]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Partidas mistas com rotação de assentos
+        run: |
+          case ${{ matrix.players }} in
+            2|3) blocks=100 ;;
+            4) blocks=300 ;;
+            5) blocks=60 ;;
+            6) blocks=34 ;;
+          esac
+          node scripts/simular-perfis.mjs ${{ matrix.players }} ${{ matrix.deck }} "$blocks"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perfis-${{ matrix.players }}-${{ matrix.deck }}
+          path: mixed-sim-results/
+          if-no-files-found: warn
+  comparativo:
+    needs: partidas
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: perfis-*
+          path: mixed-sim-input/
+      - run: node scripts/resumo-perfis.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparativo-perfis
+          path: mixed-sim-summary/
+          if-no-files-found: warn

@@ -1,0 +1,71 @@
+name: PR 20 — inventário visual em seis resoluções
+on:
+  pull_request:
+    branches: [feat/consentimento-analytics]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'scripts/pr20-captura-*.mjs'
+      - '.github/workflows/inspecao-pr20.yml'
+      - 'src/**'
+      - '*.html'
+      - 'assets/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pr20-visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  escopo:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      areas: ${{ steps.selecao.outputs.areas }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: selecao
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          areas='["geral","arena","regras","atlas","laboratorio","aprendizagem"]'
+          if [[ "$EVENTO" == pull_request && "$(git log -1 --format=%B)" == *'[arena-only]'* ]]; then
+            areas='["arena"]'
+          fi
+          printf 'areas=%s\n' "$areas" >> "$GITHUB_OUTPUT"
+  capturas:
+    needs: escopo
+    strategy:
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(needs.escopo.outputs.areas) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Capturar telas em seis resoluções
+        env:
+          VALENTIA_PR20_OUT: pr20-capturas
+          VALENTIA_FULL_CAPTURES: '1'
+          VALENTIA_LIVE: '0'
+          VALENTIA_BROWSER: chromium
+        run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-pr20.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node scripts/pr20-captura-${{ matrix.area }}.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr20-telas-${{ matrix.area }}
+          path: pr20-capturas/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,53 @@
+name: Partidas vídeo Firefox 2x
+on:
+  push:
+    branches: [feat/mesa-jogabilidade, fix/homologacao-online]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firefox:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [deterministico, supabase-real]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps firefox
+      - run: npm run build
+      - name: Gravar partidas em Firefox
+        env:
+          VALENTIA_LIVE: ${{ matrix.mode == 'supabase-real' && '1' || '0' }}
+        run: |
+          python3 -m http.server 8000 --directory dist >/tmp/valentia-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          if [ "$VALENTIA_LIVE" = 1 ]; then node scripts/online-perspective.mjs; else node scripts/firefox-partidas.mjs; fi
+      - name: Vídeos MP4 em 2x e sequência de vitória
+        if: always()
+        run: |
+          mkdir -p firefox-captures
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          for f in firefox-captures/*.webm perspective-captures/*.webm; do
+            [ -f "$f" ] || continue
+            ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "setpts=0.5*PTS,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" -an -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "${f%.webm}-2x.mp4"
+          done
+          for d in firefox-captures/*-vitoria-frames; do
+            [ -d "$d" ] || continue
+            ffmpeg -hide_banner -loglevel error -y -framerate 8 -i "$d/%03d.png" -vf "setpts=0.5*PTS,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30" -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "${d%-frames}-2x.mp4"
+          done
+          rm -rf firefox-captures/raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valentia-firefox-${{ matrix.mode }}
+          path: |
+            firefox-captures/
+            perspective-captures/
+          if-no-files-found: warn

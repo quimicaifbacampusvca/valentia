@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"
+  ><head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1" /><title>Valentia — Formações</title
+    ><link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" /><link
+      rel="stylesheet"
+      href="src/style.css" /><link rel="stylesheet" href="src/styles/learning.css" /><link rel="stylesheet" href="src/styles/atlas.css" /></head
+  ><body
+    ><header class="nav-header"
+      ><a href="index.html" class="nav-control nav-back" aria-label="Voltar ao início"
+        ><svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5m7-7-7 7 7 7" /></svg></a
+      ><div class="nav-title"
+        ><img class="brand-logo" src="assets/brand/valentia.svg" alt="Valentia" /><p
+          >Atlas de Formações</p
+        ></div
+      ><button
+        type="button"
+        class="nav-control"
+        id="menu-open"
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        aria-controls="game-menu"
+        aria-expanded="false"
+        ><svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" /></svg></button
+      ><dialog id="game-menu" class="game-menu-panel" aria-label="Menu"
+        ><div class="game-menu-heading"
+          ><img src="assets/brand/favicon.svg" alt="" /><h2>Menu</h2
+          ><button type="button" id="menu-close" aria-label="Fechar menu"
+            ><svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" /></svg></button></div
+        ><nav aria-label="Menu principal"
+          ><section
+            ><h3>Partidas</h3
+            ><a href="index.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z" /></svg
+              ><span>Início</span></a
+            ><a href="jogar.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 4v16l13-8Z" /></svg
+              ><span>Jogar</span></a
+            ></section
+          ><section
+            ><h3>Aprendizagem</h3
+            ><a href="baralho.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 3h13v17H7ZM4 6H2v16h13" /></svg
+              ><span>Baralho</span></a
+            ><a href="regras.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16M3 4h5l4 2 4-2h5v15h-5l-4 2-4-2H3z" /></svg
+              ><span>Como jogar</span></a
+            ></section
+          ></nav
+        ></dialog
+      ></header
+    ><main id="app" class="learning-main atlas-main">
+ <section class="panel atlas-panel" aria-label="Atlas de Formações">
+  <div class="atlas-filters"><label>Tipo <select id="formation-type"><option value="">Todos</option><option value="ionica">Iônica</option><option value="covalente">Covalente</option><option value="metalica">Metálica</option></select></label><label class="atlas-search">Buscar <input id="formation-search" type="search" placeholder="Nome, fórmula ou elemento"></label></div>
+  <p id="formation-status" role="status" class="muted">Carregando modelos…</p>
+  <div class="atlas-workspace">
+   <nav id="formation-results" aria-label="Escolher formação" class="atlas-list"></nav>
+   <article class="atlas-detail" id="atlas-detail" hidden>
+    <div class="atlas-heading"><h1 id="atlas-formula"></h1><span id="atlas-kind"></span></div>
+    <div class="atlas-view-switch" role="group" aria-label="Modo de visualização">
+     <button type="button" id="atlas-view-bench" aria-pressed="true" aria-controls="atlas-stage">Bancada</button>
+     <button type="button" id="atlas-view-point" aria-pressed="false" aria-controls="atlas-stage">Formação do ponto</button>
+     <button type="button" id="atlas-view-stock" aria-pressed="false" aria-controls="atlas-stage">Cartas e elétrons</button>
+    </div>
+    <div id="atlas-stage" class="atlas-stage"></div><p id="atlas-metal-note" class="atlas-metal-note" hidden></p>
+    <nav class="atlas-nav" aria-label="Navegação entre formações">
+     <button id="formation-prev" aria-label="Formação anterior" disabled>‹</button>
+     <div class="atlas-current"><strong id="atlas-name"></strong><small id="formation-page" aria-live="polite"></small></div>
+     <button id="formation-next" aria-label="Próxima formação" disabled>›</button>
+    </nav>
+    <nav class="atlas-variants" aria-label="Encaixes eletrônicos da formação"><button id="variant-prev" aria-label="Encaixe anterior">‹</button><span id="variant-page"></span><button id="variant-next" aria-label="Próximo encaixe">›</button></nav>
+    <details class="atlas-info"><summary>Detalhes químicos</summary><p id="atlas-explanation"></p><p id="atlas-cards"></p><p class="muted">Modelo didático do jogo; não comprova geometria molecular, fase ou estabilidade da espécie real.</p></details>
+   </article>
+  </div>
+  <p id="atlas-empty" hidden>Nenhuma formação montável corresponde aos filtros.</p>
+ </section>
+ <dialog id="atlas-zoom" aria-labelledby="atlas-zoom-title"><div class="atlas-zoom-heading"><strong id="atlas-zoom-title"></strong><button id="atlas-zoom-close" aria-label="Fechar ampliação">×</button></div><img id="atlas-zoom-image" alt=""><p><a id="atlas-library-link">Consultar carta na biblioteca</a></p></dialog>
+</main>
+    <script type="module" src="src/navigation.js"></script><script type="module" src="src/formations-library.js"></script></body
+></html>

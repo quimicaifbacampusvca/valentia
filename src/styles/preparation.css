@@ -1,0 +1,67 @@
+/* Preparação compartilhada. Não altera mesa, motor ou cartas. */
+.vp-shell{max-width:1160px;margin:clamp(8px,3vh,32px) auto;display:grid;gap:12px;min-width:0}
+.vp-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.vp-panel{min-width:0;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,2.3vw,28px);border:1px solid #d3bdb1;border-radius:14px;background:#fffaf3}
+.vp-panel h2{margin:0;font-size:clamp(21px,2.2vw,30px)}
+.vp-panel p{margin:0;line-height:1.45;overflow-wrap:anywhere}
+.vp-form form,.vp-form{display:flex;flex-direction:column;gap:14px}
+.vp-form form{flex:1}
+.vp-form label{display:grid;gap:6px;font-weight:600;min-width:0}
+.vp-form [hidden]{display:none!important}
+.vp-form input,.vp-form select{width:100%;min-width:0;min-height:44px}
+.vp-primary{margin-top:auto;min-height:48px;width:100%;font-weight:700}
+.vp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;border:1px solid #d3bdb1;background:#eadbd1;border-radius:12px}
+.vp-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-weight:650;padding:7px}
+.vp-tabs svg,.vp-room-tools svg{flex:none}
+.vp-preview{background:linear-gradient(145deg,#fffaf3,#efdfcf)}
+.vp-table-preview{min-height:180px;display:grid;place-items:center;flex:1;padding:16px 8px;overflow:hidden}
+.vp-mini-table{position:relative;isolation:isolate;aspect-ratio:1.65;width:96%;max-width:560px;border:4px solid #bc9271;border-radius:18px;transform:perspective(700px) rotateX(19deg);box-shadow:0 7px #a87d60,0 12px 20px #66395025;overflow:hidden}
+.vp-mini-table>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vp-mini-cards{position:absolute;inset:12% 10%;display:flex;align-items:center;justify-content:center}
+.vp-mini-cards img{height:85%;max-width:32%;object-fit:contain;filter:drop-shadow(0 3px 4px #66395040)}
+.vp-mini-cards img:first-child{transform:rotate(-10deg) translateX(15%)}
+.vp-mini-cards img:last-child{transform:rotate(10deg) translateX(-15%)}
+.vp-preview-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.vp-preview-foot a,.vp-quick a{color:inherit;text-decoration:none;border:1px solid #c7b1a6;border-radius:8px;padding:10px;min-height:44px;display:flex;align-items:center}
+.vp-notice:empty{display:none}
+.vp-notice{color:#8c3048;font-size:.85rem}
+.vp-entry .vp-grid>#vp-context{display:flex;min-width:0}
+#vp-context>.vp-panel{width:100%}
+.vp-entry[data-mode=join] #vp-context{order:2}
+.vp-entry[data-mode=join] .vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp-invite-context{justify-content:center;background:#f2e5da}
+.vp-context-icon{display:grid;place-items:center;width:60px;height:60px;background:#e5cec2;border-radius:14px}
+.vp-context-icon svg{width:32px;height:32px}
+.vp-steps{display:grid;gap:8px;font-size:.86rem}
+.vp-room{justify-content:center}
+.vp-kicker{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}
+.vp-room h2{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vp-room-tools{display:flex;gap:8px}
+.vp-room-tools button{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.vp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vp-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vp-seat{min-width:0;display:grid;justify-items:center;align-content:center;gap:4px;padding:10px 6px;border:1px dashed #cab8af;border-radius:10px;text-align:center;min-height:100px}
+.vp-seat[data-occupied=true]{background:#efe3d8;border-style:solid}
+.vp-seat-mark,.vp-number{display:grid;place-items:center;width:36px;height:36px;background:#ead8cb;border-radius:50%;font-weight:700}
+.vp-seat strong{font-size:.85rem;overflow-wrap:anywhere;max-width:100%}
+.vp-seat small{font-size:.72rem;color:#78636d}
+.vp-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vp-names label{grid-template-columns:32px minmax(0,1fr);align-items:center;font-weight:400}
+.vp-number{width:30px;height:30px}
+.vp-play{max-width:1100px}
+.vp-play .vp-portals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vp-play .vp-mode{display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;background:#fffaf3;border:1px solid #d3bdb1;border-radius:14px;color:var(--plum);text-decoration:none}
+.vp-mode-art{height:clamp(120px,26vh,220px);display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse,#f9eee0,#e7cfc4);padding:12px;overflow:hidden}
+.vp-mode-art img{height:90%;max-width:46%;object-fit:contain;filter:drop-shadow(0 4px 5px #66395030)}
+.vp-mode-art img:first-child{transform:rotate(-9deg)}
+.vp-mode-art img:last-child{transform:rotate(9deg)}
+.vp-mode-copy{display:grid;gap:7px;padding:16px}
+.vp-mode-copy strong{font:700 clamp(20px,2.8vw,28px) Georgia,serif}
+.vp-mode-copy small{color:#78636d}
+.vp-mode-copy span{font-weight:650}
+.vp-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:800px){.vp-grid,.vp-entry[data-mode=join] .vp-grid{grid-template-columns:1fr}.vp-entry .vp-form,.vp-local .vp-form{order:-1}.vp-entry[data-mode=join] #vp-context{order:2}.vp-panel{padding:14px;gap:10px}.vp-table-preview{min-height:110px;max-height:170px;padding:6px}.vp-mini-table{width:min(75%,250px)}.vp-preview h2{font-size:19px}.vp-tabs button{font-size:.88rem}.vp-play .vp-portals{grid-template-columns:1fr}.vp-play .vp-mode{display:grid;grid-template-columns:116px minmax(0,1fr)}.vp-mode-art{height:100%;min-height:112px;padding:8px}.vp-mode-art img{height:82px}.vp-mode-copy{padding:12px}.vp-names{grid-template-columns:1fr}.vp-invite-context{display:none}}
+@media(max-width:360px){.vp-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.vp-tabs svg{display:none}.vp-play .vp-mode{grid-template-columns:92px minmax(0,1fr)}}
+
+/* PR19: os portais novos não precisam da altura mínima dos antigos cards. */
+@media(min-width:801px){.vp-play .vp-mode{min-height:0;gap:0}.vp-play .vp-mode-copy{padding:clamp(16px,2vw,24px);gap:10px}}

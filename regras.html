@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR"
+  ><head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1" /><title>Valentia — Como jogar</title
+    ><link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" /><link
+      rel="stylesheet"
+      href="src/style.css" /><link rel="stylesheet" href="src/styles/regras.css" /></head
+  ><body
+    ><header class="nav-header"
+      ><a href="index.html" class="nav-control nav-back" aria-label="Voltar ao início"
+        ><svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5m7-7-7 7 7 7" /></svg></a
+      ><div class="nav-title"
+        ><img class="brand-logo" src="assets/brand/valentia.svg" alt="Valentia" /><p
+          >Como jogar</p
+        ></div
+      ><button
+        type="button"
+        class="nav-control"
+        id="menu-open"
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        aria-controls="game-menu"
+        aria-expanded="false"
+        ><svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" /></svg></button
+      ><dialog id="game-menu" class="game-menu-panel" aria-label="Menu"
+        ><div class="game-menu-heading"
+          ><img src="assets/brand/favicon.svg" alt="" /><h2>Menu</h2
+          ><button type="button" id="menu-close" aria-label="Fechar menu"
+            ><svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" /></svg></button></div
+        ><nav aria-label="Menu principal"
+          ><section
+            ><h3>Partidas</h3
+            ><a href="index.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z" /></svg
+              ><span>Início</span></a
+            ><a href="jogar.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 4v16l13-8Z" /></svg
+              ><span>Jogar</span></a
+            ></section
+          ><section
+            ><h3>Aprendizagem</h3
+            ><a href="baralho.html"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 3h13v17H7ZM4 6H2v16h13" /></svg
+              ><span>Baralho</span></a
+            ><a href="regras.html" aria-current="page"
+              ><svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v16M3 4h5l4 2 4-2h5v15h-5l-4 2-4-2H3z" /></svg
+              ><span>Como jogar</span></a
+            ><a href="https://drive.google.com/drive/folders/1XnhamfRmGmANY4WsoYh8577819WsHaHE" target="_blank" rel="noopener noreferrer" aria-label="Material físico do Valentia no Google Drive (abre em nova aba)" title="Manuais, cartas para imprimir e vídeo da partida"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Material físico ↗</span></a
+            ></section
+          ></nav
+        ></dialog
+      ></header
+    ><main id="app" class="rules-main"><section class="panel rules-panel">
+<h1 class="rules-heading">Como jogar</h1>
+<div id="rules" aria-busy="true">Carregando manual…</div>
+<nav class="rules-resources" aria-label="Recursos do jogo">
+  <a href="https://drive.google.com/drive/folders/1XnhamfRmGmANY4WsoYh8577819WsHaHE" target="_blank" rel="noopener noreferrer" aria-label="Material físico do Valentia no Google Drive (abre em nova aba)" title="Manuais, cartas para imprimir e vídeo da partida">Material físico <span aria-hidden="true">↗</span></a>
+  <a class="rules-practice" href="laboratorio.html">Praticar no Laboratório</a>
+</nav>
+</section></main><script type="module" src="src/navigation.js"></script><script type="module" src="src/regras.js"></script></body></html>
