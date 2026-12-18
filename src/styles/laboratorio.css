@@ -135,3 +135,6 @@
  .lab-picker:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(70px,24%) 44px}
  .lab-picker label:nth-of-type(2){margin-right:0}
 }
+
+/* Desktop: preserve the action area below the three construction rows. */
+@media(min-width:951px){.lab-slot,.lab-card{max-width:clamp(44px,7dvh,76px)}.lab-zone{padding:6px}.lab-zones{gap:6px}.lab-actionbar{position:sticky;bottom:0;background:#fffaf3;padding:6px;border-radius:8px}.lab-action{margin-top:4px;padding-top:6px}.lab-main h1{margin-bottom:8px}}
