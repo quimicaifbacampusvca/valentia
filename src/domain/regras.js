@@ -13,9 +13,9 @@ export const MODULES=[
  {id:'encerramento',name:'Encerramento',icon:'finish'}
 ];
 const rng=()=>.999999;
-const fresh=(catalog,n=3)=>catalog.length===156?startOfficialMatch(catalog,n,rng):start(catalog,n,rng,{manualClaims:true});
+const fresh=(catalog,n=3)=>[92,156].includes(catalog.length)?startOfficialMatch(catalog,n,rng):start(catalog,n,rng,{manualClaims:true});
 const all=s=>[...s.deck,...(s.open?[s.open]:[]),...s.discard,...(s.pending?[s.pending.card]:[]),...s.players.flatMap(p=>TYPES.flatMap(k=>[...p.zones[k],...(p.wins[k]?.cards??[])]))];
-export function assertStock(s){const cards=all(s);const total=s.initialCardCount??(isLimited(s)?156:98);if(cards.length!==total||new Set(cards.map(c=>c.uid)).size!==total)throw Error('Cena alterou o estoque oficial.');}
+export function assertStock(s){const cards=all(s);const total=s.initialCardCount??(isLimited(s)?92:98);if(cards.length!==total||new Set(cards.map(c=>c.uid)).size!==total)throw Error('Cena alterou o estoque oficial.');}
 function take(s,id){if(s.directedOpen)id=({'017-01':'017-02','017-03':'017-04','003-02':'003-01'})[id]??id;const i=s.deck.findIndex(c=>c.id===id);if(i>=0)return s.deck.splice(i,1)[0];if(s.open?.id===id){const c=s.open;s.open=s.deck.pop()??null;return c;}throw Error('Carta indisponível: '+id);}
 function top(s,id){const c=take(s,id);s.deck.push(c);}
 function opened(s,id){const c=take(s,id);if(s.open)s.deck.push(s.open);s.open=c;}
@@ -48,7 +48,7 @@ function deck(c){
  ...['simples','duplo','enigmatico'].map((kind,i)=>{const x=c.find(x=>x.classe===kind);return demo(kind,['Simples','Duplo','Enigmático'][i],[frame('Pistas do verso',(kind==='simples'?'Uma família possível.':kind==='duplo'?'Duas famílias possíveis.':'Sete famílias possíveis: a identidade continua oculta.')+(c.length===92?' O baralho tem 38 simples, 27 duplas e 27 enigmáticas.':''),[group('Verso',[x],'detail',true)],[stat('Famílias possíveis',x.familias_possiveis.join(' · '))]),frame('Revelação','O verso não informa o elemento exato. Veja a frente em segredo antes de decidir.',[group('Frente',[x],'detail'),group('Verso',[x],'detail',true)])]);})];
 }
 function preparation(c,n){
- const s=c.length===156?startOfficialMatch(c,n,rng,{manualClaims:true}):fresh(c,n);
+ const s=[92,156].includes(c.length)?startOfficialMatch(c,n,rng,{manualClaims:true}):fresh(c,n);
  return demo('j'+n,n+' jogadores',[frame('Mesa inicial',(s.initialCardCount?'92 cartas para 2 a 6 jogadores, com 38 simples, 27 duplas e 27 enigmáticas. ':'Baralho histórico de 98 cartas. ')+'Bancadas vazias e uma carta aberta.',piles(s),[stat('Jogadores',n),stat('Monte fechado',s.deck.length),stat('Aberta',1),stat('Bancadas vazias',n)],s),frame('Bancada individual','Cada participante tem três categorias, com cinco posições de construção e uma conquista por categoria.',wins(s),[stat('Posições',15),stat('Conquistas',0)],s)]);
 }
 function turn(c){
@@ -130,17 +130,17 @@ function recycle(c){
  begin(s,rng);fs.push(frame('Monte reabastecido','As cartas abertas, em construção e conquistadas não entram na reciclagem.',piles(s),counter(s),s));return demo('reciclagem','Reposição',fs);
 }
 function end(){
- // Condição de término, sem inventar uma distribuição de 98 cartas
+ // Condição de término, sem inventar uma distribuição de cartas
  // em bancadas acima dos limites. A transição é testada no motor.
  return demo('sem-vencedor','Coesão',[frame('Segundo esgotamento','Encerre sem novo embaralhamento. Some apenas conquistas mantidas. Hidrogênio vale 3, London vale 2, dipolo, iônica e metálica valem 1 cada. A maior soma vence. Somatórios máximos iguais empatam.',[])]);
 
 }
 export function buildRules(catalog){
  return MODULES.map(m=>({...m,demos:({
- objetivo:()=>[objective(catalog)],baralho:()=>deck(catalog.length===156?selectOfficialDeck(catalog,2):catalog),
+ objetivo:()=>[objective(catalog)],baralho:()=>deck([92,156].includes(catalog.length)?selectOfficialDeck(catalog,2):catalog),
  preparacao:()=>[2,3,4,5,6].map(n=>preparation(catalog,n)),turno:()=>[turn(catalog)],
  formacoes:()=>[formation(catalog,'metalica',METAL,'Rede metálica','Cinco cartas metálicas compatíveis formam uma rede.'),formation(catalog,'ionica',SALT,'NaCl','Monte a proporção iônica homologada com cartas compatíveis.'),formation(catalog,'covalente',WATER,'H₂O','Monte ligações covalentes com as variantes, posições e exceções homologadas.')],
- realocacao:()=>catalog.length===156?[limitedWindow(catalog),limitedMove(catalog),limitedOrder(catalog)]:[windowDemo(catalog),reallocate(catalog),reallocate(catalog,true),rearrange(catalog)],
+ realocacao:()=>[92,156].includes(catalog.length)?[limitedWindow(catalog),limitedMove(catalog),limitedOrder(catalog)]:[windowDemo(catalog),reallocate(catalog),reallocate(catalog,true),rearrange(catalog)],
  estouro:()=>['saturacao','duplicidade','eletronico'].map(k=>burst(catalog,k)),
  encerramento:()=>[objective(catalog),recycle(catalog),end(catalog)]
  })[m.id]()}));
