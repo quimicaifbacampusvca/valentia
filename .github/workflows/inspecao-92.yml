@@ -41,11 +41,6 @@ jobs:
             }
             async function task(name,fn){try{await fn()}catch(e){results.push({device,name,error:e.message,errors:errors.splice(0)});await page.screenshot({path:'capturas-92/'+device+'-'+name+'-erro.png'});}}
             async function go(path,ready){await page.goto('http://127.0.0.1:8000/'+path);await page.locator(ready).first().waitFor({state:'attached',timeout:15000});}
-            if(device==='desktop')await task('laboratorio',async()=>{
-              await go('laboratorio.html','#lab[data-ready="true"]');
-              for(const mode of ['free','random','challenge']){await page.locator('[data-mode="'+mode+'"]').click();await capture('laboratorio-'+mode);}
-            });
-            if(device==='mobile')await task('aprendizagem',async()=>{await go('aprendizagem.html','#lesson-list[data-ready="true"]');await capture('aprendizagem');});
             await task('arena',async()=>{
               await go('local.html','#mt-count');
               await page.locator('#mt-count').selectOption('6');
@@ -53,16 +48,21 @@ jobs:
               const begin=page.locator('[data-action="begin"]:visible').first();
               if(await begin.count())await begin.click();
               await page.locator('[data-action="open-distribution"]:visible').first().waitFor({timeout:15000});
-              await capture('arena-partida');
-              await page.locator('[data-action="open-distribution"]:visible').first().click();
-              await page.locator('#mt-pile-dialog').waitFor({state:'visible'});
+              const dialog=page.locator('#mt-pile-dialog[open]');
+              if(!await dialog.isVisible())await page.locator('[data-action="open-distribution"]:visible').first().click();
+              await dialog.waitFor({state:'visible'});
+              await page.locator('#mt-pile-dialog[data-draw-animating="true"]').waitFor({state:'detached',timeout:15000});
               await capture('arena-distribuicao');
+              await dialog.locator('[data-action="choose-recipient"]').first().click();
+              await capture('arena-destinatario');
+              const close=dialog.locator('[data-action="close-pile"]');
+              if(await close.isVisible()){await close.click();await dialog.waitFor({state:'hidden'});await capture('arena-partida');}
             });
-            await task('manual',async()=>{
+            if(device==='desktop')await task('manual',async()=>{
               await go('regras.html','#rules[data-ready="true"]');
               for(const topic of [3,5,6,7]){
-                const current=page.locator('.rules-detail');
-                for(let i=0;i<8;i++){const selected=await page.locator('[data-topic][aria-pressed="true"]').getAttribute('data-topic');if(Number(selected)===topic)break;await page.locator(Number(selected)<topic?'[data-module-next]':'[data-module-prev]').click();}
+                await page.locator('.rules-list [data-topic="'+topic+'"]').click();
+                if(await page.locator('[data-topic][aria-pressed="true"]').getAttribute('data-topic')!==String(topic))throw Error('Módulo incorreto');
                 const examples=await page.locator('[data-example]').count();
                 for(let ex=0;ex<Math.max(1,examples);ex++){
                   if(examples)await page.locator('[data-example="'+ex+'"]').click();
@@ -83,5 +83,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-revisao-92-${{ matrix.browser }}
+          name: capturas-complementares-92-${{ matrix.browser }}
           path: capturas-92/
