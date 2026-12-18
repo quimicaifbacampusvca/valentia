@@ -25,7 +25,7 @@ try {
   }
   function render() {
     items = filterCatalog(all, { family: family.value, query: search.value, back: back.value });
-    count.textContent = items.length + ' de ' + all.length + ' cartas';
+    count.textContent = items.length + ' de ' + all.length + ' cartas do baralho oficial';
     cards.replaceChildren();
     for (const [i, c] of items.entries()) {
       const b = document.createElement('button');
