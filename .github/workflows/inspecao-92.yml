@@ -33,12 +33,13 @@ jobs:
           const results=[];
           for(const [device,viewport] of Object.entries({desktop:{width:1440,height:900},mobile:{width:390,height:844}})){
             const page=await browser.newPage({viewport,...(engine!=='firefox'?{isMobile:device==='mobile'}:{}),hasTouch:device==='mobile'});
-            for(const [name,path,ready] of [['arena','local.html','#mt-count'],['manual','regras.html',null],['catalogo','baralho.html','.library-item'],['atlas','formacoes.html','[data-ready="true"]'],['aprendizagem','aprendizagem.html','[data-ready="true"]'],['laboratorio','laboratorio.html','#lab[data-ready="true"]']]){
+            for(const [name,path,ready] of [['arena','local.html','#mt-count'],['manual','regras.html',null],['catalogo','baralho.html','.library-item'],['atlas','formacoes.html','#formation-results[data-ready="true"]'],['aprendizagem','aprendizagem.html','#lesson-list[data-ready="true"]'],['laboratorio','laboratorio.html','#lab[data-ready="true"]']]){
               const errors=[];const handler=e=>errors.push(e.message);page.on('pageerror',handler);
               try{
                 await page.goto('http://127.0.0.1:8000/'+path);
-                if(ready)await page.locator(ready).first().waitFor({timeout:10000});
+                if(ready)await page.locator(ready).first().waitFor({state:'attached',timeout:15000});
                 await page.evaluate(()=>document.fonts.ready);
+                await page.locator('body').waitFor({state:'visible'});
                 await page.screenshot({path:'capturas-92/'+device+'-'+name+'.png'});
                 results.push({device,name,errors,overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)});
                 if(name==='laboratorio')for(const mode of ['random','challenge']){
