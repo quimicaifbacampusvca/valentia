@@ -29,7 +29,7 @@ function draw(result,type,view){
 function drawAvailability(result,row,catalog){
  const grid=document.createElement('div');grid.className='atlas-stock-grid';
  grid.setAttribute('aria-label','Cartas e elétrons do encaixe selecionado');
- const header=document.createElement('p');header.className='atlas-stock-caption';header.textContent='Distribuições do encaixe selecionado · estoque do baralho completo, não da mão atual.';
+ const header=document.createElement('p');header.className='atlas-stock-caption';header.textContent='Distribuições do encaixe selecionado · estoque oficial de '+catalog.length+' cartas, não da mão atual.';
  for(const group of cardAvailability(result,catalog,row.model.type)){
   const tile=document.createElement('article');tile.className='atlas-stock-tile';tile.dataset.symbol=group.card.simbolo;tile.dataset.required=group.required;tile.dataset.available=group.available;
   const button=document.createElement('button');button.type='button';button.className='atlas-stock-card';button.setAttribute('aria-label','Ampliar '+group.card.nome);
@@ -69,7 +69,7 @@ async function init(){
   for(const [i,row] of filtered.entries()){
    const b=document.createElement('button'),f=document.createElement('strong'),n=document.createElement('small');b.type='button';b.className='atlas-entry';b.dataset.modelId=row.model.id;f.textContent=row.model.label;n.textContent=row.name;b.append(f,n);b.onclick=()=>{index=i;variant=0;detail();};list.append(b);
   }
-  const conceptual=filtered.filter(r=>r.conceptual).length;el('formation-status').textContent=(filtered.length-conceptual)+' formações montáveis'+(conceptual?' · '+conceptual+' modelos conceituais':'');detail();
+  const conceptual=filtered.filter(r=>r.conceptual).length,chemical=filtered.filter(r=>r.model.type!=='metalica').length,metallic=filtered.filter(r=>r.model.type==='metalica'&&!r.conceptual).length;el('formation-status').textContent=chemical+' montagens iônicas e covalentes'+(metallic?' · '+metallic+' modelos metálicos montáveis':'')+(conceptual?' · '+conceptual+' modelos conceituais':'');detail();
  }
  for(const item of [type,search])item.addEventListener('input',filter);
  el('formation-prev').onclick=()=>{if(index>0){index--;variant=0;detail();}};
