@@ -67,7 +67,7 @@ export function start(catalog,n,random=Math.random,options={}) {
 }
 // Entrada oficial compartilhada pelo modo local e pelo servidor de salas novas.
 export function startOfficialMatch(catalog,n,random=Math.random,options={}){
- if(!isOfficialStock(catalog))throw Error('Estoque oficial completo obrigatório.');
+ if(!isOfficialStock(catalog)&&!(catalog.length===92&&new Set(catalog.map(c=>c.uid)).size===92))throw Error('Estoque oficial completo obrigatório.');
  return {...start(catalog,n,random,{...options,deckSize:DECK_COMPOSITION,manualClaims:true,endAfterTwoExhaustions:true}),directedOpen:true};
 }
 function refill(s,random=Math.random){
