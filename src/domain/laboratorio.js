@@ -1,5 +1,5 @@
 // Adaptador solo: todas as consequências de cartas vêm do motor de produção.
-import {start,begin,give,place,reveal,move,returnPending,confirmClaim,deferClaim,availableClaims,canMove,TYPES,makeDeck} from './mesa-teste.js';
+import {start,startOfficialMatch,senderDestinations,begin,give,place,reveal,move,returnPending,confirmClaim,deferClaim,availableClaims,canMove,TYPES,makeDeck} from './mesa-teste.js';
 import {MODELS} from './formation-matcher.js';
 import {buildAtlas,formationName,enumerateVariants} from './atlas.js';
 const goalCache=new WeakMap();
@@ -19,7 +19,7 @@ export const MODES=['free','random','challenge'];
 export function newTraining(catalog,mode='free',goal='C-H2O',random=Math.random){
  const goals=trainingGoals(catalog),target=goals.find(g=>g.id===goal);if(!MODES.includes(mode)||!target||(mode==='challenge'&&!target.deckSize))throw Error('Desafio sem encaixe disponível.');
  // O contrato do motor exige dois lugares; o segundo fica inativo e vazio.
- const deckSize=mode==='challenge'?target.deckSize:'single';const state=start(catalog,2,random,{manualClaims:true,deckSize});state.players[0].name='Você';state.players[1].name='Lugar inativo';begin(state,random);
+ const deckSize=mode==='challenge'?target.deckSize:'single';const state=catalog.length===92?startOfficialMatch(catalog,2,random):start(catalog,2,random,{manualClaims:true,deckSize});state.players[0].name='Você';state.players[1].name='Lugar inativo';begin(state,random);
  return {state,mode,goal,goals,deckSize,history:[],random};
 }
 export function selectable(t){const s=t.state;return t.mode!=='random'&&['hidden','open'].includes(s.phase)?[...s.deck,...(s.open?[s.open]:[])]:[];}
@@ -34,13 +34,13 @@ export function goalReached(t){const g=t.goals.find(g=>g.id===t.goal),w=t.state.
 export function act(t,action,arg={}){
  const s=t.state;if(s.phase==='finished')throw Error('Treinamento encerrado. Reinicie para continuar.');
  switch(action){
- case 'draw':give(s,0,t.random);break;
+ case 'draw':give(s,0,t.random,arg.type??(s.directedOpen&&s.phase==='open'&&s.open?senderDestinations(s.players[0],s.open)[0]??null:null));break;
  case 'place':place(s,arg.type);break;
  case 'return':returnPending(s);break;
  case 'claim':confirmClaim(s,0,arg.type,arg.uids);break;
  case 'defer':deferClaim(s,0);break;
  case 'move':move(s,0,arg.from,arg.uid,arg.to,arg.swapUid??null,arg.position??null);break;
- case 'next':reveal(s,t.random);s.active=0;begin(s,t.random);break;
+ case 'next':reveal(s,t.random);if(s.phase!=='finished'){s.active=0;begin(s,t.random);}break;
  default:throw Error('Ação desconhecida.');
  }
  t.history.push({turn:s.turn,message:s.message,score:trainingScore(t)});if(t.history.length>20)t.history.shift();
