@@ -1,4 +1,4 @@
-/* Modelos químicos autorizados para ensaio; fonte: docs/homologacao-quimica-v2.json e catálogo v1. */
+/* Catálogo do jogo: 143 modelos homologados, 83 iônicos e 60 covalentes. */
 export const MODELS=[
   {
     "id": "C-Br2",
@@ -5936,5 +5936,393 @@ export const MODELS=[
         2
       ]
     ]
+  },
+  {
+    "id": "C-AsCl3",
+    "label": "AsCl₃",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "As",
+        "ids": [
+          "033-01",
+          "033-02"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Tricloreto de arsênio",
+      "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7784341&charge=0",
+      "qualification": "Pirâmide trigonal, três ligações simples; dados experimentais NIST."
+    }
+  },
+  {
+    "id": "C-AsF3",
+    "label": "AsF₃",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "As",
+        "ids": [
+          "033-01",
+          "033-02"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Trifluoreto de arsênio",
+      "reference": "https://cccbdb.nist.gov/expgeom2x.asp?casno=7784352&charge=0",
+      "qualification": "Pirâmide trigonal, três ligações simples; geometria experimental NIST."
+    }
+  },
+  {
+    "id": "C-SbCl3",
+    "label": "SbCl₃",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "Sb",
+        "ids": [
+          "051-01",
+          "051-02",
+          "051-03"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      },
+      {
+        "symbol": "Cl",
+        "ids": [
+          "017-01",
+          "017-02",
+          "017-03",
+          "017-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Tricloreto de antimônio",
+      "reference": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10025919&Mask=8&Units=C",
+      "qualification": "Modelo molecular simplificado, três ligações simples; espécie registrada no NIST, distinguir fase condensada."
+    }
+  },
+  {
+    "id": "C-SbH3",
+    "label": "SbH₃",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "Sb",
+        "ids": [
+          "051-01",
+          "051-02",
+          "051-03"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      },
+      {
+        "symbol": "H",
+        "ids": [
+          "001-02",
+          "001-03",
+          "001-04"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Estibina",
+      "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7803523&charge=0",
+      "qualification": "Pirâmide trigonal; espectroscopia e geometria experimental NIST; espécie instável, apenas representação didática."
+    }
+  },
+  {
+    "id": "C-GeF4",
+    "label": "GeF₄",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "Ge",
+        "ids": [
+          "032-01",
+          "032-02"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      },
+      {
+        "symbol": "F",
+        "ids": [
+          "009-01",
+          "009-02",
+          "009-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        4,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Tetrafluoreto de germânio",
+      "reference": "https://cccbdb.nist.gov/exp2x.asp?casno=7783586&charge=0",
+      "qualification": "Tetraédrica, quatro ligações simples; dados experimentais NIST."
+    }
+  },
+  {
+    "id": "C-AtI",
+    "label": "AtI",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "At",
+        "ids": [
+          "085-01",
+          "085-02"
+        ]
+      },
+      {
+        "symbol": "I",
+        "ids": [
+          "053-01",
+          "053-02",
+          "053-03"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Monoiodeto de astato",
+      "reference": "https://pubmed.ncbi.nlm.nih.gov/29556053/",
+      "qualification": "Espécie inferida por medidas de distribuição/complexação em solução e cálculos; não é amostra macroscópica isolada. Dipolo: classificação didática, não medição de coesão."
+    }
+  },
+  {
+    "id": "C-AtBr",
+    "label": "AtBr",
+    "type": "covalente",
+    "nodes": [
+      {
+        "symbol": "At",
+        "ids": [
+          "085-01",
+          "085-02"
+        ]
+      },
+      {
+        "symbol": "Br",
+        "ids": [
+          "035-01",
+          "035-02"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "evidence": {
+      "name": "Monobrometo de astato",
+      "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6828679/",
+      "qualification": "Espécie reportada em solução em ultratraços; evidência indireta. Dipolo: classificação didática, não medição de coesão."
+    }
   }
 ];

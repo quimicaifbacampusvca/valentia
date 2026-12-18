@@ -30,7 +30,7 @@ test('sugestão mostra elementos que faltam sem pontuar ou alterar estado',()=>{
 test('servidor autoriza confirmação apenas ao proprietário, usa posições reais',()=>{
  const room={code:'AB12345678',revision:0,members:[{uid:'a',name:'Ana'},{uid:'b',name:'Bia'}],state:null};
  change(room,'a','start',{protocol:'arena-v2',manualClaims:true},[],[]);
- const s=room.state,p=s.players[1];s.deck.push(s.open);const take=id=>s.deck.splice(s.deck.findIndex(c=>c.id===id),1)[0];p.zones.covalente=[take('001-02')];s.open=take('001-03');s.phase='open';change(room,'a','arena-give',{target:1},[],[]);change(room,'b','arena-place',{type:'covalente'},[],[]);
+ const s=room.state,p=s.players[1];s.deck.push(s.open);const take=id=>s.deck.splice(s.deck.findIndex(c=>c.id===id),1)[0];p.zones.covalente=[take('001-02')];s.open=take('001-03');s.phase='open';change(room,'a','arena-give',{target:1,lockedType:'covalente'},[],[]);change(room,'b','arena-place',{type:'covalente'},[],[]);
  assert.equal(s.phase,'claim');const uids=p.zones.covalente.map(c=>c.uid);assert.equal(project(room,'a').state.claimReview.owner,1);
  assert.throws(()=>change(room,'a','arena-claim',{type:'covalente',uids},[],[]));assert.throws(()=>change(room,'b','arena-claim',{type:'covalente',uids:[uids[0],uids[0]]},[],[]));
  change(room,'b','arena-claim',{type:'covalente',uids},[],[]);assert.equal(p.wins.covalente.label,'H₂');assert.equal(s.phase,'reveal');

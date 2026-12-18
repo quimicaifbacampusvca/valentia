@@ -1,3 +1,5 @@
+import {selectOfficialDeck} from './domain/baralho-progressivo.js';
+export async function loadPlayingDeck(fetcher){return selectOfficialDeck(await loadOfficialStock(fetcher),2);}
 import { FAMILIES, normalizeCard, validateCatalog } from './domain/card-contract.js';
 
 import {expandedStock} from './domain/stock-156.js';

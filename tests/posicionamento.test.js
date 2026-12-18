@@ -54,16 +54,15 @@ test('cinco metais novos perdem ponto anterior, nunca saturam; nenhuma outra cat
  give(s,0);place(s,'metalica');assert.equal(p.wins.metalica,null);assert.equal(s.discard.length,10);assert.deepEqual(p.wins.ionica.cards,ionic);assert.equal(s.motions.at(-1).kind,'burst');assert.deepEqual(all(s),before);
 });
 
-test('excesso eletrônico descarta somente trecho afetado, mantendo a conquista e a carta externa',()=>{
+test('excesso eletrônico preserva a construção, mantendo a conquista e a carta externa',()=>{
  const old=cards(['011-02','017-01']).map(c=>({...c,uid:c.uid+'@old'}));
  const {s,p,group}=fixture('ionica',['035-01','012-02','012-01','008-02'],{label:'NaCl',cards:old});
  const before=all(s),result=classifyFormation('ionica',group);
- assert.equal(result.kind,'excess-electronic');assert.equal(result.start,1);assert.equal(result.length,3);
+ assert.equal(result.kind,'incomplete');
  give(s,0);place(s,'ionica');assert.deepEqual(p.wins.ionica.cards,old);
- assert.deepEqual(p.zones.ionica,[group[0]]);assert.deepEqual(s.discard.map(c=>c.uid).sort(),group.slice(1).map(c=>c.uid).sort());
- assert.equal(s.motions.at(-1).kind,'excess-electronic');assert.deepEqual(all(s),before);
+ assert.deepEqual(p.zones.ionica,group);assert.equal(s.discard.length,0);assert.deepEqual(all(s),before);
 });
-test('cobertura dos 136 modelos: testemunhos com baralho único e duplo passam pelo motor posicional',()=>{
+test('cobertura dos 143 modelos: testemunhos com baralho único e duplo passam pelo motor posicional',()=>{
  for(const copies of [1,2]){
   const stock=catalog.flatMap(c=>Array.from({length:copies},(_,i)=>({...c,uid:c.id+'@stock'+i})));
   let possible=0;const blocked=[];
@@ -92,6 +91,6 @@ test('cobertura dos 136 modelos: testemunhos com baralho único e duplo passam p
    possible++;
   }
   console.log('Cobertura posicional',copies,'baralho(s):',possible,'/',MODELS.length,'; bloqueados:',blocked.join(', '));
-  assert.equal(possible+blocked.length,136);assert.ok(possible>=100,'regressão de cobertura');
+  assert.equal(possible+blocked.length,143);assert.ok(possible>=100,'regressão de cobertura');
  }
 });

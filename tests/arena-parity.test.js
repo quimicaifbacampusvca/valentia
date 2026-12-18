@@ -146,11 +146,11 @@ test('variantes eletrônicas 1A normalizadas e antigas são equivalentes nos doi
  assert.equal(p.wins.covalente.label,'H₂');
 });
 
-test('salas novas: baralho progressivo V2 autoritativo, mesmo com pedido de reforço pelo cliente',()=>{
+test('salas novas: baralho fixo autoritativo, mesmo com pedido de reforço pelo cliente',()=>{
  for(let n=2;n<=6;n++){
   const room={code:'AB12345678',revision:0,members:Array.from({length:n},(_,i)=>({uid:String(i),name:'Jogador '+(i+1)})),state:null};
   change(room,'0','start',{protocol:'arena-v2',manualClaims:true,deckSize:'double'},[],[]);
-  const s=room.state,all=[...s.deck,s.open],size=({2:99,3:105,4:111,5:120,6:156})[n];assert.equal(all.length,size);assert.equal(new Set(all.map(c=>c.simbolo)).size,38);assert.equal(new Set(all.map(c=>c.uid)).size,size);assert.equal(project(room,'0').state.remaining,size-1);assert.equal(project(room,'0').state.initialCardCount,size);assert.equal(s.deckComposition,'progressive-v2');assert.equal(project(room,'0').state.privateCard,undefined);assert.equal(s.rulesVersion,'limited-v1');assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
+  const s=room.state,all=[...s.deck,s.open],size=92;assert.equal(all.length,size);assert.equal(new Set(all.map(c=>c.simbolo)).size,38);assert.equal(new Set(all.map(c=>c.uid)).size,size);assert.equal(project(room,'0').state.remaining,size-1);assert.equal(project(room,'0').state.initialCardCount,size);assert.equal(s.deckComposition,'fixo-92');assert.equal(project(room,'0').state.privateCard,s.deck.at(-1));assert.equal(s.rulesVersion,'limited-v1');assert.equal(project(room,String(n-1)).state.privateCard,undefined);assert.deepEqual(all.find(c=>c.id==='087-01').abordagens,['ionica','metalica']);
  }
 });
 

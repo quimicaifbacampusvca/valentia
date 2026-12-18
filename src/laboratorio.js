@@ -1,4 +1,4 @@
-import {loadOfficialStock,filterCatalog} from './catalog-library.js';
+import {loadPlayingDeck,filterCatalog} from './catalog-library.js';
 import {TYPES,LABELS,destinations,canDeferClaim} from './domain/mesa-teste.js';
 import {suggestModels} from './domain/formation-matcher.js';
 import {newTraining,selectable,chooseCard,trainingScore,goalReached,act,claims,editable} from './domain/laboratorio.js';
@@ -63,4 +63,4 @@ root.addEventListener('click',e=>{
 });
 root.addEventListener('input',e=>{if(e.target.id==='lab-query'){query=e.target.value;renderLibrary();}});
 root.addEventListener('change',e=>{if(e.target.id==='lab-family'){family=e.target.value;renderLibrary();}if(e.target.id==='lab-goal')reset('challenge',e.target.value);});
-loadOfficialStock(fetch).then(c=>{catalog=c;reset('free');}).catch(e=>{root.textContent=e.message;root.setAttribute('aria-busy','false');});
+loadPlayingDeck(fetch).then(c=>{catalog=c;reset('free');}).catch(e=>{root.textContent=e.message;root.setAttribute('aria-busy','false');});

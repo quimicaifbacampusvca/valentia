@@ -1,4 +1,4 @@
-import { loadOfficialStock, filterCatalog } from './catalog-library.js';
+import { loadPlayingDeck, filterCatalog } from './catalog-library.js';
 const family = document.querySelector('#family'),
   search = document.querySelector('#search'),
   back = document.querySelector('#back-type'),
@@ -8,7 +8,7 @@ const family = document.querySelector('#family'),
   prev = document.querySelector('#detail-prev'),
   next = document.querySelector('#detail-next');
 try {
-  const all = await loadOfficialStock(fetch);
+  const all = await loadPlayingDeck(fetch);
   let items = [],
     index = 0;
   function inspect(i) {

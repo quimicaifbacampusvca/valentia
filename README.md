@@ -14,7 +14,7 @@
 <img src="assets/cartas/6A/frentes/008-O-1-direita.webp" width="23%" alt="Oxigênio">
 </p>
 
-**2 a 6 jogadores · 156 cartas · 38 elementos · 136 modelos iônicos e covalentes**
+**2 a 6 jogadores · 92 cartas · 38 elementos · 143 modelos iônicos e covalentes**
 
 Versão digital para computador e celular · Versão física para impressão
 
@@ -29,9 +29,9 @@ O jogo foi concebido para estudantes do primeiro ano do Ensino Médio e professo
 ## Como jogar
 
 1. Escolha uma partida local ou online, com 2 a 6 jogadores.
-2. Distribua as cartas dos montes fechado e aberto seguindo a sequência do turno e escolhendo seus destinatários.
-3. Incorpore as cartas às categorias compatíveis e valide as formações.
-4. Conquiste um ponto metálico, um iônico e um covalente para vencer pela condição convencional.
+2. Olhe a frente da fechada em segredo. Decida se fica com ela ou se a entrega. Quem recebe escolhe a categoria.
+3. Escolha o destinatário e a categoria da aberta. Antes de incorporá-la, quem recebe pode realocar uma carta própria conforme as [regras homologadas](docs/rules.md).
+4. Confirme uma conquista de cada categoria para vencer. No primeiro esgotamento, reembaralhe só o descarte. No segundo, apure a coesão sem novo embaralhamento.
 
 O manual interativo explica a distribuição, a realocação limitada, a saturação, a duplicidade, o descarte, a reciclagem e as condições de encerramento.
 
@@ -55,7 +55,7 @@ As cartas conquistadas ficam bloqueadas para realocação. As formações são m
 </tr>
 </table>
 
-O baralho reúne 100 variantes de 38 elementos de sete famílias periódicas. O catálogo contém 53 modelos covalentes, 83 iônicos e redes metálicas.
+Consulte as [143 montagens](docs/formacoes-143.md), com 60 modelos covalentes e 83 iônicos. A rede metálica aceita cinco cartas metálicas iguais ou diferentes.
 
 ## Explore o jogo
 
@@ -73,19 +73,9 @@ A Arena utiliza uma apresentação tridimensional no desktop e uma vista superio
 
 ## Da tela para a mesa
 
-O estoque físico possui 156 cartas: 52 simples, 52 duplas e 52 enigmáticas.
+Use o mesmo [inventário de 92 cartas](docs/inventario-92.md) em todas as mesas. São 38 simples, 27 duplas e 27 enigmáticas. Consulte as [regras vigentes](docs/rules.md) e os [resultados dos testes](docs/validacao-92.md).
 
-| Jogadores | Cartas ativas | Simples | Duplas | Enigmáticas | Fora da partida |
-|---:|---:|---:|---:|---:|---:|
-| 2 | 99 | 33 | 33 | 33 | 57 |
-| 3 | 105 | 35 | 35 | 35 | 51 |
-| 4 | 111 | 37 | 37 | 37 | 45 |
-| 5 | 120 | 40 | 40 | 40 | 36 |
-| 6 | 156 | 52 | 52 | 52 | 0 |
-
-A retirada de cartas não é aleatória. Utilize o [inventário oficial V2](docs/baralhos-progressivos-v2.md) para selecionar as variantes e os versos corretos. A reserva externa não entra na reciclagem.
-
-Os manuais e as cartas para impressão estão disponíveis pelo [material físico](https://drive.google.com/drive/folders/1XnhamfRmGmANY4WsoYh8577819WsHaHE), também acessível pelo menu de regras do jogo. O acesso depende das permissões do Drive.
+Materiais externos que ainda mencionem baralhos progressivos são históricos. Os manuais e as cartas para impressão estão disponíveis pelo [material físico](https://drive.google.com/drive/folders/1XnhamfRmGmANY4WsoYh8577819WsHaHE), também acessível pelo menu de regras do jogo. O acesso depende das permissões do Drive.
 
 ## Rodar localmente
 

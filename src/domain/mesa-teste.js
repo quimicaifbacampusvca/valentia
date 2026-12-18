@@ -1,7 +1,7 @@
 import {matchPositionedModels,positionedContinuation,electronicExcess} from './formation-matcher.js';
 import {recyclingResult} from './reciclagem-limite.js';
 import {selectOfficialDeck,DECK_COMPOSITION} from './baralho-progressivo.js';
-// Motor isolado da arena experimental. Não é homologação química definitiva.
+// Motor compartilhado da mesa local e da sala online.
 export const TYPES = ['metalica', 'ionica', 'covalente'];
 export const LABELS = { metalica: 'Metálica', ionica: 'Iônica', covalente: 'Covalente' };
 const MAX = 5;
@@ -13,6 +13,7 @@ export function recordMotion(s,kind,legs){
   if(!legs.length)return;
   s.motionSeq=(s.motionSeq??0)+1;
   s.motions=[...(s.motions??[]),{seq:s.motionSeq,turn:s.turn,kind,legs:legs.map(({card,from,to,back=false})=>({uid:card.uid,frontUrl:card.frontUrl,backUrl:card.backUrl,name:card.nome,from,to,back:back||to.kind==='discard'}))}].slice(-64);
+  s.__audit?.("motion",s,s.motions.at(-1));
 }
 const bank=(owner,type,index)=>({kind:'group',owner,type,index});
 const pending=owner=>({kind:'recipient',owner});
@@ -40,15 +41,16 @@ export function shuffle(cards, random=Math.random) {
 }
 export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
   if(!Number.isInteger(n)||n<2||n>6) throw Error('Sala de 2 a 6 jogadores.');
+  if(catalog.length===92&&new Set(catalog.map(c=>c.uid)).size===92)return shuffle(catalog.map(c=>({...c})),random);
   if(isOfficialStock(catalog)){
     if(!['single',DECK_COMPOSITION].includes(deckSize))throw Error('Composição oficial inválida, sem reforços.');
     const selected=deckSize===DECK_COMPOSITION?selectOfficialDeck(catalog,n):catalog;
     return shuffle(selected.map(c=>({...c})),random);
   }
-  if(deckSize===DECK_COMPOSITION)throw Error('A composição progressiva exige o estoque oficial completo.');
+  if(deckSize===DECK_COMPOSITION)throw Error('A composição homologada exige o estoque oficial completo.');
   const composition=deckSize??'single';
   if(!['single','reinforced','double'].includes(composition))throw Error('Composição de baralho inválida.');
-  // Baralho único de produção: uma instância de cada variante oficial.
+  // Acervo histórico: uma instância de cada variante oficial.
   // O Fr integra a composição de 98 testada com a permissão didática
   // iônica/metálica já aprovada; a arte/legenda definitiva continua pendente.
   const base=catalog.map(c=>c.id==='087-01'&&!c.abordagens.length?{...c,abordagens:['ionica','metalica']}:c).filter(c=>c.abordagens.length);
@@ -61,22 +63,23 @@ export function makeDeck(catalog,n,random=Math.random,{deckSize='single'}={}) {
 const newPlayer=i=>({name:'Jogador '+(i+1),zones:Object.fromEntries(TYPES.map(t=>[t,[]])),wins:Object.fromEntries(TYPES.map(t=>[t,null]))});
 export function start(catalog,n,random=Math.random,options={}) {
   const deck=makeDeck(catalog,n,random,options);
-  return {...(options.deckSize===DECK_COMPOSITION?{deckComposition:DECK_COMPOSITION,initialCardCount:deck.length}:{}),...(isOfficialStock(catalog)?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,...(options.endAfterTwoRecycles===true?{endAfterTwoRecycles:true}:{}),turn:1,message:'Confirme o jogador da vez.'};
+  return {...(options.deckSize===DECK_COMPOSITION?{deckComposition:DECK_COMPOSITION,initialCardCount:deck.length}:{}),...(isOfficialStock(catalog)||catalog.length===92?{rulesVersion:RULES_VERSION,relocationUsedTurn:null}:{}),players:Array.from({length:n},(_,i)=>newPlayer(i)),deck,open:deck.pop(),discard:[],motionSeq:0,motions:[],active:0,phase:'handoff',pending:null,closedRecipient:null,winner:null,manualClaims:options.manualClaims===true,claimReview:null,recycles:0,...(options.endAfterTwoExhaustions===true?{endAfterTwoExhaustions:true}:{}),turn:1,message:'Confirme o jogador da vez.'};
 }
 // Entrada oficial compartilhada pelo modo local e pelo servidor de salas novas.
 export function startOfficialMatch(catalog,n,random=Math.random,options={}){
  if(!isOfficialStock(catalog))throw Error('Estoque oficial completo obrigatório.');
- return start(catalog,n,random,{...options,deckSize:DECK_COMPOSITION});
+ return {...start(catalog,n,random,{...options,deckSize:DECK_COMPOSITION,manualClaims:true,endAfterTwoExhaustions:true}),directedOpen:true};
 }
 function refill(s,random=Math.random){
-  if(!s.deck.length&&s.discard.length){s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;}
+  if(!s.deck.length&&s.endAfterTwoExhaustions&&s.recycles>=1)return;
+  if(!s.deck.length&&s.discard.length){s.__audit?.("before-refill",s);s.deck=shuffle(s.discard,random);s.discard=[];s.recycles=(s.recycles??0)+1;s.__audit?.("after-refill",s);}
 }
 function take(s,random=Math.random){refill(s,random);return s.deck.pop()??null;}
 function finishIfWon(s){
   const i=s.players.findIndex(p=>TYPES.every(t=>p.wins[t]));
   if(i>=0){s.winner=i;s.phase='finished';s.message=s.players[i].name+' venceu!';}
 }
-// Ordem: formação válida (incluindo exceções) > excesso comprovável >
+// Ordem: formação válida (incluindo exceções) >
 // saturação > formação incompleta. A duplicidade depende da conquista anterior.
 // Maior trecho válido primeiro; empate: menor índice da bancada. Uma
 // montagem maior já iniciada pode reservar suas cartas até ficar completa.
@@ -99,12 +102,8 @@ export function classifyFormation(type,cards){
   // Preservar um prefixo de montagem maior, mesmo havendo uma subformação
   // teoricamente possível se o motor mudasse a posição das cartas.
   if(type!=='metalica'&&positionedContinuation(type,cards))return {kind:'incomplete'};
-  // Excesso somente depois de reconhecer todas as formações válidas;
-  // restringir a penalidade ao menor trecho contíguo comprovado.
-  for(let length=3;length<=cards.length;length++)for(let start=0;start+length<=cards.length;start++){
-    const excess=electronicExcess(type,cards.slice(start,start+length));
-    if(excess)return {kind:'excess-electronic',excess,start,length};
-  }
+  // Sem descarte antecipado por excesso eletrônico.
+  // Formação inválida permanece em construção até a saturação da bancada.
   if(cards.length>=MAX)return {kind:'saturation',start:0,length:cards.length};
   return {kind:'incomplete'};
 }
@@ -114,9 +113,9 @@ function award(s,p,t,formed,indices){
     const previous=p.wins[t].cards;
     s.discard.push(...previous,...formed.cards);
     recordMotion(s,'burst',[...previous.map((card,index)=>({card,from:{kind:'conquest',owner,type:t,index},to:pile('discard')})),...formed.cards.map(card=>({card,from:bank(owner,t,indices.get(card.uid)),to:pile('discard')}))]);
-    p.wins[t]=null;s.message='Estouro por duplicidade: '+LABELS[t]+'.';
+    p.wins[t]=null;s.__audit?.('loss',s,{owner,type:t,label:formed.label,previousUids:previous.map(c=>c.uid),duplicateUids:formed.cards.map(c=>c.uid)});s.message='Estouro por duplicidade: '+LABELS[t]+'.';
   }else{
-    p.wins[t]=formed;s.message='Conquista: '+formed.label+'.';
+    p.wins[t]=formed;s.__audit?.('gain',s,{owner,type:t,label:formed.label,modelId:formed.modelId??null,uids:formed.cards.map(c=>c.uid)});s.message='Conquista: '+formed.label+'.';
   }
 }
 function evaluate(s,p,t) {
@@ -182,31 +181,41 @@ export function confirmClaim(s,owner,type,uids){
   if(s.phase==='finished'){s.claimReview=null;return;}
   if(!availableClaims(s,owner).length)resumeClaim(s);
 }
-// Ativar apenas nos ensaios que solicitam a nova regra; nunca interromper
+// Encerrar no limite do turno, sem interromper
 // uma distribuição/validação já em andamento. Vitória normal tem prioridade.
 function finishAfterRecycling(s){
- if(!s.endAfterTwoRecycles||s.recycles<2||s.phase!=='handoff')return false;
+ if(!s.endAfterTwoExhaustions||s.recycles<1||s.deck.length||s.phase!=='handoff')return false;
  const result=recyclingResult(s.players);
  s.winner=result.winner;s.finishReason=result.reason;s.recyclingResult=result;s.phase='finished';
- s.message=result.winner===null?'Empate pelo critério de coesão após duas reciclagens.':s.players[result.winner].name+' venceu'+(result.reason==='vitoria'?'!':' pelo critério de coesão após duas reciclagens.');
+ s.message=result.winner===null?'Empate pelo critério de coesão no segundo esgotamento.':s.players[result.winner].name+' venceu'+(result.reason==='vitoria'?'!':' por coesão no segundo esgotamento.');
+ s.message+=' '+result.rows.map(r=>s.players[r.seat].name+' ('+r.score+')').join(' · ');
  return true;
 }
 export function begin(s,random=Math.random){
   if(s.phase!=='handoff')throw Error('Fase incorreta.');
   s.closedRecipient=null;
-  refill(s,random);
   if(finishAfterRecycling(s))return;
+  refill(s,random);
   if(s.deck.length){s.phase='hidden';s.message='Escolha o destinatário da carta fechada.';}
   else if(s.open){s.phase='open';s.message='Monte sem cartas; distribua a carta aberta.';}
   else{s.phase='finished';s.winner=null;s.message='Partida encerrada sem vencedor: não há cartas disponíveis no monte, descarte ou mesa.';}
 }
-export function give(s,target,random=Math.random){
+// Regra da mesa: categoria da aberta fixada pelo remetente.
+export function senderDestinations(p,c){
+ return c.abordagens.filter(t=>p.zones[t].length<MAX||(t==='metalica'&&p.zones[t].length===MAX)||p.zones[t].some(x=>x.abordagens.some(to=>to!==t&&p.zones[to].length<MAX)));
+}
+export function give(s,target,random=Math.random,lockedType=null){
   if(!['hidden','open'].includes(s.phase)||!s.players[target])throw Error('Distribuição inválida.');
   const phase=s.phase;
+  if(s.directedOpen&&phase==='open'&&s.open){
+   const legal=senderDestinations(s.players[target],s.open);
+   if(lockedType===null)throw Error('Categoria aberta obrigatória.');
+   else if(!legal.includes(lockedType))throw Error('Categoria definida pelo remetente indisponível.');
+  }
   const c=phase==='hidden'?take(s,random):s.open;
   if(!c){s.phase=phase==='hidden'?'open':'reveal';return;}
   if(phase==='open')s.open=null;
-  s.pending={card:c,target,next:phase==='hidden'?'open':'reveal'};
+  s.pending={card:c,target,next:phase==='hidden'?'open':'reveal',...(s.directedOpen&&phase==='open'?{lockedType}: {})};
   s.phase='recipient';s.message='Destinatário: '+s.players[target].name+'.';
   recordMotion(s,'give',[{card:c,from:pile(phase),to:pending(target),back:phase==='hidden'}]);
   const options=destinations(s);
@@ -217,7 +226,7 @@ export function give(s,target,random=Math.random){
 export function destinations(s){
   if(!s.pending)return [];
   const {card,target}=s.pending;
-  return card.abordagens.filter(t=>s.players[target].zones[t].length<MAX||(t==='metalica'&&s.players[target].zones[t].length===MAX));
+  return card.abordagens.filter(t=>(!s.directedOpen||s.pending.next!=='reveal'||s.pending.lockedType===t)&&(s.players[target].zones[t].length<MAX||(t==='metalica'&&s.players[target].zones[t].length===MAX)));
 }
 export function place(s,t) {
   if(s.phase!=='recipient'||!destinations(s).includes(t))throw Error('Destino indisponível.');
@@ -228,7 +237,7 @@ export function place(s,t) {
 // Só para permitir continuação do ensaio quando todas as zonas autorizadas estão cheias.
 // Não descarta conquistas nem inventa um estouro químico.
 export function returnPending(s){
-  if(s.phase!=='recipient'||destinations(s).length)throw Error('Há destino disponível.');
+  if(s.phase!=='recipient'||destinations(s).length||s.directedOpen&&s.pending?.lockedType)throw Error('Há destino disponível ou categoria fixada.');
   const {card,target,next}=s.pending;recordMotion(s,'return',[{card,from:pending(target),to:pile('hidden'),back:true}]);s.deck.unshift(card);s.pending=null;s.phase=next;
   s.message='Sem espaço: carta devolvida ao fundo (regra provisória de teste).';
 }
@@ -253,6 +262,10 @@ export function move(s,owner,from,uid,to,swapUid=null,position=null){
   if(!TYPES.includes(from)||!TYPES.includes(to))throw Error('Movimento inválido.');
   const p=s.players[owner];if(!p)throw Error('Jogador inválido.');const a=p.zones[from],b=p.zones[to],i=a.findIndex(c=>c.uid===uid),c=a[i];
   if(!c||!c.abordagens.includes(to))throw Error('Carta bloqueada ou incompatível.');
+  if(s.directedOpen&&s.pending?.next==='reveal'){
+    const locked=s.pending.lockedType;if(!locked||to===locked)throw Error('A categoria fixada não pode receber realocação.');
+    if(!destinations(s).length&&from!==locked)throw Error('É necessário liberar o destino fixado.');
+  }
   if(isLimited(s)){
     if(from===to||swapUid!==null||(position!==null&&position!==b.length))throw Error('Realocação única: sem troca ou reordenação, somente ao fim de outra categoria.');
     if(b.length>=MAX)throw Error('Sem espaço.');

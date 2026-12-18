@@ -8,7 +8,7 @@ const formation=(label,modelId)=>({label,modelId});
 const p=(wins={})=>({name:'Jogador',wins:{metalica:null,ionica:null,covalente:null,...wins},zones:{metalica:[],ionica:[],covalente:[]}});
 const water=formation('H₂O','C-H2O'),carbon=formation('CO₂','C-CO2'),salt=formation('NaCl','I-NaCl'),metal=formation('Rede metálica');
 const card={uid:'sentinela',nome:'Carta'};
-function state(players,recycles=1,phase='handoff',enabled=true){return {players,recycles,phase,endAfterTwoRecycles:enabled,deck:[],discard:[card],open:null,active:0,turn:1,pending:null,winner:null,motions:[],motionSeq:0};}
+function state(players,recycles=1,phase='handoff',enabled=true){return {players,recycles,phase,endAfterTwoExhaustions:enabled,deck:[],discard:[card],open:null,active:0,turn:1,pending:null,winner:null,motions:[],motionSeq:0};}
 test('classifica todos os modelos covalentes homologados; sem confundir ligação polar e molécula polar',()=>{
  assert.deepEqual(COHESION_WEIGHTS,{london:2,dipolo:1,hidrogenio:3,ionica:1,metalica:1});
  const counts={london:0,dipolo:0,hidrogenio:0};
@@ -16,7 +16,7 @@ test('classifica todos os modelos covalentes homologados; sem confundir ligaçã
   const f={label:m.label,modelId:m.id},a=cohesionOf('covalente',f);counts[a.kind]++;
   assert.equal(a.value,COHESION_WEIGHTS[a.kind]);assert.deepEqual(a,server.cohesionOf('covalente',f));
  }
- assert.deepEqual(counts,{london:20,dipolo:28,hidrogenio:5});
+ assert.deepEqual(counts,{london:21,dipolo:34,hidrogenio:5});
  for(const m of MODELS.filter(m=>m.type==='ionica'))assert.equal(cohesionOf('ionica',m).value,1);
  assert.equal(MODELS.filter(m=>m.type==='ionica').length,83);
  assert.equal(cohesionOf('metalica',metal).value,1);assert.deepEqual(server.COHESION_WEIGHTS,COHESION_WEIGHTS);
@@ -48,13 +48,13 @@ test('pontos não confirmados ou perdidos não pontuam e zero pontos pode empata
 test('vitória convencional de três pontos tem prioridade',()=>{
  const r=recyclingResult([p({ionica:salt,metalica:metal}),p({ionica:salt,metalica:metal,covalente:carbon})]);assert.equal(r.winner,1);assert.equal(r.reason,'vitoria');
 });
-test('primeira reciclagem não encerra; segunda encerra antes de distribuir',()=>{
+test('primeiro esgotamento repõe e o segundo encerra antes de distribuir',()=>{
  const first=state([p({ionica:salt}),p()],0);begin(first,()=>.5);assert.equal(first.recycles,1);assert.equal(first.phase,'hidden');
- const second=state([p({ionica:salt}),p()],1);begin(second,()=>.5);assert.equal(second.recycles,2);assert.equal(second.phase,'finished');assert.equal(second.winner,0);assert.equal(second.deck.length,1);assert.equal(second.finishReason,'vitoria-reciclagem');
+ const second=state([p({ionica:salt}),p()],1);second.discard.push({...card,uid:"outra"});begin(second,()=>assert.fail("embaralhamento extra"));assert.equal(second.discard.length,2);assert.equal(second.recycles,1);assert.equal(second.phase,'finished');assert.equal(second.winner,0);assert.equal(second.deck.length,0);assert.equal(second.finishReason,'vitoria-reciclagem');
 });
-test('segunda reciclagem ao revelar encerra na fronteira do turno e conserva a carta',()=>{
+test('segundo esgotamento ao revelar encerra na fronteira do turno e conserva a carta',()=>{
  const s=state([p({ionica:salt}),p({covalente:water})],1,'reveal');reveal(s,()=>.5);
- assert.equal(s.phase,'finished');assert.equal(s.recycles,2);assert.equal(s.open.uid,card.uid);assert.equal(s.winner,1);assert.equal(s.active,1);
+ assert.equal(s.phase,'finished');assert.equal(s.recycles,1);assert.equal(s.open,null);assert.equal(s.discard[0].uid,card.uid);assert.equal(s.winner,1);assert.equal(s.active,1);
 });
 test('regra desativada preserva o motor anterior; empate não escolhe assento',()=>{
  const old=state([p(),p()],1,'handoff',false);begin(old,()=>.5);assert.equal(old.phase,'hidden');
