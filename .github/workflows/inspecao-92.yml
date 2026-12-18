@@ -11,23 +11,28 @@ jobs:
   visual:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save --package-lock=false playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: |
           python3 -m http.server 8000 > /tmp/valentia-http.log 2>&1 &
           mkdir -p capturas-92
           node --input-type=module <<'JS'
-          import {chromium} from 'playwright';
+          import {chromium,firefox,webkit} from 'playwright';
           import {writeFileSync} from 'node:fs';
-          const browser=await chromium.launch();
+          const engine='${{ matrix.browser }}';
+          const browser=await ({chromium,firefox,webkit}[engine]).launch();
           const results=[];
           for(const [device,viewport] of Object.entries({desktop:{width:1440,height:900},mobile:{width:390,height:844}})){
-            const page=await browser.newPage({viewport,isMobile:device==='mobile',hasTouch:device==='mobile'});
+            const page=await browser.newPage({viewport,...(engine!=='firefox'?{isMobile:device==='mobile'}:{}),hasTouch:device==='mobile'});
             for(const [name,path,ready] of [['arena','local.html','#mt-count'],['manual','regras.html',null],['catalogo','baralho.html','.library-item'],['atlas','formacoes.html','[data-ready="true"]'],['aprendizagem','aprendizagem.html','[data-ready="true"]'],['laboratorio','laboratorio.html','#lab[data-ready="true"]']]){
               const errors=[];const handler=e=>errors.push(e.message);page.on('pageerror',handler);
               try{
@@ -46,11 +51,12 @@ jobs:
             await page.close();
           }
           await browser.close();
+          console.log(JSON.stringify(results,null,2));
           writeFileSync('capturas-92/resultados.json',JSON.stringify(results,null,2));
           if(results.some(r=>r.error||r.errors.length))process.exitCode=1;
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-homologacao-92
+          name: capturas-homologacao-92-${{ matrix.browser }}
           path: capturas-92/
