@@ -1,3 +1,5 @@
+import {officialStock as stock92} from './domain/stock-92.js';
+export async function loadPlayingDeck(fetcher){return stock92.map(c=>({...c,familias_possiveis:[...c.familias_possiveis],abordagens:[...c.abordagens],posicoes_eletrons:[...c.posicoes_eletrons]}));}
 import { FAMILIES, normalizeCard, validateCatalog } from './domain/card-contract.js';
 
 import {expandedStock} from './domain/stock-156.js';

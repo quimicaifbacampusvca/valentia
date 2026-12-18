@@ -1,4 +1,4 @@
-import { loadOfficialStock, filterCatalog } from './catalog-library.js';
+import { loadPlayingDeck, filterCatalog } from './catalog-library.js';
 const family = document.querySelector('#family'),
   search = document.querySelector('#search'),
   back = document.querySelector('#back-type'),
@@ -8,7 +8,7 @@ const family = document.querySelector('#family'),
   prev = document.querySelector('#detail-prev'),
   next = document.querySelector('#detail-next');
 try {
-  const all = await loadOfficialStock(fetch);
+  const all = await loadPlayingDeck(fetch);
   let items = [],
     index = 0;
   function inspect(i) {
@@ -25,7 +25,7 @@ try {
   }
   function render() {
     items = filterCatalog(all, { family: family.value, query: search.value, back: back.value });
-    count.textContent = items.length + ' de ' + all.length + ' cartas';
+    count.textContent = items.length + ' de ' + all.length + ' cartas do baralho oficial';
     cards.replaceChildren();
     for (const [i, c] of items.entries()) {
       const b = document.createElement('button');

@@ -1,4 +1,4 @@
-import {loadOfficialStock} from './catalog-library.js';
+import {loadPlayingDeck} from './catalog-library.js';
 import {buildAtlas} from './domain/atlas.js';
 import {TOPICS,PROPERTIES,catalogElements,IONIC_STEPS,COVALENT,APPLICATIONS} from './domain/chemistry-learning.js';
 import {bondLines,shellLewis,diatomicLewis,exceptionLewis,ionicLewis,metalLewis,gameLewis,ruleExamples,ruleGameExamples} from './domain/lewis-diagrams.js';
@@ -45,7 +45,7 @@ function controls(options,value,callback){
 }
 function photo(card){const img=document.createElement('img');img.src=card.frontUrl;img.alt=card.nome;return img;}
 async function init(){
- const catalog=await loadOfficialStock(fetch),elements=catalogElements(catalog),rows=buildAtlas(catalog);
+ const catalog=await loadPlayingDeck(fetch),elements=catalogElements(catalog),rows=buildAtlas(catalog);
  let topic=0,property='en',oct='2',step=0,bond='1',metal='pure',selected='Na',exception='BF3',exceptionView='chemical',ruleView='chemical',application='water';
  const visual=el('lesson-visual'),list=el('lesson-list');
  TOPICS.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.topic=i;b.onclick=()=>go(i);list.append(b);});

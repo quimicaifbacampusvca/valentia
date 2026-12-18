@@ -964,3 +964,8 @@ body.mesa-body,body:has(.mt-board-shell){min-height:100dvh;background:radial-gra
  .mt-fixed-shell.mt-board-shell{padding-bottom:24px}
  .mt-pile-legend{margin-block:4px 6px}
 }
+
+.mt-distribution-dialog[open] {
+  height: fit-content;
+  align-content: start;
+}

@@ -5,7 +5,7 @@ import {loadCatalog} from '../src/catalog-library.js';
 import {MODELS,solveModel,matchModels} from '../src/domain/formation-matcher.js';
 const catalog=await loadCatalog(async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'))}));
 const card=(id,i)=>({...catalog.find(c=>c.id===id),uid:id+'@'+i});
-test('136 modelos autorizados, oito exclusões preservadas',()=>{assert.equal(MODELS.length,136);for(const f of ['CO','NO','HCO','NO₂','O₃','ClF₃','SF₄','BrF₃'])assert.ok(!MODELS.some(m=>m.type==='covalente'&&m.label===f));});
+test('143 modelos autorizados, oito exclusões preservadas',()=>{assert.equal(MODELS.length,143);for(const f of ['CO','NO','HCO','NO₂','O₃','ClF₃','SF₄','BrF₃'])assert.ok(!MODELS.some(m=>m.type==='covalente'&&m.label===f));});
 test('covalente HCl e iônica LiF por variantes, não apenas soma de elétrons',()=>{
  assert.equal(matchModels('covalente',[card('001-02',1),card('017-01',1)])?.label,'HCl');
  assert.equal(matchModels('ionica',[card('003-01',1),card('009-01',1)])?.label,'LiF');

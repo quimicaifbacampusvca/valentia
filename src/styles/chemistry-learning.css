@@ -178,3 +178,6 @@
  .chemistry-toolrail #lesson-subcontrols .exception-modes{align-items:center}
  .chemistry-toolrail .exception-controls button{padding-inline:4px}
 }
+
+/* Portrait: consistent vertical spacing without stretching the lesson grid. */
+@media(max-width:800px) and (orientation:portrait){.chemistry-panel{grid-template-rows:auto minmax(0,1fr)}.chemistry-detail{grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px}.chemistry-visual,.chemistry-visual:has(.lewis-figure){padding-block:6px}.chemistry-explanation{padding-top:6px}.chemistry-explanation p{line-height:1.4}}

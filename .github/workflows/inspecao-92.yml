@@ -1,0 +1,93 @@
+name: Inspeção visual homologação 92
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspecao-92.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8000 > /tmp/valentia-http.log 2>&1 &
+          mkdir -p capturas-92
+          node --input-type=module <<'JS'
+          import {chromium,firefox,webkit} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          const engine='${{ matrix.browser }}';
+          const browser=await ({chromium,firefox,webkit}[engine]).launch();
+          const results=[];
+          for(const [device,viewport] of Object.entries({desktop:{width:1440,height:900},mobile:{width:390,height:844}})){
+            const page=await browser.newPage({viewport,...(engine!=='firefox'?{isMobile:device==='mobile'}:{}),hasTouch:device==='mobile'});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            async function capture(name){
+              await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().width>0).map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+              await page.screenshot({path:'capturas-92/'+device+'-'+name+'.png',animations:'disabled'});
+              results.push({device,name,errors:errors.splice(0),overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),brokenImages:await page.evaluate(()=>[...document.images].filter(i=>i.getBoundingClientRect().width>0&&!i.naturalWidth).map(i=>i.getAttribute('src')))});
+            }
+            async function task(name,fn){try{await fn()}catch(e){results.push({device,name,error:e.message,errors:errors.splice(0)});await page.screenshot({path:'capturas-92/'+device+'-'+name+'-erro.png'});}}
+            async function go(path,ready){await page.goto('http://127.0.0.1:8000/'+path);await page.locator(ready).first().waitFor({state:'attached',timeout:15000});}
+            await task('arena',async()=>{
+              await go('local.html','#mt-count');
+              await page.locator('#mt-count').selectOption('6');
+              await page.locator('[data-action="start"]').click();
+              const begin=page.locator('[data-action="begin"]:visible').first();
+              if(await begin.count())await begin.click();
+              await page.locator('[data-action="open-distribution"]:visible').first().waitFor({timeout:15000});
+              const dialog=page.locator('#mt-pile-dialog[open]');
+              if(!await dialog.isVisible())await page.locator('[data-action="open-distribution"]:visible').first().click();
+              await dialog.waitFor({state:'visible'});
+              await page.locator('#mt-pile-dialog[data-draw-animating="true"]').waitFor({state:'detached',timeout:15000});
+              await capture('arena-distribuicao');
+              await dialog.locator('[data-action="choose-recipient"]').first().click();
+              await capture('arena-destinatario');
+              await dialog.locator('[data-action="give-pile"]').first().click();
+              const place = page.locator('[data-action="place"]:visible').first();
+              const incorporated = page.getByText('Carta incorporada.', {exact:true}).first();
+              await place.or(incorporated).first().waitFor();
+              await capture('arena-entrega');
+              if (await place.isVisible()) await place.click();
+              await page.locator('[data-action="place"]:visible').first().waitFor({state:'hidden'});
+              await capture('arena-partida');
+            });
+            if(device==='desktop')await task('manual',async()=>{
+              await go('regras.html','#rules[data-ready="true"]');
+              for(const topic of [3,5,6,7]){
+                await page.locator('.rules-list [data-topic="'+topic+'"]').click();
+                if(await page.locator('[data-topic][aria-pressed="true"]').getAttribute('data-topic')!==String(topic))throw Error('Módulo incorreto');
+                const examples=await page.locator('[data-example]').count();
+                for(let ex=0;ex<Math.max(1,examples);ex++){
+                  if(examples)await page.locator('[data-example="'+ex+'"]').click();
+                  await capture('manual-'+topic+'-'+ex+'-inicio');
+                  const next=page.locator('[data-step-next]');
+                  for(let i=0;i<30&&await next.isEnabled();i++)await next.click();
+                  await capture('manual-'+topic+'-'+ex+'-final');
+                }
+              }
+            });
+            await page.close();
+          }
+          await browser.close();
+          console.log(JSON.stringify(results,null,2));
+          writeFileSync('capturas-92/resultados.json',JSON.stringify(results,null,2));
+          if(results.some(r=>r.error||r.errors.length))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-complementares-92-${{ matrix.browser }}
+          path: capturas-92/

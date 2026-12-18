@@ -208,3 +208,15 @@ body:has(.rules-main)>.nav-header{flex:none}
   .rules-resources a { min-height: 24px; font-size: .75rem; flex: auto; }
   .rules-main, .rules-panel { padding-block: 2px; }
 }
+
+.rules-stage:has([data-demo="sem-vencedor"]) {
+  align-self: start;
+  min-height: 0;
+}
+.rules-scene[data-demo="sem-vencedor"] { display: none; }
+
+.rules-detail:has([data-demo="sem-vencedor"]) {
+  align-content: start;
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+}

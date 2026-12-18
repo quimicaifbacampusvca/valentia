@@ -1,5 +1,5 @@
 import * as arena from './arena-engine.js';
-import {officialStock} from './stock-156.js';
+import {officialStock} from './stock-92.js';
 import { start, draw, claim, endTurn } from './engine.js';
 export function project(room, uid) {
   const seat = room.members.findIndex((m) => m.uid === uid);
@@ -12,7 +12,7 @@ export function project(room, uid) {
     seat,
     host: room.members[0].uid === uid,
     members: room.members.map((m) => m.name),
-    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,rulesVersion:s.rulesVersion??null,...(s.deckComposition?{deckComposition:s.deckComposition,initialCardCount:s.initialCardCount}:{}),relocationUsedTurn:s.relocationUsedTurn??null,manualClaims:s.manualClaims===true,claimReview:s.claimReview??null,...(!arena.isLimited(s)&&s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.length?{backUrl:s.discard.at(-1).backUrl}:null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
+    state: s?.protocol==='arena-v2'?{protocol:s.protocol,presentationVersion:1,directedOpen:!!s.directedOpen,recyclingResult:s.recyclingResult??null,rulesVersion:s.rulesVersion??null,...(s.deckComposition?{deckComposition:s.deckComposition,initialCardCount:s.initialCardCount}:{}),relocationUsedTurn:s.relocationUsedTurn??null,manualClaims:s.manualClaims===true,claimReview:s.claimReview??null,...(s.phase==='hidden'&&s.active===seat&&top?{privateCard:top}:{}),active:s.active,phase:s.phase,winner:s.winner,turn:s.turn,message:s.message,players:s.players,open:s.open,hint:top?{backUrl:top.backUrl}:null,remaining:s.deck.length,discardTop:s.discard.length?{backUrl:s.discard.at(-1).backUrl}:null,discardCount:s.discard.length,pending:s.pending,closedRecipient:s.closedRecipient??null,motionSeq:s.motionSeq??0,motions:s.motions??[],options:arena.destinations(s)}:s
       ? {
           active: s.active,
           phase: s.phase,
@@ -54,8 +54,8 @@ export function change(room, uid, action, payload, deck, recipes) {
       if(action==='arena-place')arena.place(s,payload.type);else arena.returnPending(s);return true;
     }
     if(s.active!==seat)throw Error('Não é sua vez.');
-    if(action==='arena-give')arena.give(s,payload.target);
-    else if(action==='arena-reveal'){arena.reveal(s);arena.begin(s);}
+    if(action==='arena-give')arena.give(s,payload.target,Math.random,payload.lockedType??null);
+    else if(action==='arena-reveal'){arena.reveal(s);if(s.phase==='handoff')arena.begin(s);}
     else throw Error('Ação desconhecida.');
     return true;
   }

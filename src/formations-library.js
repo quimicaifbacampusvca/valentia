@@ -1,4 +1,4 @@
-import {loadOfficialStock} from './catalog-library.js';
+import {loadPlayingDeck} from './catalog-library.js';
 import {buildAtlas,labels,normalizeQuery,cardAvailability} from './domain/atlas.js';
 const el=id=>document.getElementById(id);
 const svg=(name,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
@@ -29,7 +29,7 @@ function draw(result,type,view){
 function drawAvailability(result,row,catalog){
  const grid=document.createElement('div');grid.className='atlas-stock-grid';
  grid.setAttribute('aria-label','Cartas e elétrons do encaixe selecionado');
- const header=document.createElement('p');header.className='atlas-stock-caption';header.textContent='Distribuições do encaixe selecionado · estoque do baralho completo, não da mão atual.';
+ const header=document.createElement('p');header.className='atlas-stock-caption';header.textContent='Distribuições do encaixe selecionado · estoque oficial de '+catalog.length+' cartas, não da mão atual.';
  for(const group of cardAvailability(result,catalog,row.model.type)){
   const tile=document.createElement('article');tile.className='atlas-stock-tile';tile.dataset.symbol=group.card.simbolo;tile.dataset.required=group.required;tile.dataset.available=group.available;
   const button=document.createElement('button');button.type='button';button.className='atlas-stock-card';button.setAttribute('aria-label','Ampliar '+group.card.nome);
@@ -42,7 +42,7 @@ function drawAvailability(result,row,catalog){
  el('atlas-stage').replaceChildren(header,grid);
 }
 async function init(){
- const catalog=await loadOfficialStock(fetch),rows=buildAtlas(catalog);
+ const catalog=await loadPlayingDeck(fetch),rows=buildAtlas(catalog);
  let filtered=[],index=0,variant=0,view='bench';
  const type=el('formation-type'),search=el('formation-search'),list=el('formation-results');
  function detail(){
@@ -57,6 +57,7 @@ async function init(){
   const metal=row.model.type==='metalica';const note=el('atlas-metal-note');note.hidden=!metal;note.textContent=metal?(row.conceptual?'Modelo conceitual: '+r.cards.length+' carta(s) disponível(is); não completa a conquista de cinco cartas.':'Liga real de referência · cinco cartas distintas · proporção ilustrativa, não composição industrial.')+(view==='point'?' Mar de elétrons ilustrativo.':''):'';
   el('atlas-view-point').textContent=row.conceptual?'Rede conceitual':'Formação do ponto';
   el('atlas-explanation').textContent=row.model.type==='metalica'?(row.conceptual?'Metal puro: exemplo conceitual de deslocalização eletrônica. Não é uma conquista possível com o estoque atual.':'Liga metálica de referência com cinco cartas distintas elegíveis no motor. O arranjo não representa composição percentual, fase ou estrutura cristalina real.'):row.model.type==='ionica'?'Modelo didático de transferência eletrônica e atração entre íons de cargas opostas.':'Modelo didático de compartilhamento de pares eletrônicos, com ordens de ligação validadas pelo motor.';
+  if(row.model.evidence)el('atlas-explanation').textContent+=' '+row.model.evidence.qualification;
   el('atlas-cards').textContent=r.cards.map(c=>c.nome).join(' · ');
   el('atlas-view-bench').setAttribute('aria-pressed',String(view==='bench'));el('atlas-view-point').setAttribute('aria-pressed',String(view==='point'));el('atlas-view-stock').setAttribute('aria-pressed',String(view==='stock'));el('atlas-stage').dataset.view=view;if(view==='stock')drawAvailability(r,row,catalog);else draw(r,row.model.type,view);[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const active=list.children[index];if(active&&list.clientHeight&&active.offsetTop-list.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop;
@@ -68,7 +69,7 @@ async function init(){
   for(const [i,row] of filtered.entries()){
    const b=document.createElement('button'),f=document.createElement('strong'),n=document.createElement('small');b.type='button';b.className='atlas-entry';b.dataset.modelId=row.model.id;f.textContent=row.model.label;n.textContent=row.name;b.append(f,n);b.onclick=()=>{index=i;variant=0;detail();};list.append(b);
   }
-  const conceptual=filtered.filter(r=>r.conceptual).length;el('formation-status').textContent=(filtered.length-conceptual)+' formações montáveis'+(conceptual?' · '+conceptual+' modelos conceituais':'');detail();
+  const conceptual=filtered.filter(r=>r.conceptual).length,chemical=filtered.filter(r=>r.model.type!=='metalica').length,metallic=filtered.filter(r=>r.model.type==='metalica'&&!r.conceptual).length;el('formation-status').textContent=chemical+' montagens iônicas e covalentes'+(metallic?' · '+metallic+' modelos metálicos montáveis':'')+(conceptual?' · '+conceptual+' modelos conceituais':'');detail();
  }
  for(const item of [type,search])item.addEventListener('input',filter);
  el('formation-prev').onclick=()=>{if(index>0){index--;variant=0;detail();}};
