@@ -1,5 +1,5 @@
 import * as arena from './arena-engine.js';
-import {officialStock} from './stock-156.js';
+import {officialStock} from './stock-92.js';
 import { start, draw, claim, endTurn } from './engine.js';
 export function project(room, uid) {
   const seat = room.members.findIndex((m) => m.uid === uid);
