@@ -56,9 +56,11 @@ jobs:
               await dialog.locator('[data-action="choose-recipient"]').first().click();
               await capture('arena-destinatario');
               await dialog.locator('[data-action="give-pile"]').first().click();
-              await page.locator('[data-action="place"]:visible').first().waitFor();
+              const place = page.locator('[data-action="place"]:visible').first();
+              const incorporated = page.getByText('Carta incorporada.', {exact:true}).first();
+              await place.or(incorporated).first().waitFor();
               await capture('arena-entrega');
-              await page.locator('[data-action="place"]:visible').first().click();
+              if (await place.isVisible()) await place.click();
               await page.locator('[data-action="place"]:visible').first().waitFor({state:'hidden'});
               await capture('arena-partida');
             });
