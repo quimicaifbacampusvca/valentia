@@ -132,12 +132,12 @@ function recycle(c){
 function end(){
  // Condição de término, sem inventar uma distribuição de cartas
  // em bancadas acima dos limites. A transição é testada no motor.
- return demo('sem-vencedor','Coesão',[frame('Segundo esgotamento','Encerre sem novo embaralhamento. Some apenas conquistas mantidas. Hidrogênio vale 3, London vale 2, dipolo, iônica e metálica valem 1 cada. A maior soma vence. Somatórios máximos iguais empatam.',[])]);
+ return demo('sem-vencedor','Coesão',[frame('Segundo esgotamento','Encerre sem novo embaralhamento. Some apenas conquistas mantidas. Se não houver vitória convencional, ligação de hidrogênio vale 3, forças de London valem 2, dipolo-dipolo, iônica e metálica valem 1 cada. A maior soma vence. Somatórios máximos iguais empatam.',[])]);
 
 }
 export function buildRules(catalog){
  return MODULES.map(m=>({...m,demos:({
- objetivo:()=>[objective(catalog)],baralho:()=>deck([92,156].includes(catalog.length)?selectOfficialDeck(catalog,2):catalog),
+ objetivo:()=>[objective(catalog)],baralho:()=>deck(catalog.length===156?selectOfficialDeck(catalog,2):catalog),
  preparacao:()=>[2,3,4,5,6].map(n=>preparation(catalog,n)),turno:()=>[turn(catalog)],
  formacoes:()=>[formation(catalog,'metalica',METAL,'Rede metálica','Cinco cartas metálicas compatíveis formam uma rede.'),formation(catalog,'ionica',SALT,'NaCl','Monte a proporção iônica homologada com cartas compatíveis.'),formation(catalog,'covalente',WATER,'H₂O','Monte ligações covalentes com as variantes, posições e exceções homologadas.')],
  realocacao:()=>[92,156].includes(catalog.length)?[limitedWindow(catalog),limitedMove(catalog),limitedOrder(catalog)]:[windowDemo(catalog),reallocate(catalog),reallocate(catalog,true),rearrange(catalog)],
