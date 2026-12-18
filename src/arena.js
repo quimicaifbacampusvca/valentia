@@ -2,7 +2,7 @@ import {suggestModels} from './domain/formation-matcher.js';
 import {localPreparation,fillNames} from './ui/preparation-view.js';
 import {createMotionPlayer,animatePrivateDraw} from './ui/motion-player.js';
 import {mountVictory} from './ui/victory-view.js';
-import {loadOfficialStock} from './catalog-library.js';
+import {loadPlayingDeck} from './catalog-library.js';
 import {escapeHtml as esc} from './ui/escape-html.js';
 import {TYPES,LABELS,senderDestinations,isLimited,startOfficialMatch,begin,give,place,reveal,move,destinations,returnPending,canMove,availableClaims,canDeferClaim,confirmClaim,deferClaim} from './domain/mesa-teste.js';
 import {groupLayout,groupScene,viewerSeats,fixedSeat,FIXED_SEATS,portraitSeat} from './ui/mesa-layout.js';
@@ -278,7 +278,7 @@ const handleClick=async e=>{
   }catch(err){if(state){state.message=err.message;render();}else root.textContent=err.message;}
 };
 root.addEventListener('click',handleClick);
-if(online)render();else loadOfficialStock(fetch).then(c=>{if(!disposed){catalog=c;setup();}}).catch(e=>{root.textContent=e.message;});
+if(online)render();else loadPlayingDeck(fetch).then(c=>{if(!disposed){catalog=c;setup();}}).catch(e=>{root.textContent=e.message;});
 const restart=()=>{if(catalog&&(!state||confirm('Reiniciar partida?')))setup();};
 const restartButton=document.querySelector('#restart');if(!online)restartButton?.addEventListener('click',restart);
 return {update,dispose(){disposed=true;motion.dispose();clearTimeout(victoryTimer);root.removeEventListener('click',handleClick);restartButton?.removeEventListener('click',restart);}};
