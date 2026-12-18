@@ -55,8 +55,12 @@ jobs:
               await capture('arena-distribuicao');
               await dialog.locator('[data-action="choose-recipient"]').first().click();
               await capture('arena-destinatario');
-              const close=dialog.locator('[data-action="close-pile"]');
-              if(await close.isVisible()){await close.click();await dialog.waitFor({state:'hidden'});await capture('arena-partida');}
+              await dialog.locator('[data-action="give-pile"]').first().click();
+              await page.locator('[data-action="place"]:visible').first().waitFor();
+              await capture('arena-entrega');
+              await page.locator('[data-action="place"]:visible').first().click();
+              await page.locator('[data-action="place"]:visible').first().waitFor({state:'hidden'});
+              await capture('arena-partida');
             });
             if(device==='desktop')await task('manual',async()=>{
               await go('regras.html','#rules[data-ready="true"]');
