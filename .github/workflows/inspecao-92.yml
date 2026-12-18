@@ -33,22 +33,46 @@ jobs:
           const results=[];
           for(const [device,viewport] of Object.entries({desktop:{width:1440,height:900},mobile:{width:390,height:844}})){
             const page=await browser.newPage({viewport,...(engine!=='firefox'?{isMobile:device==='mobile'}:{}),hasTouch:device==='mobile'});
-            for(const [name,path,ready] of [['arena','local.html','#mt-count'],['manual','regras.html',null],['catalogo','baralho.html','.library-item'],['atlas','formacoes.html','#formation-results[data-ready="true"]'],['aprendizagem','aprendizagem.html','#lesson-list[data-ready="true"]'],['laboratorio','laboratorio.html','#lab[data-ready="true"]']]){
-              const errors=[];const handler=e=>errors.push(e.message);page.on('pageerror',handler);
-              try{
-                await page.goto('http://127.0.0.1:8000/'+path);
-                if(ready)await page.locator(ready).first().waitFor({state:'attached',timeout:15000});
-                await page.evaluate(()=>document.fonts.ready);
-                await page.locator('body').waitFor({state:'visible'});
-                await page.screenshot({path:'capturas-92/'+device+'-'+name+'.png'});
-                results.push({device,name,errors,overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)});
-                if(name==='laboratorio')for(const mode of ['random','challenge']){
-                  await page.locator('[data-mode="'+mode+'"]').click();
-                  await page.screenshot({path:'capturas-92/'+device+'-laboratorio-'+mode+'.png'});
-                }
-              }catch(e){results.push({device,name,error:e.message,errors});await page.screenshot({path:'capturas-92/'+device+'-'+name+'-erro.png'});}
-              finally{page.off('pageerror',handler);}
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            async function capture(name){
+              await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().width>0).map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+              await page.screenshot({path:'capturas-92/'+device+'-'+name+'.png',animations:'disabled'});
+              results.push({device,name,errors:errors.splice(0),overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),brokenImages:await page.evaluate(()=>[...document.images].filter(i=>i.getBoundingClientRect().width>0&&!i.naturalWidth).map(i=>i.getAttribute('src')))});
             }
+            async function task(name,fn){try{await fn()}catch(e){results.push({device,name,error:e.message,errors:errors.splice(0)});await page.screenshot({path:'capturas-92/'+device+'-'+name+'-erro.png'});}}
+            async function go(path,ready){await page.goto('http://127.0.0.1:8000/'+path);await page.locator(ready).first().waitFor({state:'attached',timeout:15000});}
+            if(device==='desktop')await task('laboratorio',async()=>{
+              await go('laboratorio.html','#lab[data-ready="true"]');
+              for(const mode of ['free','random','challenge']){await page.locator('[data-mode="'+mode+'"]').click();await capture('laboratorio-'+mode);}
+            });
+            if(device==='mobile')await task('aprendizagem',async()=>{await go('aprendizagem.html','#lesson-list[data-ready="true"]');await capture('aprendizagem');});
+            await task('arena',async()=>{
+              await go('local.html','#mt-count');
+              await page.locator('#mt-count').selectOption('6');
+              await page.locator('[data-action="start"]').click();
+              const begin=page.locator('[data-action="begin"]:visible').first();
+              if(await begin.count())await begin.click();
+              await page.locator('[data-action="open-distribution"]:visible').first().waitFor({timeout:15000});
+              await capture('arena-partida');
+              await page.locator('[data-action="open-distribution"]:visible').first().click();
+              await page.locator('#mt-pile-dialog').waitFor({state:'visible'});
+              await capture('arena-distribuicao');
+            });
+            await task('manual',async()=>{
+              await go('regras.html','#rules[data-ready="true"]');
+              for(const topic of [3,5,6,7]){
+                const current=page.locator('.rules-detail');
+                for(let i=0;i<8;i++){const selected=await page.locator('[data-topic][aria-pressed="true"]').getAttribute('data-topic');if(Number(selected)===topic)break;await page.locator(Number(selected)<topic?'[data-module-next]':'[data-module-prev]').click();}
+                const examples=await page.locator('[data-example]').count();
+                for(let ex=0;ex<Math.max(1,examples);ex++){
+                  if(examples)await page.locator('[data-example="'+ex+'"]').click();
+                  await capture('manual-'+topic+'-'+ex+'-inicio');
+                  const next=page.locator('[data-step-next]');
+                  for(let i=0;i<30&&await next.isEnabled();i++)await next.click();
+                  await capture('manual-'+topic+'-'+ex+'-final');
+                }
+              }
+            });
             await page.close();
           }
           await browser.close();
@@ -59,5 +83,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-homologacao-92-${{ matrix.browser }}
+          name: capturas-revisao-92-${{ matrix.browser }}
           path: capturas-92/
